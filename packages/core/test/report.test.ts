@@ -204,4 +204,37 @@ describe("buildRunReport", () => {
     expect(explicit.content).toContain("&lt;unsafe-report-name&gt;");
     expect(explicit.content).not.toContain("<unsafe-report-name>");
   });
+
+  it("renders only the requested section for what, timeline, and tree in markdown and html", async () => {
+    const events = await loadFixtureTrace("minimal-success");
+
+    const mdWhat = buildRunReport(events as any, { format: "markdown", section: "what" });
+    expect(mdWhat.content).toContain("## What happened");
+    expect(mdWhat.content).not.toContain("## Timeline");
+    expect(mdWhat.content).not.toContain("## Execution tree");
+
+    const mdTimeline = buildRunReport(events as any, { format: "markdown", section: "timeline" });
+    expect(mdTimeline.content).toContain("## Timeline");
+    expect(mdTimeline.content).not.toContain("## What happened");
+    expect(mdTimeline.content).not.toContain("## Execution tree");
+
+    const mdTree = buildRunReport(events as any, { format: "markdown", section: "tree" });
+    expect(mdTree.content).toContain("## Execution tree");
+    expect(mdTree.content).not.toContain("## What happened");
+    expect(mdTree.content).not.toContain("## Timeline");
+
+    const htmlWhat = buildRunReport(events as any, { format: "html", section: "what" });
+    expect(htmlWhat.content).toContain("<h1>What happened</h1>");
+    expect(htmlWhat.content).not.toContain("<h2>Timeline</h2>");
+
+    const htmlTimeline = buildRunReport(events as any, { format: "html", section: "timeline" });
+    expect(htmlTimeline.content).toContain("<h1>Timeline</h1>");
+    expect(htmlTimeline.content).not.toContain("<h2>What happened</h2>");
+
+    const htmlTree = buildRunReport(events as any, { format: "html", section: "tree" });
+    expect(htmlTree.content).toContain("<h1>Execution tree</h1>");
+    expect(htmlTree.content).not.toContain("<h2>What happened</h2>");
+    expect(htmlTree.content).not.toContain("<h2>Timeline</h2>");
+  });
 });
+

@@ -106,7 +106,12 @@ export async function reportCommand(
   if (outPath !== undefined) {
     await mkdir(path.dirname(outPath), { recursive: true });
     await writeFile(outPath, result.content, "utf-8");
-    console.log(`Wrote ${result.fileExtension} report to ${outPath}`);
+    const wroteMessage = `Wrote ${result.fileExtension} report to ${outPath}`;
+    if (options.json === true) {
+      console.error(wroteMessage);
+    } else {
+      console.log(wroteMessage);
+    }
   }
 
   if (options.json === true) {

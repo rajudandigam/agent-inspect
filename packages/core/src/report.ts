@@ -129,8 +129,32 @@ export function buildRunReport(
   };
 
   if (options.format === "markdown") {
+    if (section === "what") {
+      return {
+        format: "markdown",
+        content: `## What happened\n\n\`\`\`text\n${whatText}\n\`\`\`\n`,
+        contentType: "text/markdown",
+        fileExtension: ".md",
+      };
+    }
+    if (section === "timeline") {
+      return {
+        format: "markdown",
+        content: `## Timeline\n\n\`\`\`text\n${timelineText}\n\`\`\`\n`,
+        contentType: "text/markdown",
+        fileExtension: ".md",
+      };
+    }
     const treeMd = exportMarkdown(tree, exportOpts);
     const tail = tailMarkdownSection(treeMd.content, "Execution tree");
+    if (section === "tree") {
+      return {
+        format: "markdown",
+        content: tail ? `${tail}\n` : "## Execution tree\n\n(no steps)\n",
+        contentType: "text/markdown",
+        fileExtension: ".md",
+      };
+    }
     const title = escapeMarkdown(whatSummary.name ?? whatSummary.runId);
     const lines = [
       `# AgentInspect Report: ${title}`,
@@ -168,6 +192,23 @@ export function buildRunReport(
     };
   }
 
+  if (section === "what") {
+    return {
+      format: "html",
+      content: `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>What happened</title><style>${REPORT_HTML_CSS}</style></head><body><h1>What happened</h1><section class="what"><pre>${escapeHtml(whatText)}</pre></section></body></html>`,
+      contentType: "text/html",
+      fileExtension: ".html",
+    };
+  }
+  if (section === "timeline") {
+    return {
+      format: "html",
+      content: `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Timeline</title><style>${REPORT_HTML_CSS}</style></head><body><h1>Timeline</h1><section class="timeline"><pre>${escapeHtml(timelineText)}</pre></section></body></html>`,
+      contentType: "text/html",
+      fileExtension: ".html",
+    };
+  }
+
   const treeHtml = exportHtml(tree, exportOpts);
   const title = escapeHtml(whatSummary.name ?? whatSummary.runId);
   const treeSection = extractHtmlFragment(
@@ -193,6 +234,15 @@ export function buildRunReport(
         "<footer>",
       )
     : "";
+
+  if (section === "tree") {
+    return {
+      format: "html",
+      content: `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Execution tree</title><style>${REPORT_HTML_CSS}</style></head><body><h1>Execution tree</h1>${treeSection || '<section class="tree"><h2>Execution tree</h2><p>No steps recorded.</p></section>'}${errorsSection}${attrsSection}</body></html>`,
+      contentType: "text/html",
+      fileExtension: ".html",
+    };
+  }
 
   const html = `<!doctype html>
 <html lang="en">
