@@ -127,4 +127,73 @@ describe("searchTraces", () => {
       });
     }
   });
+
+  it("matches only unfinished steps when status is running with step filters", async () => {
+    const fs = await import("node:fs/promises");
+    const os = await import("node:os");
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "ai-search-running-"));
+    try {
+      const tracePath = path.join(tmpDir, "running.jsonl");
+      const lines = [
+        JSON.stringify({
+          schemaVersion: "0.1",
+          event: "run_started",
+          runId: "run_active",
+          name: "active-run",
+          timestamp: 1700000001000,
+          startTime: 1700000001000,
+        }),
+        JSON.stringify({
+          schemaVersion: "0.1",
+          event: "step_started",
+          runId: "run_active",
+          stepId: "step_done",
+          name: "tool:done",
+          type: "tool",
+          timestamp: 1700000001010,
+          startTime: 1700000001010,
+        }),
+        JSON.stringify({
+          schemaVersion: "0.1",
+          event: "step_completed",
+          runId: "run_active",
+          stepId: "step_done",
+          status: "success",
+          endTime: 1700000001130,
+          durationMs: 120,
+          timestamp: 1700000001130,
+        }),
+        JSON.stringify({
+          schemaVersion: "0.1",
+          event: "step_started",
+          runId: "run_active",
+          stepId: "step_pending",
+          name: "tool:pending",
+          type: "tool",
+          timestamp: 1700000001200,
+          startTime: 1700000001200,
+        }),
+      ];
+      await fs.writeFile(tracePath, lines.join("\n") + "\n", "utf-8");
+
+      const meta = await extractMetadata(tracePath);
+      const results = await searchTraces([meta], {
+        traceDir: tmpDir,
+        status: "running",
+        kind: "tool",
+      });
+      expect(results).toHaveLength(1);
+      expect(results[0]).toMatchObject({
+        runId: "run_active",
+        runStatus: "running",
+        stepId: "step_pending",
+        stepName: "tool:pending",
+        stepType: "tool",
+      });
+      expect(results[0]?.durationMs).toBeUndefined();
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
 });
+
