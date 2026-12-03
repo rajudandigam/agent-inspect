@@ -12,7 +12,8 @@ export type SuiteDiagnosticCode =
   | "AI_SUITE_NO_ASSERTIONS"
   | "AI_SUITE_UNKNOWN_SELECTOR"
   | "AI_SUITE_EXPECT_MISMATCH"
-  | "AI_SUITE_TRACE_UNREADABLE";
+  | "AI_SUITE_TRACE_UNREADABLE"
+  | "AI_SUITE_RUN_SELECTION_REQUIRED";
 
 export interface SuiteDiagnostic {
   code: SuiteDiagnosticCode;

@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: residual-after-63146
 currentTrain: residual-after-63146
-trainStatus: "Published through 6.31.46; routine maintenance continues; #496/#506 left red while checks fail"
-currentChunk: "docs/state reconcile after 6.31.46"
-nextAction: "Continue maintainer patches as needed; partner acceptance (#484/#437/#450); no 6.32 without EVIDENCE_GATE. Leave #496/#506 red while CI fails."
+trainStatus: "P1-1/P1-2 CI evidence-binding patch ready for Version Packages → Trusted Publish (6.31.47); #496/#506 left red while checks fail"
+currentChunk: "P1 CI evidence-binding (suite/gate run scope + threshold dir)"
+nextAction: "Merge Version Packages for 6.31.47; confirm Trusted Publish; leave #496/#506 red; no 6.32 without EVIDENCE_GATE."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 deferredLimitations: docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations

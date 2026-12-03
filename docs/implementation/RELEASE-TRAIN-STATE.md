@@ -7,16 +7,16 @@
 ```yaml
 baselineVersion: "6.31.46"
 publishedVersion: "6.31.46"
-pendingPublishVersion: null
+pendingPublishVersion: "6.31.47"
 currentTrain: "residual-after-63146"
-trainStatus: "Published 6.31.46; routine maintenance continues; F1–F5 recipe limits deferred; #496/#506 left red"
+trainStatus: "P1 CI evidence-binding patch queued for 6.31.47 (run-scoped suite/gate + threshold dir); #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "residual-after-63146"
 branch: "main"
-currentChunk: "docs/state reconcile"
-lastConfirmedCommit: "ed49f5266169dd1ccd55f570e2c5bd53716bef9b"
-lastValidationLevel: "main CI 45309545289 success; Trusted Publish 45307089586; npm 6.31.46 (all 18)"
-nextAction: "Continue maintainer patches as needed; partner acceptance; leave #496/#506 red while CI fails; no 6.32 without EVIDENCE_GATE"
+currentChunk: "P1 CI evidence-binding"
+lastConfirmedCommit: "d3f41d867ec867c94764dede1a7748b4e4f846f9"
+lastValidationLevel: "local focused+chunk gates + companion packet 64/64 on candidate CLI; publish pending Version Packages"
+nextAction: "Merge Version Packages → Trusted Publish 6.31.47; leave #496/#506 red; no 6.32 without EVIDENCE_GATE"
 pendingManualGate: "EVIDENCE_GATE not approved; Indu v3; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:

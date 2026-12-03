@@ -160,9 +160,15 @@ export async function gateCommand(options: GateCommandOptions = {}): Promise<voi
     };
 
     let runs: Awaited<ReturnType<typeof loadSessionRuns>>["runs"] = [];
+    const hasExplicitDir = options.dir !== undefined;
+    const hasSuite =
+      gateOptions.suitePath !== undefined && gateOptions.suitePath.trim() !== "";
+    // Explicit --dir always wins. With --suite and no --dir, defer loading to
+    // runGate so thresholds use the suite's configured traces directory.
     const needsRuns =
-      gateHasThresholds(gateOptions) ||
-      (gateOptions.traceDir !== undefined && gateOptions.suitePath === undefined);
+      hasExplicitDir ||
+      (gateHasThresholds(gateOptions) && !hasSuite) ||
+      (gateOptions.traceDir !== undefined && !hasSuite);
     if (needsRuns) {
       const traceDir = gateOptions.traceDir ?? resolveTraceDir({ dir: options.dir });
       const loaded = await loadSessionRuns(traceDir);

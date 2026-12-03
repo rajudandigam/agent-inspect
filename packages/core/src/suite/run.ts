@@ -163,14 +163,23 @@ function buildCaseAssertions(
   };
 }
 
-function outcomesFromRead(read: TraceReadResult) {
+function eventRunId(event: { runId?: unknown }): string | undefined {
+  return typeof event.runId === "string" ? event.runId : undefined;
+}
+
+function outcomesFromRead(read: TraceReadResult, runId?: string) {
+  const scopedEvents =
+    runId === undefined
+      ? read.events
+      : read.events.filter((event) => eventRunId(event) === runId);
+
   const persistedOutcomes = extractOutcomesFromPersistedEvents(
-    read.events.filter((event) => event.kind === "OUTCOME"),
+    scopedEvents.filter((event) => event.kind === "OUTCOME"),
   );
   if (persistedOutcomes.length > 0) return persistedOutcomes;
 
   const traceEvents: TraceEvent[] = [];
-  for (const event of read.events) {
+  for (const event of scopedEvents) {
     const legacy = event as unknown as TraceEvent;
     if (
       typeof legacy === "object" &&
@@ -184,14 +193,66 @@ function outcomesFromRead(read: TraceReadResult) {
   return traceEvents.length > 0 ? extractOutcomesFromTraceEvents(traceEvents) : [];
 }
 
+function selectSuiteRun(
+  read: TraceReadResult,
+  requestedRunId: string | undefined,
+  caseId: string,
+): { runId?: string; diagnostics: SuiteDiagnostic[] } {
+  if (requestedRunId !== undefined) {
+    const run = read.runs.find((candidate) => candidate.runId === requestedRunId);
+    if (!run) {
+      return {
+        diagnostics: [
+          diagnostic(
+            "AI_SUITE_RUN_SELECTION_REQUIRED",
+            `Run not found: ${requestedRunId}.`,
+            "error",
+            caseId,
+          ),
+        ],
+      };
+    }
+    return { runId: run.runId, diagnostics: [] };
+  }
+
+  if (read.runs.length === 1) {
+    return { runId: read.runs[0]!.runId, diagnostics: [] };
+  }
+
+  if (read.runs.length === 0) {
+    return {
+      diagnostics: [
+        diagnostic(
+          "AI_SUITE_RUN_SELECTION_REQUIRED",
+          "No runs are available for suite case checks.",
+          "error",
+          caseId,
+        ),
+      ],
+    };
+  }
+
+  return {
+    diagnostics: [
+      diagnostic(
+        "AI_SUITE_RUN_SELECTION_REQUIRED",
+        "Multiple runs found; specify case.runId to select one.",
+        "error",
+        caseId,
+      ),
+    ],
+  };
+}
+
 function validateExpectedObservations(
   suiteCase: SuiteCaseConfig,
   read: TraceReadResult,
+  runId: string,
 ): { ok: boolean; diagnostics: SuiteDiagnostic[] } {
   const expected = suiteCase.expectedObservations ?? [];
   if (expected.length === 0) return { ok: true, diagnostics: [] };
 
-  const outcomes = outcomesFromRead(read);
+  const outcomes = outcomesFromRead(read, runId);
 
   const diagnostics: SuiteDiagnostic[] = [];
   for (const name of expected) {
@@ -370,13 +431,33 @@ async function runSuiteCase(
     };
   }
 
+  const requestedRunId = resolved.runId ?? suiteCase.runId;
+  const selected = selectSuiteRun(read, requestedRunId, suiteCase.id);
+  if (selected.diagnostics.length > 0 || selected.runId === undefined) {
+    return {
+      id: suiteCase.id,
+      status: "error",
+      tracePath: resolved.tracePath,
+      ...(requestedRunId !== undefined ? { runId: requestedRunId } : {}),
+      checkOk: false,
+      ...(config.eval?.requireSuccess === true ? { evalOk: false } : {}),
+      message: selected.diagnostics.map((item) => item.message).join("; "),
+      diagnostics: selected.diagnostics,
+    };
+  }
+  const selectedRunId = selected.runId;
+
   const checkResult =
     compiled.rules.length > 0
-      ? runTraceChecks({ read }, { rules: compiled.rules, select: compiled.select })
+      ? runTraceChecks(
+          { read },
+          { rules: compiled.rules, select: compiled.select, runId: selectedRunId },
+        )
       : {
           ok: true,
           status: "pass" as const,
           format: read.format,
+          runId: selectedRunId,
           summary: {
             passed: 0,
             failed: 0,
@@ -392,7 +473,11 @@ async function runSuiteCase(
           diagnostics: [],
           ruleExecutions: [],
         };
-  const observationResult = validateExpectedObservations(suiteCase, read);
+  const observationResult = validateExpectedObservations(
+    suiteCase,
+    read,
+    selectedRunId,
+  );
 
   const checkOk = checkResult.ok;
   const observationsOk = observationResult.ok;
@@ -464,7 +549,7 @@ async function runSuiteCase(
     id: suiteCase.id,
     status,
     tracePath: resolved.tracePath,
-    ...(resolved.runId !== undefined ? { runId: resolved.runId } : {}),
+    runId: selectedRunId,
     checkOk,
     ...(evalOk !== undefined ? { evalOk } : {}),
     observationsOk,

@@ -8,6 +8,7 @@ import {
   loadSuiteConfig,
   normalizeSuiteConfig,
   renderSuiteReportMarkdown,
+  resolveSuiteCaseTrace,
   runSuite,
   validateSuiteConfig,
 } from "../../src/suite/index.js";
@@ -381,6 +382,311 @@ describe("suite assertion integrity", () => {
           .find((c) => c.id === "bare")
           ?.diagnostics.some((d) => d.code === "AI_SUITE_NO_ASSERTIONS"),
       ).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("suite run evidence binding (P1-1)", () => {
+  function runStarted(runId: string, ts: number): string {
+    return JSON.stringify({
+      schemaVersion: "0.1",
+      event: "run_started",
+      timestamp: ts,
+      runId,
+      name: runId,
+      startTime: ts,
+    });
+  }
+
+  function runCompleted(runId: string, ts: number): string {
+    return JSON.stringify({
+      schemaVersion: "0.1",
+      event: "run_completed",
+      timestamp: ts,
+      runId,
+      status: "success",
+      endTime: ts,
+      durationMs: 20,
+    });
+  }
+
+  function stepPair(runId: string, stepId: string, ts: number): string[] {
+    return [
+      JSON.stringify({
+        schemaVersion: "0.1",
+        event: "step_started",
+        timestamp: ts,
+        runId,
+        stepId,
+        name: "tool:lookup",
+        type: "tool",
+        startTime: ts,
+        metadata: { toolName: "lookup" },
+      }),
+      JSON.stringify({
+        schemaVersion: "0.1",
+        event: "step_completed",
+        timestamp: ts + 5,
+        runId,
+        stepId,
+        status: "success",
+        endTime: ts + 5,
+        durationMs: 5,
+      }),
+    ];
+  }
+
+  function outcome(
+    runId: string,
+    name: string,
+    status: "passed" | "failed",
+    ts: number,
+  ): string {
+    return JSON.stringify({
+      schemaVersion: "0.1",
+      event: "outcome_observed",
+      timestamp: ts,
+      runId,
+      outcomeId: `${runId}-${name}`,
+      name,
+      expectation: name,
+      status,
+      method: "custom",
+      observedAt: ts,
+    });
+  }
+
+  async function writeMultiRunTrace(
+    dir: string,
+    fileName: string,
+    order: "ab" | "ba",
+  ): Promise<string> {
+    const runA = [
+      runStarted("run-a", 1_700_000_001_000),
+      ...stepPair("run-a", "a1", 1_700_000_001_010),
+      runCompleted("run-a", 1_700_000_001_020),
+    ];
+    const runB = [
+      runStarted("run-b", 1_700_000_002_000),
+      ...stepPair("run-b", "b1", 1_700_000_002_010),
+      outcome("run-b", "answerReady", "passed", 1_700_000_002_015),
+      runCompleted("run-b", 1_700_000_002_020),
+    ];
+    const lines = order === "ab" ? [...runA, ...runB] : [...runB, ...runA];
+    const filePath = path.join(dir, fileName);
+    await writeFile(filePath, `${lines.join("\n")}\n`, "utf-8");
+    return filePath;
+  }
+
+  async function writeSuiteConfig(
+    dir: string,
+    config: Record<string, unknown>,
+  ): Promise<string> {
+    const configPath = path.join(dir, "agent-inspect.suite.json");
+    await writeFile(configPath, JSON.stringify(config, null, 2), "utf-8");
+    return configPath;
+  }
+
+  it("preserves case.runId on explicit trace path resolution", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "suite-resolve-runid-"));
+    try {
+      const tracePath = await writeMultiRunTrace(dir, "combined.jsonl", "ab");
+      const resolved = await resolveSuiteCaseTrace(
+        { id: "case-a", trace: path.basename(tracePath), runId: "run-a" },
+        { configDir: dir, tracesDir: dir },
+      );
+      expect(resolved.missing).toBe(false);
+      expect(resolved.runId).toBe("run-a");
+      expect(resolved.tracePath).toBe(tracePath);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails observation for run A when only run B recorded it (both file orders)", async () => {
+    for (const order of ["ab", "ba"] as const) {
+      const dir = await mkdtemp(path.join(os.tmpdir(), `suite-bind-${order}-`));
+      try {
+        await writeMultiRunTrace(dir, "combined.jsonl", order);
+        const configPath = await writeSuiteConfig(dir, {
+          name: `bind-${order}`,
+          traces: ".",
+          cases: [
+            {
+              id: "case-a",
+              trace: "combined.jsonl",
+              runId: "run-a",
+              expectedObservations: ["answerReady"],
+            },
+          ],
+        });
+        const result = await runSuite({ configPath });
+        expect(result.ok).toBe(false);
+        expect(result.cases[0]?.status).toBe("fail");
+        expect(result.cases[0]?.runId).toBe("run-a");
+        expect(
+          result.cases[0]?.diagnostics.some(
+            (d) => d.code === "AI_SUITE_CASE_OBSERVATION_FAILED",
+          ),
+        ).toBe(true);
+      } finally {
+        await rm(dir, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it("passes when the selected run B has the observation and required tool", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "suite-bind-b-pass-"));
+    try {
+      await writeMultiRunTrace(dir, "combined.jsonl", "ab");
+      const configPath = await writeSuiteConfig(dir, {
+        name: "bind-b",
+        traces: ".",
+        cases: [
+          {
+            id: "case-b",
+            trace: "combined.jsonl",
+            runId: "run-b",
+            requireTools: ["lookup"],
+            expectedObservations: ["answerReady"],
+          },
+        ],
+      });
+      const result = await runSuite({ configPath });
+      expect(result.ok).toBe(true);
+      expect(result.cases[0]?.status).toBe("pass");
+      expect(result.cases[0]?.runId).toBe("run-b");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("errors when requested run is absent from an otherwise passing file", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "suite-bind-missing-run-"));
+    try {
+      const onlyB = [
+        runStarted("run-b", 1_700_000_002_000),
+        outcome("run-b", "answerReady", "passed", 1_700_000_002_015),
+        runCompleted("run-b", 1_700_000_002_020),
+      ];
+      await writeFile(path.join(dir, "run-a.jsonl"), `${onlyB.join("\n")}\n`, "utf-8");
+      const configPath = await writeSuiteConfig(dir, {
+        name: "missing-a",
+        traces: ".",
+        cases: [
+          {
+            id: "case-a",
+            runId: "run-a",
+            expectedObservations: ["answerReady"],
+          },
+        ],
+      });
+      const result = await runSuite({ configPath });
+      expect(result.ok).toBe(false);
+      expect(result.cases[0]?.status).toBe("error");
+      expect(
+        result.cases[0]?.diagnostics.some(
+          (d) => d.code === "AI_SUITE_RUN_SELECTION_REQUIRED",
+        ),
+      ).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts a sole run whose id differs from the case label", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "suite-bind-sole-label-"));
+    try {
+      const sole = [
+        runStarted("actual-run", 1_700_000_001_000),
+        outcome("actual-run", "answerReady", "passed", 1_700_000_001_015),
+        runCompleted("actual-run", 1_700_000_001_020),
+      ];
+      await writeFile(path.join(dir, "labeled.jsonl"), `${sole.join("\n")}\n`, "utf-8");
+      const configPath = await writeSuiteConfig(dir, {
+        name: "sole-label",
+        traces: ".",
+        cases: [
+          {
+            id: "case-label",
+            trace: "labeled.jsonl",
+            expectedObservations: ["answerReady"],
+          },
+        ],
+      });
+      const result = await runSuite({ configPath });
+      expect(result.ok).toBe(true);
+      expect(result.cases[0]?.status).toBe("pass");
+      expect(result.cases[0]?.runId).toBe("actual-run");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("errors on ambiguous multi-run file without a selector", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "suite-bind-ambiguous-"));
+    try {
+      await writeMultiRunTrace(dir, "combined.jsonl", "ab");
+      const configPath = await writeSuiteConfig(dir, {
+        name: "ambiguous",
+        traces: ".",
+        cases: [
+          {
+            id: "case-ambiguous",
+            trace: "combined.jsonl",
+            expectedObservations: ["answerReady"],
+          },
+        ],
+      });
+      const result = await runSuite({ configPath });
+      expect(result.ok).toBe(false);
+      expect(result.cases[0]?.status).toBe("error");
+      expect(
+        result.cases[0]?.diagnostics.some(
+          (d) => d.code === "AI_SUITE_RUN_SELECTION_REQUIRED",
+        ),
+      ).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("does not credit a neighbor run for required tools", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "suite-bind-tool-"));
+    try {
+      const runA = [
+        runStarted("run-a", 1_700_000_001_000),
+        runCompleted("run-a", 1_700_000_001_020),
+      ];
+      const runB = [
+        runStarted("run-b", 1_700_000_002_000),
+        ...stepPair("run-b", "b1", 1_700_000_002_010),
+        runCompleted("run-b", 1_700_000_002_020),
+      ];
+      await writeFile(
+        path.join(dir, "combined.jsonl"),
+        `${[...runA, ...runB].join("\n")}\n`,
+        "utf-8",
+      );
+      const configPath = await writeSuiteConfig(dir, {
+        name: "tool-bind",
+        traces: ".",
+        cases: [
+          {
+            id: "case-a",
+            trace: "combined.jsonl",
+            runId: "run-a",
+            requireTools: ["lookup"],
+          },
+        ],
+      });
+      const result = await runSuite({ configPath });
+      expect(result.ok).toBe(false);
+      expect(result.cases[0]?.status).toBe("fail");
+      expect(result.cases[0]?.runId).toBe("run-a");
+      expect(result.cases[0]?.checkOk).toBe(false);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

@@ -130,3 +130,203 @@ describe("gate --evidence-on residual aggregateStatus (#529)", () => {
     errSpy.mockRestore();
   });
 });
+
+describe("gate suite directory precedence (P1-2)", () => {
+  let tmp: string;
+  let previousTraceDir: string | undefined;
+
+  beforeEach(async () => {
+    tmp = await mkdtemp(path.join(os.tmpdir(), "agent-inspect-gate-dir-"));
+    process.exitCode = 0;
+    previousTraceDir = process.env.AGENT_INSPECT_TRACE_DIR;
+  });
+
+  afterEach(async () => {
+    process.exitCode = 0;
+    if (previousTraceDir === undefined) {
+      delete process.env.AGENT_INSPECT_TRACE_DIR;
+    } else {
+      process.env.AGENT_INSPECT_TRACE_DIR = previousTraceDir;
+    }
+    vi.restoreAllMocks();
+    await rm(tmp, { recursive: true, force: true });
+  });
+
+  function legacyRun(
+    runId: string,
+    observation?: { name: string; status: "passed" | "failed" },
+  ): string {
+    const rows: unknown[] = [
+      {
+        schemaVersion: "0.1",
+        event: "run_started",
+        timestamp: 1_700_000_001_000,
+        runId,
+        name: runId,
+        startTime: 1_700_000_001_000,
+      },
+    ];
+    if (observation) {
+      rows.push({
+        schemaVersion: "0.1",
+        event: "outcome_observed",
+        timestamp: 1_700_000_001_015,
+        runId,
+        outcomeId: `${runId}-${observation.name}`,
+        name: observation.name,
+        expectation: observation.name,
+        status: observation.status,
+        method: "custom",
+        observedAt: 1_700_000_001_015,
+      });
+    }
+    rows.push({
+      schemaVersion: "0.1",
+      event: "run_completed",
+      timestamp: 1_700_000_001_020,
+      runId,
+      status: "success",
+      endTime: 1_700_000_001_020,
+      durationMs: 20,
+    });
+    return jsonl(...rows);
+  }
+
+  async function writeSuiteAndTraces(input: {
+    suiteDir: string;
+    tracesRel: string;
+    runId: string;
+    observation: { name: string; status: "passed" | "failed" };
+  }): Promise<{ suitePath: string; tracesDir: string }> {
+    const tracesDir = path.join(input.suiteDir, input.tracesRel);
+    await mkdir(tracesDir, { recursive: true });
+    await writeFile(
+      path.join(tracesDir, `${input.runId}.jsonl`),
+      legacyRun(input.runId, input.observation),
+      "utf-8",
+    );
+    const suitePath = path.join(input.suiteDir, "quality.suite.json");
+    await writeFile(
+      suitePath,
+      JSON.stringify({
+        name: "quality",
+        traces: `./${input.tracesRel}`,
+        checks: { select: ["run.status"] },
+        cases: [{ id: input.runId, runId: input.runId }],
+      }),
+      "utf-8",
+    );
+    return { suitePath, tracesDir };
+  }
+
+  it("uses suite tracesDir for thresholds when --dir is omitted", async () => {
+    const suiteA = path.join(tmp, "suite-a");
+    const defaultB = path.join(tmp, "default-b");
+    await mkdir(suiteA, { recursive: true });
+    await mkdir(defaultB, { recursive: true });
+    const { suitePath } = await writeSuiteAndTraces({
+      suiteDir: suiteA,
+      tracesRel: "traces",
+      runId: "run-a",
+      observation: { name: "answerReady", status: "failed" },
+    });
+    await writeFile(
+      path.join(defaultB, "run-b.jsonl"),
+      legacyRun("run-b", { name: "answerReady", status: "passed" }),
+      "utf-8",
+    );
+    process.env.AGENT_INSPECT_TRACE_DIR = defaultB;
+
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    await gateCommand({
+      suite: suitePath,
+      requireObservation: "answerReady",
+      json: true,
+      cwd: suiteA,
+    });
+    expect(process.exitCode).toBe(1);
+    const payload = JSON.parse(String(logSpy.mock.calls.at(-1)?.[0])) as {
+      ok: boolean;
+      exitCode: number;
+      traceDir?: string;
+      checks: Array<{ id: string; ok: boolean; runId?: string; actual?: string }>;
+    };
+    expect(payload.ok).toBe(false);
+    expect(payload.exitCode).toBe(1);
+    expect(payload.traceDir).toBe(path.join(suiteA, "traces"));
+    expect(
+      payload.checks.some(
+        (check) =>
+          check.id === "requireObservation" &&
+          check.runId === "run-a" &&
+          check.actual === "failed",
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps explicit --dir override for thresholds", async () => {
+    const suiteA = path.join(tmp, "suite-a");
+    const dirB = path.join(tmp, "dir-b");
+    await mkdir(suiteA, { recursive: true });
+    await mkdir(dirB, { recursive: true });
+    const { suitePath } = await writeSuiteAndTraces({
+      suiteDir: suiteA,
+      tracesRel: "traces",
+      runId: "run-a",
+      observation: { name: "answerReady", status: "failed" },
+    });
+    await writeFile(
+      path.join(dirB, "run-b.jsonl"),
+      legacyRun("run-b", { name: "answerReady", status: "passed" }),
+      "utf-8",
+    );
+
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    process.exitCode = 0;
+    await gateCommand({
+      suite: suitePath,
+      dir: dirB,
+      requireObservation: "answerReady",
+      json: true,
+      cwd: suiteA,
+    });
+    expect(process.exitCode ?? 0).toBe(0);
+    const payload = JSON.parse(String(logSpy.mock.calls.at(-1)?.[0])) as {
+      ok: boolean;
+      exitCode: number;
+      traceDir?: string;
+    };
+    expect(payload.ok).toBe(true);
+    expect(payload.exitCode).toBe(0);
+    expect(payload.traceDir).toBe(path.resolve(dirB));
+  });
+
+  it("reports ok:false with exit 3 for an empty explicit threshold directory", async () => {
+    const suiteA = path.join(tmp, "suite-a");
+    const empty = path.join(tmp, "empty");
+    await mkdir(suiteA, { recursive: true });
+    await mkdir(empty, { recursive: true });
+    const { suitePath } = await writeSuiteAndTraces({
+      suiteDir: suiteA,
+      tracesRel: "traces",
+      runId: "run-a",
+      observation: { name: "answerReady", status: "passed" },
+    });
+
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    await gateCommand({
+      suite: suitePath,
+      dir: empty,
+      requireObservation: "answerReady",
+      json: true,
+      cwd: suiteA,
+    });
+    expect(process.exitCode).toBe(3);
+    const payload = JSON.parse(String(logSpy.mock.calls.at(-1)?.[0])) as {
+      ok: boolean;
+      exitCode: number;
+    };
+    expect(payload.ok).toBe(false);
+    expect(payload.exitCode).toBe(3);
+  });
+});

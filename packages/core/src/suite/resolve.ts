@@ -28,11 +28,17 @@ export async function resolveSuiteCaseTrace(
   if (suiteCase.trace !== undefined) {
     const tracePath = path.resolve(options.configDir, suiteCase.trace);
     if (await exists(tracePath)) {
-      return { caseId: suiteCase.id, tracePath, missing: false };
+      return {
+        caseId: suiteCase.id,
+        tracePath,
+        ...(suiteCase.runId !== undefined ? { runId: suiteCase.runId } : {}),
+        missing: false,
+      };
     }
     return {
       caseId: suiteCase.id,
       tracePath,
+      ...(suiteCase.runId !== undefined ? { runId: suiteCase.runId } : {}),
       missing: true,
       reason: `trace file not found: ${suiteCase.trace}`,
     };

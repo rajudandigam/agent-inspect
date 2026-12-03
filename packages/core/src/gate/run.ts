@@ -1,8 +1,21 @@
 import path from "node:path";
 
+import { loadSessionRunRecords } from "../sessions/load.js";
+import { loadTraceMetadataList } from "../search.js";
 import { runSuite } from "../suite/run.js";
+import { TraceDirectory } from "../trace-directory.js";
+import type { SessionRunRecord } from "../sessions/types.js";
 import type { GateCheckResult, GateExitCode, GateResult, RunGateOptions } from "./types.js";
 import { checksFromSuiteResult, evaluateGateThresholds, gateHasThresholds } from "./evaluate.js";
+
+async function loadRunsFromTraceDir(traceDir: string): Promise<SessionRunRecord[]> {
+  const td = new TraceDirectory({ dir: traceDir });
+  const files = await td.list();
+  const metas = await loadTraceMetadataList(traceDir, files, (fileName) =>
+    td.getPath(fileName),
+  );
+  return loadSessionRunRecords(metas);
+}
 
 function resolveExitCode(input: {
   ok: boolean;
@@ -116,7 +129,27 @@ export async function runGate(
       };
     }
 
-    const thresholdRuns = runs.length > 0 ? runs : [];
+    let thresholdRuns: readonly SessionRunRecord[] =
+      runs.length > 0 ? runs : [];
+    if (thresholdRuns.length === 0) {
+      try {
+        thresholdRuns = await loadRunsFromTraceDir(thresholdDir);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        diagnostics.push(message);
+        return {
+          ok: false,
+          exitCode: 3,
+          traceDir: thresholdDir,
+          suitePath: options.suitePath,
+          runCount: 0,
+          checks,
+          diagnostics,
+          ...(suiteResult !== undefined ? { suiteResult } : {}),
+        };
+      }
+    }
+
     const { checks: thresholdChecks, readErrors } = await evaluateGateThresholds(
       thresholdRuns,
       options,
@@ -125,11 +158,10 @@ export async function runGate(
     diagnostics.push(...readErrors);
 
     if (readErrors.length > 0) {
-      const ok = checks.length > 0 && checks.every((item) => item.ok);
       return {
-        ok,
+        ok: false,
         exitCode: resolveExitCode({
-          ok,
+          ok: false,
           configError: false,
           readError: true,
         }),
@@ -141,6 +173,18 @@ export async function runGate(
         ...(suiteResult !== undefined ? { suiteResult } : {}),
       };
     }
+
+    const ok = checks.length > 0 && checks.every((item) => item.ok);
+    return {
+      ok,
+      exitCode: resolveExitCode({ ok, configError: false, readError: false }),
+      traceDir: thresholdDir,
+      suitePath: options.suitePath,
+      runCount: thresholdRuns.length,
+      checks,
+      diagnostics,
+      ...(suiteResult !== undefined ? { suiteResult } : {}),
+    };
   }
 
   const ok = checks.length > 0 && checks.every((item) => item.ok);

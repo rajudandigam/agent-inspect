@@ -45,15 +45,30 @@ async function loadRunMetrics(runs: readonly SessionRunRecord[]) {
   return metrics;
 }
 
-async function observationStatus(
-  filePath: string,
+function observationStatusFromEvents(
+  events: Awaited<ReturnType<typeof readTraceEventsFromFile>>,
+  runId: string,
   name: string,
-): Promise<"passed" | "failed" | "missing"> {
-  const events = await readTraceEventsFromFile(filePath);
-  const outcomes = extractOutcomesFromTraceEvents(events);
+): "passed" | "failed" | "missing" {
+  const scoped = events.filter((event) => event.runId === runId);
+  const outcomes = extractOutcomesFromTraceEvents(scoped);
   const match = outcomes.find((item) => item.name === name);
   if (!match) return "missing";
   return match.status === "passed" ? "passed" : "failed";
+}
+
+function runIdsFromEvents(
+  events: Awaited<ReturnType<typeof readTraceEventsFromFile>>,
+): string[] {
+  const ids: string[] = [];
+  const seen = new Set<string>();
+  for (const event of events) {
+    if (typeof event.runId !== "string" || event.runId.trim() === "") continue;
+    if (seen.has(event.runId)) continue;
+    seen.add(event.runId);
+    ids.push(event.runId);
+  }
+  return ids;
 }
 
 export async function evaluateGateThresholds(
@@ -146,28 +161,42 @@ export async function evaluateGateThresholds(
     }
   }
 
-  for (const observation of options.requireObservations ?? []) {
+  const requireObservations = options.requireObservations ?? [];
+  if (requireObservations.length > 0) {
+    const filesSeen = new Set<string>();
     for (const run of runs) {
       if (run.filePath === undefined) continue;
+      if (filesSeen.has(run.filePath)) continue;
+      filesSeen.add(run.filePath);
+
       try {
-        const status = await observationStatus(run.filePath, observation);
-        const ok = status === "passed";
-        checks.push({
-          id: "requireObservation",
-          name: `Require observation: ${observation}`,
-          ok,
-          expected: "passed",
-          actual: status,
-          runId: run.runId,
-          message: ok
-            ? `Observation "${observation}" passed in run ${run.runId}`
-            : status === "missing"
-              ? `Observation "${observation}" missing in run ${run.runId}`
-              : `Observation "${observation}" failed in run ${run.runId}`,
-        });
+        const events = await readTraceEventsFromFile(run.filePath);
+        const internalRunIds = runIdsFromEvents(events);
+        const scopedRunIds =
+          internalRunIds.length > 0 ? internalRunIds : [run.runId];
+
+        for (const runId of scopedRunIds) {
+          for (const observation of requireObservations) {
+            const status = observationStatusFromEvents(events, runId, observation);
+            const ok = status === "passed";
+            checks.push({
+              id: "requireObservation",
+              name: `Require observation: ${observation}`,
+              ok,
+              expected: "passed",
+              actual: status,
+              runId,
+              message: ok
+                ? `Observation "${observation}" passed in run ${runId}`
+                : status === "missing"
+                  ? `Observation "${observation}" missing in run ${runId}`
+                  : `Observation "${observation}" failed in run ${runId}`,
+            });
+          }
+        }
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        readErrors.push(`Run ${run.runId}: ${message}`);
+        readErrors.push(`File ${run.filePath}: ${message}`);
       }
     }
   }
