@@ -1,5 +1,12 @@
 # @agent-inspect/openai-agents
 
+## 6.31.47
+
+### Patch Changes
+
+- Updated dependencies [336c97a]
+  - agent-inspect@6.31.47
+
 ## 6.31.46
 
 ### Patch Changes

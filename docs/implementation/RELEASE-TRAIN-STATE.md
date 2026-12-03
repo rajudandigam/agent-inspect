@@ -5,8 +5,8 @@
 > **Canonical roadmap:** [ROADMAP.md](./ROADMAP.md)
 
 ```yaml
-baselineVersion: "6.31.46"
-publishedVersion: "6.31.46"
+baselineVersion: "6.31.47"
+publishedVersion: "6.31.47"
 pendingPublishVersion: "6.31.47"
 currentTrain: "residual-after-63146"
 trainStatus: "P1 CI evidence-binding patch queued for 6.31.47 (run-scoped suite/gate + threshold dir); #496/#506 left red"
