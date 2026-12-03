@@ -27,6 +27,28 @@ describe("stats CLI", () => {
     expect(logSpy.mock.calls.flat().join(" ")).toContain("No AgentInspect runs");
   });
 
+  it("emits full buildTraceStats JSON schema with filter fields on empty directory", async () => {
+    await statsCommand({
+      dir: tmpDir,
+      since: "7d",
+      correlationId: "corr-1",
+      groupId: "group-1",
+      json: true,
+    });
+    const raw = String(logSpy.mock.calls[0]?.[0]);
+    expect(raw).toContain("\n");
+    const parsed = JSON.parse(raw);
+    expect(parsed).toMatchObject({
+      traceDir: tmpDir,
+      totalRuns: 0,
+      since: "7d",
+      correlationId: "corr-1",
+      groupId: "group-1",
+      slowestRuns: [],
+      slowestSteps: [],
+    });
+  });
+
   it("aggregates fixture directory", async () => {
     const fixtures = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),
