@@ -3,7 +3,7 @@
     "note": "Best-effort local safety verification only; not a compliance certification.",
     "status": "SAFE"
   },
-  "createdAt": "2026-11-24T01:38:33.281Z",
+  "createdAt": "2026-12-03T06:16:27.984Z",
   "evidenceFormatVersion": "1.0",
   "files": [
     {
@@ -14,17 +14,17 @@
     {
       "path": "evidence.html",
       "role": "report",
-      "sha256": "cbea10ecd4c764e2442e2a948672b3001d8b7f06c6fc036ffd47cdf534b793c3"
+      "sha256": "51bd4a77161035b851fd45ffee35ebeb12ddc1b6e375acb1a7e758de55c0d95e"
     },
     {
       "path": "trace.jsonl",
       "role": "redacted-trace",
-      "sha256": "fdde04106fa27c1b7628eeeee979d802b857ed3feac0e9b096d4df4b62af8557"
+      "sha256": "ed208e2986c5e8002f4198f53d336868c760d027652afc44d25e05f16b4da451"
     }
   ],
   "generator": {
     "name": "agent-inspect",
-    "version": "6.31.46"
+    "version": "6.31.47"
   },
   "policy": {
     "redactionProfile": "share",
@@ -37,7 +37,7 @@
     "sourceHashes": [
       {
         "algorithm": "sha256",
-        "hash": "fdde04106fa27c1b7628eeeee979d802b857ed3feac0e9b096d4df4b62af8557",
+        "hash": "ed208e2986c5e8002f4198f53d336868c760d027652afc44d25e05f16b4da451",
         "runId": "demo-good"
       }
     ],

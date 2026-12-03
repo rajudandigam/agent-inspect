@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.31.47
+
+### Patch Changes
+
+- 336c97a: Bind suite and directory-gate assertions to the selected internal run ID, and make gate thresholds prefer an explicit `--dir` then the suite's configured traces directory (with `ok: false` on threshold read errors).
+
 ## 6.31.46
 
 ### Patch Changes
