@@ -7,16 +7,16 @@
 ```yaml
 baselineVersion: "6.31.47"
 publishedVersion: "6.31.47"
-pendingPublishVersion: "6.31.47"
+pendingPublishVersion: null
 currentTrain: "residual-after-63146"
-trainStatus: "P1 CI evidence-binding patch queued for 6.31.47 (run-scoped suite/gate + threshold dir); #496/#506 left red"
+trainStatus: "Published 6.31.47 (P1 CI evidence-binding); #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "residual-after-63146"
 branch: "main"
-currentChunk: "P1 CI evidence-binding"
-lastConfirmedCommit: "d3f41d867ec867c94764dede1a7748b4e4f846f9"
-lastValidationLevel: "local focused+chunk gates + companion packet 64/64 on candidate CLI; publish pending Version Packages"
-nextAction: "Merge Version Packages → Trusted Publish 6.31.47; leave #496/#506 red; no 6.32 without EVIDENCE_GATE"
+currentChunk: "P1 CI evidence-binding published"
+lastConfirmedCommit: "ae478bb3133118eff007b312726456fa0b6195d9"
+lastValidationLevel: "main CI 47048570752; Version Packages #576; Trusted Publish 47049943012 + recovery 47052369391; npm 6.31.47 (all 18)"
+nextAction: "Continue maintainer patches as needed; partner acceptance; leave #496/#506 red; no 6.32 without EVIDENCE_GATE"
 pendingManualGate: "EVIDENCE_GATE not approved; Indu v3; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -80,6 +80,7 @@ completedChunks:
   - "N5 Kyle timeout correlated read-back (6.31.45 Publish 45304159487)"
   - "N6 Frank acceptance design (PROPOSED-527; no public API)"
   - "N7 docs/diagnostics + finding preview bounds (6.31.46 Publish 45307089586)"
+  - "P1 CI evidence-binding suite/gate (6.31.47 Publish 47049943012 + recovery 47052369391)"
 queuedChunks:
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"

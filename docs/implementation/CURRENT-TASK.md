@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: residual-after-63146
 currentTrain: residual-after-63146
-trainStatus: "P1-1/P1-2 CI evidence-binding patch ready for Version Packages → Trusted Publish (6.31.47); #496/#506 left red while checks fail"
-currentChunk: "P1 CI evidence-binding (suite/gate run scope + threshold dir)"
-nextAction: "Merge Version Packages for 6.31.47; confirm Trusted Publish; leave #496/#506 red; no 6.32 without EVIDENCE_GATE."
+trainStatus: "Published 6.31.47 (P1 CI evidence-binding); #496/#506 left red while checks fail"
+currentChunk: "P1 CI evidence-binding published at 6.31.47"
+nextAction: "Continue maintainer patches as needed; partner acceptance (#484/#437/#450); leave #496/#506 red; no 6.32 without EVIDENCE_GATE."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 deferredLimitations: docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations
@@ -36,6 +36,7 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | N5 | **6.31.45** | Kyle timeout correlated read-back |
 | N6 | **design** | PROPOSED-527 repeated-run acceptance (no public API yet) |
 | N7 | **6.31.46** | finding preview bounds + starter/roadmap docs |
+| P1 | **6.31.47** | suite/gate run-scoped evidence + threshold dir/`ok:false` |
 
 ## Residual queue
 

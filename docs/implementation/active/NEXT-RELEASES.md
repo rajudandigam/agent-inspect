@@ -1,9 +1,9 @@
 # Active execution plan — after 6.31.33
 
 **Authority:** [../ROADMAP.md](../ROADMAP.md)
-**Baseline:** **published** `agent-inspect@6.31.46` (all 18); **pending** `6.31.47` (P1 CI evidence-binding)
+**Baseline:** **published** `agent-inspect@6.31.47` (all 18)
 **Named train:** `residual-after-63146`
-**Program status:** Residuals **published** through **6.31.46**; P1 suite/gate evidence-binding patch queued as **6.31.47**; partner acceptance open; **EVIDENCE_GATE not approved**; **V7_DECISION: NO-GO**; F1–F5 recipe-verifier P2 limits deferred ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
+**Program status:** Residuals **published** through **6.31.47** (includes P1 CI evidence-binding); partner acceptance open; **EVIDENCE_GATE not approved**; **V7_DECISION: NO-GO**; F1–F5 recipe-verifier P2 limits deferred ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
 
 ## Sequence
 
@@ -18,7 +18,7 @@
 9. **6.31.32** — overnight #517/#518/#519/#520/#523 — **published**
 10. **6.31.33** — #521 unfinished before-order + #522 lookalike tool findings — **published**
 11. **6.31.41**–**6.31.46** — N1–N7 residuals — **published**
-12. **6.31.47** — P1 CI evidence-binding (run-scoped suite/gate; threshold dir precedence; read-error `ok: false`) — **pending Version Packages**
+12. **6.31.47** — P1 CI evidence-binding (run-scoped suite/gate; threshold dir precedence; read-error `ok: false`) — **published**
 13. **Residual** — #484 partner acceptance of path-scrubbed -003; #437 Swapnil field decision; Indu v3 **blocked**; F1–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
 14. **W22** — C10 Elastic / Collector Docker — credential/environment gated
 15. **6.32.0** — **BLOCKED_ON_EXTERNAL_EVIDENCE** ([EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md))
