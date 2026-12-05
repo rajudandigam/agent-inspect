@@ -40,6 +40,21 @@ Call wrapped MCP operations **inside** `inspectRun` (or an active inspector run)
 
 `wrapMcpClient` returns a Proxy over the original client so prototype methods (`connect`, `close`, `listResources`, …) and private SDK state remain available. Do not discard the original client reference solely to work around missing methods.
 
+## Structured arguments for contract checks
+
+By default each `callTool` step records a bounded `argumentSummary` string, not the arguments themselves. TraceContract tool-argument checks (`tools.arguments`) never parse that string, so they fail closed with "Structured argument evidence unavailable".
+
+To make arguments checkable, pass them in the per-call metadata bag. The bag can be the second argument or, after a result schema, the third:
+
+```ts
+await traced.callTool(
+  { name: "get_component", arguments: args },
+  { metadata: { arguments: args } },
+);
+```
+
+The step then stores them under `metadata.arguments`, where tool-argument checks read them. This writes the raw values into the trace, so pass only what is safe to keep. The bag is not part of the wrapped client's TypeScript type, which stays the client's own, so typed SDK clients need a cast for it.
+
 ## Privacy
 
 - Local JSONL only; no MCP traffic sent to AgentInspect cloud (there is none)

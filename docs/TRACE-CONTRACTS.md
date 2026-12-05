@@ -282,6 +282,8 @@ Precedence: top-level `attributes.arguments|input|toolArguments`, then nested me
 | Manual `inputSummary` string | — | yes | — | for pointer checks |
 | AI SDK / LangChain metadata-only default | — | sometimes | — | typical |
 | OpenAI Agents metadata-only | — | sometimes | — | typical |
+| `@agent-inspect/mcp` `wrapMcpClient` default | — | yes (`argumentSummary`) | — | for pointer checks |
+| `@agent-inspect/mcp` per-call `{ metadata: { arguments } }` | yes | — | — | — |
 | MCP / OTLP / OpenInference import | varies | varies | optional digest | when unmapped |
 | Custom TraceReader | reader-defined | reader-defined | reader-defined | fail closed |
 
