@@ -119,9 +119,31 @@ describe("report CLI", () => {
     expect(out).not.toContain("cli-error-secret");
   });
 
+  it("emits only valid JSON on stdout when --output and --json are combined", async () => {
+    const fixtures = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "../../../fixtures/traces",
+    );
+    const outFile = path.join(tmpDir, "out-report.md");
+    await reportCommand("minimal-success", {
+      dir: fixtures,
+      output: outFile,
+      json: true,
+    });
+    expect(logSpy).toHaveBeenCalledTimes(1);
+    const parsed = JSON.parse(String(logSpy.mock.calls[0]?.[0]));
+    expect(parsed).toMatchObject({
+      format: "markdown",
+      fileExtension: ".md",
+      output: outFile,
+    });
+    expect(errSpy.mock.calls.flat().join(" ")).toContain("Wrote .md report to");
+  });
+
   it("rejects unsupported format", async () => {
     await reportCommand("x", { format: "pdf" });
     expect(process.exitCode).toBe(1);
     expect(errSpy.mock.calls.flat().join(" ")).toContain("Unsupported --format");
   });
 });
+
