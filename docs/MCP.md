@@ -52,6 +52,10 @@ Every first-party tool returned by `tools/list` includes MCP protocol annotation
 
 These values are **hints**, not authorization or attestation. Clients must still decide whether to trust the server process and path configuration. `openWorldHint: false` means the configured local trace/evidence directory domain—not a universal security guarantee.
 
+## Tool-argument evidence
+
+`wrapMcpClient` records each call's arguments as a bounded `argumentSummary` string, which TraceContract tool-argument checks never parse, so those checks fail closed by default. Pass the arguments in the per-call metadata bag, `callTool(params, { metadata: { arguments } })`, to store them as structured `metadata.arguments`. That writes the raw values into the trace. See the [`@agent-inspect/mcp` README](../packages/mcp/README.md#structured-arguments-for-contract-checks) and [TRACE-CONTRACTS.md](./TRACE-CONTRACTS.md#capture-capability-matrix-tool-argument-evidence).
+
 ## Retry / transport evidence
 
 `@agent-inspect/mcp` (`wrapMcpClient`) records each list/call as its own tool step. It cannot reconstruct retry relationships or HTTP rate-limit facts that an SDK already collapsed into a single error. Supply `operationId` / `attemptId` / `retryOf` / delay fields at the application or transport boundary when you need AgentInspect to evaluate retries. See [RUN-COMPARABILITY.md](./RUN-COMPARABILITY.md) and `examples/recipes/mcp-transport-retry-429/`.
