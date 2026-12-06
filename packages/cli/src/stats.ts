@@ -33,25 +33,13 @@ export async function statsCommand(
     emitScaleWarnings(scale, { json: options.json });
     if (files.length === 0) {
       if (options.json) {
-        console.log(
-          JSON.stringify({
-            traceDir,
-            totalRuns: 0,
-            successCount: 0,
-            errorCount: 0,
-            runningCount: 0,
-            unknownCount: 0,
-            errorRate: 0,
-            duration: {},
-            totalSteps: 0,
-            avgStepsPerRun: 0,
-            totalLlmSteps: 0,
-            totalToolSteps: 0,
-            totalErrorSteps: 0,
-            slowestRuns: [],
-            slowestSteps: [],
-          }),
-        );
+        const stats = await buildTraceStats([], {
+          traceDir,
+          since: options.since,
+          correlationId: options.correlationId,
+          groupId: options.groupId,
+        });
+        console.log(JSON.stringify(stats, null, 2));
       } else {
         console.log("No AgentInspect runs found");
         console.log(`Trace directory: ${traceDir}`);
