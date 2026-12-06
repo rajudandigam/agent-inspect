@@ -258,11 +258,68 @@ function matchStepLevel(
 ): TraceSearchResult[] {
   const out: TraceSearchResult[] = [];
   const started = new Map<string, StepStartedEvent>();
+  const completedIds = new Set<string>();
 
   for (const e of events) {
     if (e.event === "step_started") {
       started.set((e as StepStartedEvent).stepId, e as StepStartedEvent);
+    } else if (e.event === "step_completed") {
+      completedIds.add((e as StepCompletedEvent).stepId);
     }
+  }
+
+  if (opts.statusFilter === "running") {
+    const hasStepFilters =
+      opts.stepTypeFilter ||
+      opts.nameQuery ||
+      opts.toolQuery ||
+      opts.durationFilter;
+    if (!hasStepFilters) return out;
+
+    for (const [stepId, s] of started) {
+      if (completedIds.has(stepId)) continue;
+
+      const fields: string[] = ["step.status"];
+      const stepType = s.type as StepType;
+
+      if (opts.stepTypeFilter && stepType !== opts.stepTypeFilter) {
+        continue;
+      }
+      if (opts.nameQuery) {
+        if (!nameMatches(s.name, opts.nameQuery)) continue;
+        fields.push("step.name");
+      }
+      if (opts.toolQuery) {
+        const toolName =
+          typeof s.metadata?.toolName === "string"
+            ? s.metadata.toolName
+            : s.name;
+        if (!nameMatches(toolName, opts.toolQuery)) continue;
+        fields.push("step.tool");
+      }
+      if (opts.durationFilter) {
+        if (!durationMatches(undefined, opts.durationFilter)) continue;
+        fields.push("step.durationMs");
+      }
+      if (opts.stepTypeFilter) {
+        fields.push("step.type");
+      }
+
+      out.push({
+        runId: m.runId,
+        runName: m.name,
+        runStatus: m.status,
+        stepId,
+        stepName: s.name,
+        stepType,
+        timestamp: s.startTime ?? s.timestamp,
+        durationMs: undefined,
+        matchReason: `step match: ${fields.join(", ")}`,
+        matchedFields: fields,
+        filePath: m.filePath,
+      });
+    }
+    return out;
   }
 
   for (const e of events) {
