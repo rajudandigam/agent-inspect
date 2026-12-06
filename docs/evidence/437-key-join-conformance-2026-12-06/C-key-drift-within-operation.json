@@ -1,0 +1,62 @@
+{
+  "caseId": "C-key-drift-within-operation",
+  "contractVersion": "proposed-437-v0",
+  "scenario": "idempotencyKey changes between attempts of one operationId → key_drift_within_operation; the operation cannot be tied to one dedup key (conflict catalog #1)",
+  "receiptScope": {
+    "endpoint": "tool:synthetic_write",
+    "target": "tenant-synthetic-01"
+  },
+  "attempts": [
+    {
+      "runId": "run_syn_key_drift",
+      "toolCallId": "call-syn-drift-1",
+      "operationId": "op-syn-drift",
+      "attemptId": "att-1",
+      "retryOf": null,
+      "idempotencyKey": "key-syn-drift-a",
+      "traceStatus": "error"
+    },
+    {
+      "runId": "run_syn_key_drift",
+      "toolCallId": "call-syn-drift-2",
+      "operationId": "op-syn-drift",
+      "attemptId": "att-2",
+      "retryOf": "att-1",
+      "idempotencyKey": "key-syn-drift-b",
+      "traceStatus": "success"
+    }
+  ],
+  "controlStableKey": {
+    "attempts": [
+      {
+        "runId": "run_syn_stable_key",
+        "toolCallId": "call-syn-stable-1",
+        "operationId": "op-syn-stable",
+        "attemptId": "att-1",
+        "retryOf": null,
+        "idempotencyKey": "key-syn-stable",
+        "traceStatus": "error"
+      },
+      {
+        "runId": "run_syn_stable_key",
+        "toolCallId": "call-syn-stable-2",
+        "operationId": "op-syn-stable",
+        "attemptId": "att-2",
+        "retryOf": "att-1",
+        "idempotencyKey": "key-syn-stable",
+        "traceStatus": "success"
+      }
+    ],
+    "note": "toolCallId and attemptId change per attempt by design; only idempotencyKey must stay constant within the operation."
+  },
+  "expected": {
+    "diagnostic": "key_drift_within_operation",
+    "operationKeyAttribution": "UNPROVABLE",
+    "observedKeys": ["key-syn-drift-a", "key-syn-drift-b"],
+    "requiresReceipts": false,
+    "controlDiagnostic": null,
+    "controlKeyAttribution": "ATTRIBUTABLE",
+    "inferExactlyOnceExecution": false,
+    "rationale": "A retry that presents a new key is a new mutation as far as a key-deduping counterparty can tell, so the first attempt's unknown outcome may stand next to the retry's. This is detectable from the trace alone. A stable key in the control is intent evidence only and does not show the counterparty deduplicated (ADR-0011)."
+  }
+}

@@ -163,12 +163,12 @@ Controls the **next agreed fixture** must exercise (synthetic labels only):
 
 | # | Scenario | Expected diagnostic / status |
 | --- | --- | --- |
-| 1 | **Key drift within one operation** — same trace `operationId`, attempts carry `idempotencyKey` A then B | `key_drift_within_operation` |
-| 2 | **Same key, distinct operations, same scope** — two `operationId`s share one `idempotencyKey` | `key_reuse_across_operations` (same scope) |
-| 3 | **Same key, different scopes** | No automatic misuse; both may `join_matched` under respective scopes |
-| 4 | **Absent / mismatched join** — key or secondary join dimension wrong | `join_absent` or `join_unmatched` |
+| 1 | **Key drift within one operation** — same trace `operationId`, attempts carry `idempotencyKey` A then B | `key_drift_within_operation`. Synthetic: [`docs/evidence/437-key-join-conformance-2026-12-06/C-key-drift-within-operation.json`](../../evidence/437-key-join-conformance-2026-12-06/C-key-drift-within-operation.json) |
+| 2 | **Same key, distinct operations, same scope** — two `operationId`s share one `idempotencyKey` | `key_reuse_across_operations` (same scope). Synthetic: [`docs/evidence/437-key-join-conformance-2026-12-06/D-key-reuse-across-operations.json`](../../evidence/437-key-join-conformance-2026-12-06/D-key-reuse-across-operations.json) |
+| 3 | **Same key, different scopes** | No automatic misuse; both may `join_matched` under respective scopes. Synthetic control: [`docs/evidence/437-key-join-conformance-2026-12-06/D-key-reuse-across-operations.json`](../../evidence/437-key-join-conformance-2026-12-06/D-key-reuse-across-operations.json) |
+| 4 | **Absent / mismatched join** — key or secondary join dimension wrong | `join_absent` or `join_unmatched`. Synthetic: [`docs/evidence/437-key-join-conformance-2026-12-06/E-missing-join.json`](../../evidence/437-key-join-conformance-2026-12-06/E-missing-join.json) |
 | 5 | **Duplicate / conflicting receipts** — duplicate `receiptId` or same key+scope incompatible `status`/digest | `duplicate_receipt` / `conflicting_receipt_status` / `conflicting_receipt_digest` → metering attribution **UNPROVABLE** (both deliveries retained; no guessed billable winner). Synthetic: [`docs/evidence/roy-437-unprovable-2026-10-30/A-duplicate-receipt-delivery.json`](../../evidence/roy-437-unprovable-2026-10-30/A-duplicate-receipt-delivery.json) |
-| 6 | **Missing scope** | `scope_unknown` / unverifiable; must not default to global match |
+| 6 | **Missing scope** | `scope_unknown` / unverifiable; must not default to global match. Synthetic: [`docs/evidence/437-key-join-conformance-2026-12-06/E-missing-join.json`](../../evidence/437-key-join-conformance-2026-12-06/E-missing-join.json) (E3) |
 | 7 | **Missing attempt identity** — operation-grain attribution requested without `attemptId` | Attribution **UNPROVABLE** (do not invent `attemptId`). Complete-identity control stays attributable. Synthetic: [`docs/evidence/roy-437-unprovable-2026-10-30/B-missing-attempt-identity.json`](../../evidence/roy-437-unprovable-2026-10-30/B-missing-attempt-identity.json) |
 
 ---

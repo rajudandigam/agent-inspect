@@ -1,0 +1,85 @@
+{
+  "caseId": "E-missing-join",
+  "contractVersion": "proposed-437-v0",
+  "scenario": "a receipt join that cannot be verified stays unknown: no row carries the key (join_absent), a key-equal row sits in another scope (join_unmatched), or a key-equal row has no scope (join_scope_unknown) (conflict catalog #4 and #6)",
+  "receiptScope": {
+    "endpoint": "tool:synthetic_write",
+    "target": "tenant-synthetic-01"
+  },
+  "traceIntentRef": {
+    "runId": "run_syn_missing_join",
+    "operationId": "op-syn-join",
+    "attemptId": "att-1",
+    "idempotencyKey": "key-syn-join"
+  },
+  "probes": [
+    {
+      "probeId": "E1-join-absent",
+      "receipts": [
+        {
+          "receiptId": "rcpt-syn-join-other",
+          "idempotencyKey": "key-syn-unrelated",
+          "status": "recorded",
+          "receivedAt": "2026-12-06T00:00:01.000Z",
+          "scope": {
+            "endpoint": "tool:synthetic_write",
+            "target": "tenant-synthetic-01"
+          }
+        }
+      ],
+      "expectedJoin": "join_absent"
+    },
+    {
+      "probeId": "E2-join-unmatched-scope",
+      "receipts": [
+        {
+          "receiptId": "rcpt-syn-join-elsewhere",
+          "idempotencyKey": "key-syn-join",
+          "status": "recorded",
+          "receivedAt": "2026-12-06T00:00:02.000Z",
+          "scope": {
+            "endpoint": "tool:synthetic_write",
+            "target": "tenant-synthetic-02"
+          }
+        }
+      ],
+      "expectedJoin": "join_unmatched"
+    },
+    {
+      "probeId": "E3-join-scope-unknown",
+      "receipts": [
+        {
+          "receiptId": "rcpt-syn-join-unscoped",
+          "idempotencyKey": "key-syn-join",
+          "status": "recorded",
+          "receivedAt": "2026-12-06T00:00:03.000Z"
+        }
+      ],
+      "expectedJoin": "join_scope_unknown"
+    }
+  ],
+  "controlMatched": {
+    "receipts": [
+      {
+        "receiptId": "rcpt-syn-join-001",
+        "idempotencyKey": "key-syn-join",
+        "status": "recorded",
+        "receivedAt": "2026-12-06T00:00:04.000Z",
+        "scope": {
+          "endpoint": "tool:synthetic_write",
+          "target": "tenant-synthetic-01"
+        }
+      }
+    ],
+    "expectedJoin": "join_matched"
+  },
+  "expected": {
+    "probeOutcome": "unknown",
+    "probeReceiptAttribution": "UNPROVABLE",
+    "fallbackToGlobalKeyMatch": false,
+    "treatAbsentAsFailed": false,
+    "controlReceiptAttribution": "ATTRIBUTABLE",
+    "inferExactlyOnceExecution": false,
+    "rationale": "A missing or unverifiable join leaves the counterparty outcome unknown. It is not evidence that the write failed, and a key-equal row outside the intent's scope or without any scope must never be matched as if keys were global. The control row with the same key and scope joins."
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "caseId": "D-key-reuse-across-operations",
+  "contractVersion": "proposed-437-v0",
+  "scenario": "one idempotencyKey on two operationIds in the same scope → key_reuse_across_operations; the receipt cannot be attributed to either operation (conflict catalog #2). Same key in different scopes is the allowed control (conflict catalog #3).",
+  "operations": [
+    {
+      "runId": "run_syn_key_reuse",
+      "toolCallId": "call-syn-reuse-1",
+      "operationId": "op-syn-reuse-1",
+      "attemptId": "att-1",
+      "idempotencyKey": "key-syn-reused",
+      "scope": {
+        "endpoint": "tool:synthetic_write",
+        "target": "tenant-synthetic-01"
+      }
+    },
+    {
+      "runId": "run_syn_key_reuse",
+      "toolCallId": "call-syn-reuse-2",
+      "operationId": "op-syn-reuse-2",
+      "attemptId": "att-1",
+      "idempotencyKey": "key-syn-reused",
+      "scope": {
+        "endpoint": "tool:synthetic_write",
+        "target": "tenant-synthetic-01"
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "receiptId": "rcpt-syn-reuse-001",
+      "idempotencyKey": "key-syn-reused",
+      "status": "recorded",
+      "receivedAt": "2026-12-06T00:00:01.000Z",
+      "scope": {
+        "endpoint": "tool:synthetic_write",
+        "target": "tenant-synthetic-01"
+      }
+    }
+  ],
+  "controlCrossScope": {
+    "operations": [
+      {
+        "runId": "run_syn_cross_scope",
+        "toolCallId": "call-syn-xscope-1",
+        "operationId": "op-syn-xscope-1",
+        "attemptId": "att-1",
+        "idempotencyKey": "key-syn-shared",
+        "scope": {
+          "endpoint": "tool:synthetic_write",
+          "target": "tenant-synthetic-01"
+        }
+      },
+      {
+        "runId": "run_syn_cross_scope",
+        "toolCallId": "call-syn-xscope-2",
+        "operationId": "op-syn-xscope-2",
+        "attemptId": "att-1",
+        "idempotencyKey": "key-syn-shared",
+        "scope": {
+          "endpoint": "tool:synthetic_write",
+          "target": "tenant-synthetic-02"
+        }
+      }
+    ],
+    "receipts": [
+      {
+        "receiptId": "rcpt-syn-xscope-001",
+        "idempotencyKey": "key-syn-shared",
+        "status": "recorded",
+        "receivedAt": "2026-12-06T00:00:02.000Z",
+        "scope": {
+          "endpoint": "tool:synthetic_write",
+          "target": "tenant-synthetic-01"
+        }
+      },
+      {
+        "receiptId": "rcpt-syn-xscope-002",
+        "idempotencyKey": "key-syn-shared",
+        "status": "recorded",
+        "receivedAt": "2026-12-06T00:00:03.000Z",
+        "scope": {
+          "endpoint": "tool:synthetic_write",
+          "target": "tenant-synthetic-02"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "diagnostic": "key_reuse_across_operations",
+    "receiptAttribution": "UNPROVABLE",
+    "candidateOperations": ["op-syn-reuse-1", "op-syn-reuse-2"],
+    "pickOperationFromOrder": false,
+    "controlDiagnostic": "cross_scope_key_reuse_allowed",
+    "controlReceiptAttribution": "ATTRIBUTABLE",
+    "controlJoins": {
+      "op-syn-xscope-1": "rcpt-syn-xscope-001",
+      "op-syn-xscope-2": "rcpt-syn-xscope-002"
+    },
+    "inferExactlyOnceExecution": false,
+    "rationale": "A counterparty that dedupes on the key can treat the second operation as a replay of the first, so one recorded receipt cannot be assigned to either operation from key and scope alone. Both candidates are retained and neither is chosen by order. The same key in different scopes is not misuse, and each operation joins only the receipt in its own scope."
+  }
+}
