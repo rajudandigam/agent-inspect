@@ -1,5 +1,11 @@
 # @agent-inspect/guardrails
 
+## 6.31.48
+
+### Patch Changes
+
+- @agent-inspect/redact@6.31.48
+
 ## 6.31.47
 
 ### Patch Changes

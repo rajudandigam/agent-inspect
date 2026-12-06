@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.31.48
+
+### Patch Changes
+
+- 067fa45: Honor `report --section` with clean `--json` stdout, match only unfinished steps for `search --status running`, and emit full empty-dir `stats --json` via `buildTraceStats`; also document MCP structured tool arguments and land #437 key-join conformance fixtures.
+
 ## 6.31.47
 
 ### Patch Changes

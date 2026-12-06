@@ -1,5 +1,12 @@
 # @agent-inspect/langchain
 
+## 6.31.48
+
+### Patch Changes
+
+- Updated dependencies [067fa45]
+  - agent-inspect@6.31.48
+
 ## 6.31.47
 
 ### Patch Changes
