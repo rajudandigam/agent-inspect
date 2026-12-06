@@ -9,14 +9,14 @@ baselineVersion: "6.31.48"
 publishedVersion: "6.31.48"
 pendingPublishVersion: null
 currentTrain: "residual-after-63146"
-trainStatus: "Published 6.31.47 (P1 CI evidence-binding); #496/#506 left red"
+trainStatus: "Published 6.31.48 (community CLI/MCP/#437 triage); #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "residual-after-63146"
 branch: "main"
-currentChunk: "P1 CI evidence-binding published"
-lastConfirmedCommit: "ae478bb3133118eff007b312726456fa0b6195d9"
-lastValidationLevel: "main CI 47048570752; Version Packages #576; Trusted Publish 47049943012 + recovery 47052369391; npm 6.31.47 (all 18)"
-nextAction: "Continue maintainer patches as needed; partner acceptance; leave #496/#506 red; no 6.32 without EVIDENCE_GATE"
+currentChunk: "Community PR triage published at 6.31.48"
+lastConfirmedCommit: "6cecd94355f49cdb68e7cb2f1321ca015dd19ff3"
+lastValidationLevel: "Version Packages #580; Trusted Publish 47688706906 + recovery 47690467387; npm 6.31.48 (all 18)"
+nextAction: "Continue maintainer patches as needed; partner acceptance; leave #496/#506 red; #571 docs debt; no 6.32 without EVIDENCE_GATE"
 pendingManualGate: "EVIDENCE_GATE not approved; Indu v3; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -35,7 +35,8 @@ githubIssues:
   "491": "closed — valid-variable-paths recipe verified + indexed"
   "492": "closed — timeout-ledger recipe + saved probes shipped 6.31.27–6.31.29"
   "450": "open — W09 permission granted; partner Revera pending"
-  "437": "open — W20A receipt/idempotency; later evidence train"
+  "437": "open — W20A receipt/idempotency; C/D/E conformance fixtures landed via #579; field decisions remain"
+  "571": "open — contributor guides still cite 6.7.x / freeze language; docs debt after 6.31.48"
 canonicalRoadmap: "docs/implementation/ROADMAP.md"
 activePlan: "docs/implementation/active/NEXT-RELEASES.md"
 completedChunks:
@@ -81,6 +82,7 @@ completedChunks:
   - "N6 Frank acceptance design (PROPOSED-527; no public API)"
   - "N7 docs/diagnostics + finding preview bounds (6.31.46 Publish 45307089586)"
   - "P1 CI evidence-binding suite/gate (6.31.47 Publish 47049943012 + recovery 47052369391)"
+  - "Community triage #573–#575/#578/#579 (6.31.48 Publish 47688706906 + recovery 47690467387)"
 queuedChunks:
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
@@ -100,16 +102,17 @@ amendments:
   - "2026-11-24 6.31.45 published (Trusted Publish 45304159487); N5 Kyle timeout correlated read-back"
   - "2026-11-24 6.31.46 published (Trusted Publish 45307089586); N6 design + N7 docs/diagnostics"
   - "2026-11-25 docs reconcile: #494 closed; Jan Windows historical; F1–F5 documented in KNOWN-ISSUES"
+  - "2026-12-06 6.31.48 published (Trusted Publish 47688706906 + recovery 47690467387); community CLI/MCP/#437; leave #496/#506/#513; #571 open"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.31.46
+  LAST_PUBLISHED_RELEASE: 6.31.48
   PENDING_PUBLISH: none
   ACTIVE: residual maintenance + partner acceptance; leave #496/#506 red while CI fails
-  NEXT: no 6.32 without EVIDENCE_GATE; F1–F5 when selected
+  NEXT: no 6.32 without EVIDENCE_GATE; F1–F5 when selected; #571 docs debt
   V7_DECISION: NO-GO
   EVIDENCE_GATE: not approved
   ADOPTION_FREEZE: excluded
-updatedAt: "2026-11-25"
+updatedAt: "2026-12-06"
 ```

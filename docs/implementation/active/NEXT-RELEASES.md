@@ -1,9 +1,9 @@
 # Active execution plan — after 6.31.33
 
 **Authority:** [../ROADMAP.md](../ROADMAP.md)
-**Baseline:** **published** `agent-inspect@6.31.47` (all 18)
+**Baseline:** **published** `agent-inspect@6.31.48` (all 18)
 **Named train:** `residual-after-63146`
-**Program status:** Residuals **published** through **6.31.47** (includes P1 CI evidence-binding); partner acceptance open; **EVIDENCE_GATE not approved**; **V7_DECISION: NO-GO**; F1–F5 recipe-verifier P2 limits deferred ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
+**Program status:** Residuals **published** through **6.31.48** (community CLI/MCP/#437 triage after P1); partner acceptance open; **EVIDENCE_GATE not approved**; **V7_DECISION: NO-GO**; F1–F5 recipe-verifier P2 limits deferred ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
 
 ## Sequence
 
@@ -19,10 +19,11 @@
 10. **6.31.33** — #521 unfinished before-order + #522 lookalike tool findings — **published**
 11. **6.31.41**–**6.31.46** — N1–N7 residuals — **published**
 12. **6.31.47** — P1 CI evidence-binding (run-scoped suite/gate; threshold dir precedence; read-error `ok: false`) — **published**
-13. **Residual** — #484 partner acceptance of path-scrubbed -003; #437 Swapnil field decision; Indu v3 **blocked**; F1–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
-14. **W22** — C10 Elastic / Collector Docker — credential/environment gated
-15. **6.32.0** — **BLOCKED_ON_EXTERNAL_EVIDENCE** ([EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md))
-16. **v7** — NO-GO
+13. **6.31.48** — community triage (#573–#575 CLI report/search/stats; #578 MCP structured args docs/test; #579 #437 key-join fixtures) — **published**
+14. **Residual** — #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs debt; Indu v3 **blocked**; F1–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
+15. **W22** — C10 Elastic / Collector Docker — credential/environment gated
+16. **6.32.0** — **BLOCKED_ON_EXTERNAL_EVIDENCE** ([EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md))
+17. **v7** — NO-GO
 
 ## Claim discipline
 
@@ -45,10 +46,10 @@
 ## External stop marker
 
 ```text
-LAST_PUBLISHED_RELEASE: 6.31.46
+LAST_PUBLISHED_RELEASE: 6.31.48
 PENDING_PUBLISH: none
 ACTIVE: residual maintenance + partner acceptance; leave #496/#506 red while CI fails
-NEXT: no 6.32 without EVIDENCE_GATE; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); Jan Windows historical (completed); F1–F5 when selected
+NEXT: no 6.32 without EVIDENCE_GATE; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); #571 docs debt; Jan Windows historical (completed); F1–F5 when selected
 V7_DECISION: NO-GO
 EVIDENCE_GATE: not approved
 ADOPTION_FREEZE: excluded

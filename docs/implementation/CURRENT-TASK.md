@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: residual-after-63146
 currentTrain: residual-after-63146
-trainStatus: "Published 6.31.47 (P1 CI evidence-binding); #496/#506 left red while checks fail"
-currentChunk: "P1 CI evidence-binding published at 6.31.47"
-nextAction: "Continue maintainer patches as needed; partner acceptance (#484/#437/#450); leave #496/#506 red; no 6.32 without EVIDENCE_GATE."
+trainStatus: "Published 6.31.48 (community CLI/MCP/#437 triage); #496/#506 left red while checks fail"
+currentChunk: "Community PR triage published at 6.31.48"
+nextAction: "Continue maintainer patches as needed; partner acceptance (#484/#437/#450); leave #496/#506 red; #571 docs debt open; no 6.32 without EVIDENCE_GATE."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 deferredLimitations: docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations
@@ -37,6 +37,7 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | N6 | **design** | PROPOSED-527 repeated-run acceptance (no public API yet) |
 | N7 | **6.31.46** | finding preview bounds + starter/roadmap docs |
 | P1 | **6.31.47** | suite/gate run-scoped evidence + threshold dir/`ok:false` |
+| Community | **6.31.48** | #573–#575 CLI fixes; #578 MCP docs/test; #579 #437 fixtures |
 
 ## Residual queue
 
@@ -44,5 +45,7 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | --- | --- |
 | F1–F5 recipe verifier P2 limits | deferred — see KNOWN-ISSUES |
 | #496 / #506 | leave red while checks fail (grouped majors) |
-| Partner #484 / #437 / #450 | open |
+| #513 | draft parked (historical evidence URLs) |
+| #571 | open docs debt (contributor guides vs post-6.31.46) |
+| Partner #484 / #437 / #450 | open (#437 C/D/E fixtures landed; field decisions remain) |
 | 6.32 / v7 | blocked on EVIDENCE_GATE / NO-GO |
