@@ -5,6 +5,7 @@
   "scripts": {
     "start": "tsx src/index.ts",
     "verify": "tsx src/verify.ts",
+    "native": "tsx src/native.ts",
     "probe:packed-genai-tool-name": "tsx src/probe-packed-genai-tool-name.ts"
   },
   "dependencies": {
