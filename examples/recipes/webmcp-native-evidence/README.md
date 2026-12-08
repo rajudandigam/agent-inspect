@@ -8,7 +8,7 @@ observed effect, with portable AgentInspect checks and Evidence v2.
 | Lane | Status in this recipe |
 | --- | --- |
 | Synthetic fixture cases (good, business rejection, wrong-resource, missing observer) | Runnable offline; no browser |
-| Native Chromium `page.webmcp` | **Not claimed here** — requires a WebMCP-capable Chrome and is validated in Trip Workbench |
+| Native Chromium (kit `run.mjs` / `palette.html`) | **Opt-in** — `pnpm --filter agent-inspect-recipe-webmcp-native-evidence native` with `CHROME_BIN` + `WEBMCP_REVIEW_KIT` |
 | Real application (Trip Workbench lost-response / receipt recovery) | See Trip `npm run test:lost-response-evidence` (API-labeled) and `npm run test:webmcp-evidence` (strict native gate) |
 
 This recipe does **not** replace
@@ -37,6 +37,21 @@ case (including the named `mutation_succeeded=failed` for business-rejected),
 and runs `bundle verify` on Evidence v2 for the good case. Negative controls
 must fail on binding/missing-observer findings — not on unrelated missing-tool
 or parser errors.
+
+### Opt-in native lane (no CI default)
+
+Uses the review kit’s `run.mjs` + `palette.html` (native API, external DOM
+observer, explicit handler barrier). Expected CLI exits for the four scenarios
+are `0/0/1/1`; all four Evidence bundles must verify. Timeouts and missing
+Chrome are failures, never passes.
+
+```bash
+export CHROME_BIN=/absolute/path/to/chrome-for-testing-160+
+export WEBMCP_REVIEW_KIT=/absolute/path/to/webmcp-review-kit
+pnpm --filter agent-inspect-recipe-webmcp-native-evidence native
+```
+
+Independent review prompt: see [REVIEWER-QUESTION.md](./REVIEWER-QUESTION.md).
 
 ### Packed-main `gen_ai.tool.name` probe
 
