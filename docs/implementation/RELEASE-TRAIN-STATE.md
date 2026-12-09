@@ -9,14 +9,14 @@ baselineVersion: "6.31.49"
 publishedVersion: "6.31.49"
 pendingPublishVersion: null
 currentTrain: "residual-after-63146"
-trainStatus: "Published 6.31.48; Apurv MCP V2 callToolSignature Changeset ready on review/apurv-mcp-v2 for CI → Version Packages → Trusted Publish; #496/#506 left red"
+trainStatus: "Published 6.31.49 (Apurv MCP V2 callToolSignature); #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "residual-after-63146"
-branch: "review/apurv-mcp-v2"
-currentChunk: "Apurv MCP V2 options forwarding + McpTracedClient typing + packed dual-SDK e2e"
-lastConfirmedCommit: "70fcbd0dd1e9fdb6374ce4817af81b373f27cc01"
-lastValidationLevel: "Local: mcp tests 45/45; packed-mcp-sdk-e2e legacy+V2; test:all; coverage; fixtures; pack:smoke; compat:smoke; docs:check; npm pack --dry-run; git diff --check"
-nextAction: "Push/merge Apurv MCP V2 PR after CI; merge Version Packages PR for patch; partner acceptance; leave #496/#506 red; #571 docs debt; no 6.32 without EVIDENCE_GATE"
+branch: "main"
+currentChunk: "none — post-6.31.49 residual"
+lastConfirmedCommit: "f3adc05111acb9552453d1dc4ea55973d62a8a92"
+lastValidationLevel: "CI #583 green; Publish 48371897927 success; npm agent-inspect / @agent-inspect/mcp / langchain / tui @ 6.31.49"
+nextAction: "Partner acceptance; leave #496/#506 red; #571 docs debt; no 6.32 without EVIDENCE_GATE"
 pendingManualGate: "EVIDENCE_GATE not approved; Indu v3; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -83,6 +83,7 @@ completedChunks:
   - "N7 docs/diagnostics + finding preview bounds (6.31.46 Publish 45307089586)"
   - "P1 CI evidence-binding suite/gate (6.31.47 Publish 47049943012 + recovery 47052369391)"
   - "Community triage #573–#575/#578/#579 (6.31.48 Publish 47688706906 + recovery 47690467387)"
+  - "Apurv MCP V2 callToolSignature + typing (6.31.49 Publish 48371897927; #583 → #584)"
 queuedChunks:
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
@@ -103,16 +104,17 @@ amendments:
   - "2026-11-24 6.31.46 published (Trusted Publish 45307089586); N6 design + N7 docs/diagnostics"
   - "2026-11-25 docs reconcile: #494 closed; Jan Windows historical; F1–F5 documented in KNOWN-ISSUES"
   - "2026-12-06 6.31.48 published (Trusted Publish 47688706906 + recovery 47690467387); community CLI/MCP/#437; leave #496/#506/#513; #571 open"
+  - "2026-12-09 6.31.49 published (Trusted Publish 48371897927); Apurv MCP V2 callToolSignature params-options + McpTracedClient; leave #496/#506 red"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.31.48
+  LAST_PUBLISHED_RELEASE: 6.31.49
   PENDING_PUBLISH: none
   ACTIVE: residual maintenance + partner acceptance; leave #496/#506 red while CI fails
   NEXT: no 6.32 without EVIDENCE_GATE; F1–F5 when selected; #571 docs debt
   V7_DECISION: NO-GO
   EVIDENCE_GATE: not approved
   ADOPTION_FREEZE: excluded
-updatedAt: "2026-12-06"
+updatedAt: "2026-12-09"
 ```
