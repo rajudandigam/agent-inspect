@@ -1,5 +1,14 @@
 # @agent-inspect/eval
 
+## 6.31.49
+
+### Patch Changes
+
+- Updated dependencies [b46bda4]
+  - agent-inspect@6.31.49
+  - @agent-inspect/guardrails@6.31.49
+  - @agent-inspect/circuit@6.31.49
+
 ## 6.31.48
 
 ### Patch Changes

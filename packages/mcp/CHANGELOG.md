@@ -1,5 +1,13 @@
 # @agent-inspect/mcp
 
+## 6.31.49
+
+### Patch Changes
+
+- b46bda4: Add experimental `callToolSignature: "params-options"` so V2 MCP clients keep timeout, signal, onprogress, and other native options in argument two; export `McpTracedClient` typing for metadata bags without casts.
+- Updated dependencies [b46bda4]
+  - agent-inspect@6.31.49
+
 ## 6.31.48
 
 ### Patch Changes

@@ -5,8 +5,8 @@
 > **Canonical roadmap:** [ROADMAP.md](./ROADMAP.md)
 
 ```yaml
-baselineVersion: "6.31.48"
-publishedVersion: "6.31.48"
+baselineVersion: "6.31.49"
+publishedVersion: "6.31.49"
 pendingPublishVersion: null
 currentTrain: "residual-after-63146"
 trainStatus: "Published 6.31.48; Apurv MCP V2 callToolSignature Changeset ready on review/apurv-mcp-v2 for CI → Version Packages → Trusted Publish; #496/#506 left red"
