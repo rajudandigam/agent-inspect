@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: residual-after-63146
 currentTrain: residual-after-63146
-trainStatus: "Published 6.31.48 (community CLI/MCP/#437 triage); #496/#506 left red while checks fail"
-currentChunk: "Community PR triage published at 6.31.48"
-nextAction: "Continue maintainer patches as needed; partner acceptance (#484/#437/#450); leave #496/#506 red; #571 docs debt open; no 6.32 without EVIDENCE_GATE."
+trainStatus: "Published 6.31.48; Apurv MCP V2 callToolSignature Changeset staged for review/apurv-mcp-v2 → CI → Version Packages → Trusted Publish; #496/#506 left red"
+currentChunk: "Apurv wrapMcpClient callToolSignature params-options + McpTracedClient typing + Tag orderRules docs/tests + packed dual-SDK e2e"
+nextAction: "Push/merge Apurv MCP V2 PR after CI; merge Version Packages PR for patch release; partner acceptance (#484/#437/#450); leave #496/#506 red; #571 docs debt; no 6.32 without EVIDENCE_GATE."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 deferredLimitations: docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations

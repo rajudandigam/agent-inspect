@@ -223,6 +223,126 @@ describe("@agent-inspect/mcp request options", () => {
     expect(text).toContain("mcp:boom");
   });
 
+  it("params-options peels metadata and keeps native fields in argument two", () => {
+    const signal = AbortSignal.abort();
+    const onprogress = vi.fn();
+    const toolDefinition = { name: "get_component" };
+    const resolved = resolveCallToolArgs(
+      {
+        timeout: 1234,
+        signal,
+        onprogress,
+        toolDefinition,
+        metadata: { arguments: { name: "Tag" } },
+      },
+      undefined,
+      "params-options",
+    );
+    expect(resolved.resultSchema).toBeUndefined();
+    expect(resolved.callMetadata).toEqual({ arguments: { name: "Tag" } });
+    expect(resolved.requestOptions?.timeout).toBe(1234);
+    expect(resolved.requestOptions?.signal).toBe(signal);
+    expect(resolved.requestOptions?.onprogress).toBe(onprogress);
+    expect(resolved.requestOptions?.toolDefinition).toBe(toolDefinition);
+    expect(resolved.requestOptions).not.toHaveProperty("metadata");
+
+    const metadataOnly = resolveCallToolArgs(
+      { metadata: { arguments: { name: "Tag" } } },
+      undefined,
+      "params-options",
+    );
+    expect(metadataOnly.requestOptions).toBeUndefined();
+    expect(metadataOnly.callMetadata).toEqual({
+      arguments: { name: "Tag" },
+    });
+
+    const toolDefOnly = resolveCallToolArgs(
+      {
+        toolDefinition,
+        metadata: { arguments: { name: "Badge" } },
+      },
+      undefined,
+      "params-options",
+    );
+    expect(toolDefOnly.requestOptions).toEqual({ toolDefinition });
+    expect(toolDefOnly.callMetadata).toEqual({
+      arguments: { name: "Badge" },
+    });
+  });
+
+  it("params-options forwards timeout/signal/onprogress in argument two", async () => {
+    const controller = new AbortController();
+    const onprogress = vi.fn();
+    const callTool = vi.fn(async (_params, options) => {
+      expect(options?.timeout).toBe(1234);
+      expect(options?.signal).toBe(controller.signal);
+      expect(options?.onprogress).toBe(onprogress);
+      expect(options).not.toHaveProperty("metadata");
+      // V2 clients must not receive a schema/undefined in a middle slot.
+      expect(callTool.mock.calls[0]).toHaveLength(2);
+      return { content: [{ type: "text", text: "ok" }] };
+    });
+    const client = wrapMcpClient(
+      { callTool },
+      { callToolSignature: "params-options" },
+    );
+
+    await inspectRun(
+      "mcp-v2-options",
+      async () => {
+        await client.callTool(
+          { name: "get_component", arguments: { name: "Tag" } },
+          {
+            timeout: 1234,
+            signal: controller.signal,
+            onprogress,
+          },
+        );
+        await client.callTool(
+          { name: "get_component", arguments: { name: "Tag" } },
+          {
+            timeout: 1234,
+            signal: controller.signal,
+            onprogress,
+            metadata: { arguments: { name: "Tag" } },
+          },
+        );
+      },
+      { silent: true, traceDir },
+    );
+
+    expect(callTool).toHaveBeenCalledTimes(2);
+    expect(callTool.mock.calls[0]?.[1]?.timeout).toBe(1234);
+    expect(callTool.mock.calls[1]?.[1]?.timeout).toBe(1234);
+    expect(callTool.mock.calls[1]?.[1]).not.toHaveProperty("metadata");
+  });
+
+  it("params-options preserves toolDefinition without timeout/signal", async () => {
+    const toolDefinition = { name: "get_component", title: "Lookup" };
+    const callTool = vi.fn(async (_params, options) => {
+      expect(options).toEqual({ toolDefinition });
+      return { content: [{ type: "text", text: "ok" }] };
+    });
+    const client = wrapMcpClient(
+      { callTool },
+      { callToolSignature: "params-options" },
+    );
+
+    await inspectRun(
+      "mcp-v2-tooldef",
+      async () =>
+        client.callTool(
+          { name: "get_component", arguments: { name: "Tag" } },
+          {
+            toolDefinition,
+            metadata: { arguments: { name: "Tag" } },
+          },
+        ),
+      { silent: true, traceDir },
+    );
+    expect(callTool).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps overlapping calls in distinct runs with distinct toolCallIds", async () => {
     const callTool = vi.fn(async ({ arguments: args }) => ({
       content: [{ type: "text", text: JSON.stringify(args) }],
