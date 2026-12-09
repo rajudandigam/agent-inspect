@@ -2,10 +2,12 @@ import { observeOutcome, step } from "agent-inspect";
 
 import { hashServerUrl, summarizeMcpValue } from "./summarize.js";
 import type {
+  McpCallToolSignature,
   McpClientLike,
   McpClientTracerOptions,
   McpRequestOptions,
   McpTraceMetadata,
+  McpTracedClient,
 } from "./types.js";
 
 let toolCallCounter = 0;
@@ -92,6 +94,7 @@ function isSdkRequestOptions(value: unknown): value is McpRequestOptions {
 /**
  * AgentInspect per-call metadata bag: `{ metadata: {...} }` without SDK option keys.
  * Must not consume ordinary SDK RequestOptions that happen to be objects.
+ * Legacy-only: V2 peeling uses peelV2OptionsObject instead.
  */
 function isAgentInspectMetadataBag(
   value: unknown,
@@ -102,6 +105,9 @@ function isAgentInspectMetadataBag(
   if (!("metadata" in obj)) return false;
   // Zod/result schemas expose parse — never treat those as AI bags.
   if ("parse" in obj) return false;
+  // Any non-metadata keys mean native options may be present (e.g. toolDefinition).
+  const keys = Object.keys(obj).filter((k) => k !== "metadata");
+  if (keys.length > 0) return false;
   return true;
 }
 
@@ -135,6 +141,9 @@ function peelOptionsObject(value: unknown): {
 
   if (isSdkRequestOptions(value) || Object.keys(obj).length > 0) {
     const { metadata: _ignored, ...rest } = obj;
+    if (Object.keys(rest).length === 0) {
+      return { callMetadata, requestOptions: undefined };
+    }
     return {
       callMetadata,
       requestOptions: rest as McpRequestOptions,
@@ -145,19 +154,71 @@ function peelOptionsObject(value: unknown): {
 }
 
 /**
- * Resolve SDK callTool arity:
+ * V2: peel only AgentInspect `metadata`; forward every remaining native field
+ * in argument two (including unrecognized keys such as `toolDefinition`).
+ */
+function peelV2OptionsObject(value: unknown): {
+  callMetadata: Record<string, unknown>;
+  requestOptions: McpRequestOptions | undefined;
+} {
+  if (value === null || value === undefined) {
+    return { callMetadata: {}, requestOptions: undefined };
+  }
+  if (typeof value !== "object") {
+    return { callMetadata: {}, requestOptions: undefined };
+  }
+  const obj = value as Record<string, unknown>;
+  // Result schemas expose parse and are not V2 options.
+  if ("parse" in obj && !("metadata" in obj) && !isSdkRequestOptions(obj)) {
+    return { callMetadata: {}, requestOptions: undefined };
+  }
+  const callMetadata = extractCallMetadata(obj);
+  const { metadata: _ignored, ...rest } = obj;
+  if (Object.keys(rest).length === 0) {
+    return { callMetadata, requestOptions: undefined };
+  }
+  return {
+    callMetadata,
+    requestOptions: rest as McpRequestOptions,
+  };
+}
+
+/**
+ * Resolve SDK callTool arity for the selected signature.
+ *
+ * Legacy (`params-schema-options`):
  *   callTool(params, resultSchema?, requestOptions?)
- * plus AgentInspect overloads that peel `{ metadata }` without dropping RequestOptions.
- * Composed `{ timeout, metadata: { operationId, attemptId } }` keeps both sides.
+ * V2 (`params-options`):
+ *   callTool(params, options?) — never inserts a schema slot.
  */
 export function resolveCallToolArgs(
   resultSchemaOrOptions?: unknown,
   maybeOptions?: unknown,
+  signature: McpCallToolSignature = "params-schema-options",
 ): {
   resultSchema: unknown;
   requestOptions: McpRequestOptions | undefined;
   callMetadata: Record<string, unknown>;
 } {
+  if (signature === "params-options") {
+    // V2 clients are two-arg. If a third argument appears, peel it as options
+    // and ignore a schema slot so metadata is never forwarded as a schema.
+    if (maybeOptions !== undefined) {
+      const peeled = peelV2OptionsObject(maybeOptions);
+      return {
+        resultSchema: undefined,
+        requestOptions: peeled.requestOptions,
+        callMetadata: peeled.callMetadata,
+      };
+    }
+    const peeled = peelV2OptionsObject(resultSchemaOrOptions);
+    return {
+      resultSchema: undefined,
+      requestOptions: peeled.requestOptions,
+      callMetadata: peeled.callMetadata,
+    };
+  }
+
   // Three-arg form: (params, schema|undefined, options)
   if (maybeOptions !== undefined) {
     const peeled = peelOptionsObject(maybeOptions);
@@ -186,6 +247,22 @@ export function resolveCallToolArgs(
     };
   }
 
+  // Object with metadata + other native keys (e.g. toolDefinition) in legacy mode:
+  // peel metadata and forward remaining keys as options without a schema.
+  if (
+    resultSchemaOrOptions &&
+    typeof resultSchemaOrOptions === "object" &&
+    "metadata" in (resultSchemaOrOptions as object) &&
+    !("parse" in (resultSchemaOrOptions as object))
+  ) {
+    const peeled = peelOptionsObject(resultSchemaOrOptions);
+    return {
+      resultSchema: undefined,
+      requestOptions: peeled.requestOptions,
+      callMetadata: peeled.callMetadata,
+    };
+  }
+
   return {
     resultSchema: resultSchemaOrOptions,
     requestOptions: undefined,
@@ -198,12 +275,21 @@ function invokeCallTool(
   params: Parameters<McpClientLike["callTool"]>[0],
   resultSchema: unknown,
   requestOptions: McpRequestOptions | undefined,
+  signature: McpCallToolSignature,
 ): Promise<unknown> {
   const fn = callToolImpl as (
     p: unknown,
-    schema?: unknown,
+    schemaOrOpts?: unknown,
     opts?: unknown,
   ) => Promise<unknown>;
+
+  if (signature === "params-options") {
+    if (requestOptions !== undefined) {
+      return fn(params, requestOptions);
+    }
+    return fn(params);
+  }
+
   if (requestOptions !== undefined) {
     return fn(params, resultSchema, requestOptions);
   }
@@ -224,12 +310,27 @@ function invokeCallTool(
  * Forwards the real SDK argument positions, including `RequestOptions`
  * (`signal`, `timeout`, progress callbacks). Does not fake cancellation while
  * still dispatching the underlying request.
+ *
+ * Select `callToolSignature: "params-options"` for `@modelcontextprotocol/client`
+ * 2.x so options stay in argument two.
  */
 export function wrapMcpClient<T extends McpClientLike>(
   client: T,
+  options?: McpClientTracerOptions & {
+    callToolSignature?: "params-schema-options";
+  },
+): McpTracedClient<T, "params-schema-options">;
+export function wrapMcpClient<T extends McpClientLike>(
+  client: T,
+  options: McpClientTracerOptions & { callToolSignature: "params-options" },
+): McpTracedClient<T, "params-options">;
+export function wrapMcpClient<T extends McpClientLike>(
+  client: T,
   options: McpClientTracerOptions = {},
-): T {
+): McpTracedClient<T, McpCallToolSignature> {
   const maxSummaryLength = options.maxSummaryLength ?? 240;
+  const signature: McpCallToolSignature =
+    options.callToolSignature ?? "params-schema-options";
 
   const listToolsImpl =
     typeof client.listTools === "function"
@@ -270,6 +371,7 @@ export function wrapMcpClient<T extends McpClientLike>(
     const { resultSchema, requestOptions, callMetadata } = resolveCallToolArgs(
       resultSchemaOrOptions,
       maybeOptions,
+      signature,
     );
 
     const toolCallId = nextToolCallId(options.toolCallIdPrefix);
@@ -281,6 +383,7 @@ export function wrapMcpClient<T extends McpClientLike>(
           params,
           resultSchema,
           requestOptions,
+          signature,
         );
         await recordToolResultOutcome(
           params.name,
@@ -319,7 +422,7 @@ export function wrapMcpClient<T extends McpClientLike>(
       }
       return value;
     },
-  }) as T;
+  }) as McpTracedClient<T, McpCallToolSignature>;
 }
 
 /** @internal resets tool call ids for deterministic tests */

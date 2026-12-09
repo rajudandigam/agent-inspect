@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mcpDir = path.join(root, "packages", "mcp");
 const SDK_PIN = "@modelcontextprotocol/sdk@1.31.0";
+const CLIENT_V2_PIN = "@modelcontextprotocol/client@2.4.0";
 const traceDirName = ".agent-inspect-sdk-runs";
 
 function fail(message, detail = "") {
@@ -1047,6 +1048,183 @@ console.log("cts-ok", typeof wrapped.callTool, typeof wrapped.close);
   console.log(
     "[packed-mcp-sdk-e2e] OK: packed ESM/CJS + declaration consumers use real @modelcontextprotocol/sdk Client",
   );
+
+  // --- V2 @modelcontextprotocol/client@2.4.0 options-position coverage ---
+  const v2Dir = mkdtempSync(path.join(os.tmpdir(), "ai-mcp-client-v2-"));
+  writeFileSync(
+    path.join(v2Dir, "package.json"),
+    JSON.stringify({
+      name: "packed-mcp-client-v2-consumer",
+      private: true,
+      type: "module",
+    }),
+  );
+  run(
+    "packed V2 client consumer install",
+    "npm",
+    [
+      "install",
+      "--ignore-scripts",
+      rootTarball,
+      mcpTarball,
+      CLIENT_V2_PIN,
+      "typescript@7.0.2",
+    ],
+    { cwd: v2Dir },
+  );
+
+  const v2Runtime = `import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/client";
+import { wrapMcpClient } from "@agent-inspect/mcp";
+import { inspectRun } from "agent-inspect";
+
+const client = new Client({ name: "v2-options-offline-probe", version: "0" });
+const received = [];
+client.request = async (request, options) => {
+  if (request.method === "tools/list") return { tools: [] };
+  assert.equal(request.method, "tools/call");
+  received.push(options);
+  return { content: [{ type: "text", text: "synthetic-ok" }] };
+};
+const controller = new AbortController();
+const onprogress = () => {};
+const toolDefinition = { name: "get_component", title: "Lookup" };
+const args = { name: "Tag" };
+const params = { name: "get_component", arguments: args };
+const options = { timeout: 1234, signal: controller.signal, onprogress };
+
+await client.callTool(params, options);
+const traced = wrapMcpClient(client, {
+  serverName: "v2-probe",
+  callToolSignature: "params-options",
+});
+await inspectRun(
+  "v2-options-probe",
+  async () => {
+    await traced.callTool(params, options);
+    await traced.callTool(params, { ...options, metadata: { arguments: args } });
+    await traced.callTool(params, {
+      toolDefinition,
+      metadata: { arguments: args },
+    });
+    await traced.callTool(params, { metadata: { arguments: args } });
+  },
+  { traceDir: mkdtempSync(join(tmpdir(), "apurv-v2-options-")), silent: true },
+);
+
+assert.equal(received.length, 5);
+assert.equal(received[0].timeout, 1234);
+assert.equal(received[0].signal, controller.signal);
+assert.equal(received[0].onprogress, onprogress);
+assert.equal(received[1].timeout, 1234);
+assert.equal(received[1].signal, controller.signal);
+assert.equal(received[1].onprogress, onprogress);
+assert.equal(received[2].timeout, 1234);
+assert.equal(received[2].signal, controller.signal);
+assert.equal(received[2].onprogress, onprogress);
+assert.ok(!("metadata" in (received[2] ?? {})));
+assert.deepEqual(received[3], { toolDefinition });
+assert.equal(received[4], undefined);
+console.log(JSON.stringify({
+  client: ${JSON.stringify(CLIENT_V2_PIN)},
+  outcome: "V2 options preserved in argument two after wrap",
+}, null, 2));
+`;
+  writeFileSync(path.join(v2Dir, "run-v2-options.mjs"), v2Runtime);
+  run("V2 client options preservation", process.execPath, ["run-v2-options.mjs"], {
+    cwd: v2Dir,
+  });
+
+  const v2Mts = `import { Client } from "@modelcontextprotocol/client";
+import { wrapMcpClient } from "@agent-inspect/mcp";
+const client = new Client({ name: "v2-decl", version: "1" });
+const traced = wrapMcpClient(client, {
+  serverName: "v2",
+  callToolSignature: "params-options",
+});
+const args = { name: "Tag" };
+void traced.callTool(
+  { name: "get_component", arguments: args },
+  { metadata: { arguments: args } },
+);
+void traced.callTool(
+  { name: "get_component", arguments: args },
+  { timeout: 50, metadata: { arguments: args } },
+);
+const _call: typeof traced.callTool = traced.callTool;
+void _call;
+console.log("v2-mts-ok");
+`;
+  const v2BadMts = `import { Client } from "@modelcontextprotocol/client";
+import { wrapMcpClient } from "@agent-inspect/mcp";
+const traced = wrapMcpClient(new Client({ name: "v2-bad", version: "1" }), {
+  callToolSignature: "params-options",
+});
+// Invalid: no schema positional form in V2, and timeout must be a number.
+void traced.callTool({ name: "x", arguments: {} }, { parse: () => ({}) }, { timeout: "nope" });
+`;
+  writeFileSync(path.join(v2Dir, "v2-typecheck.mts"), v2Mts);
+  writeFileSync(path.join(v2Dir, "v2-typecheck-bad.mts"), v2BadMts);
+  writeFileSync(
+    path.join(v2Dir, "tsconfig.v2.json"),
+    JSON.stringify(
+      {
+        compilerOptions: {
+          strict: true,
+          skipLibCheck: true,
+          target: "ES2022",
+          module: "NodeNext",
+          moduleResolution: "NodeNext",
+          noEmit: true,
+        },
+        include: ["v2-typecheck.mts"],
+      },
+      null,
+      2,
+    ),
+  );
+  writeFileSync(
+    path.join(v2Dir, "tsconfig.v2-bad.json"),
+    JSON.stringify(
+      {
+        compilerOptions: {
+          strict: true,
+          skipLibCheck: true,
+          target: "ES2022",
+          module: "NodeNext",
+          moduleResolution: "NodeNext",
+          noEmit: true,
+        },
+        include: ["v2-typecheck-bad.mts"],
+      },
+      null,
+      2,
+    ),
+  );
+  run(
+    "V2 declaration typecheck (metadata without casts)",
+    path.join(v2Dir, "node_modules", ".bin", "tsc"),
+    ["-p", "tsconfig.v2.json"],
+    { cwd: v2Dir },
+  );
+  const badTsc = spawnCli(
+    path.join(v2Dir, "node_modules", ".bin", "tsc"),
+    ["-p", "tsconfig.v2-bad.json"],
+    { cwd: v2Dir, encoding: "utf8" },
+  );
+  if (badTsc.status === 0) {
+    fail(
+      "V2 invalid callTool arity/types unexpectedly typechecked",
+      badTsc.stdout || badTsc.stderr || "",
+    );
+  }
+  console.log(
+    "[packed-mcp-sdk-e2e] OK: V2 client options + declaration consumers",
+  );
+  rmSync(v2Dir, { recursive: true, force: true });
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
