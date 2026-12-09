@@ -1,0 +1,16 @@
+{
+  "name": "agent-inspect-webmcp-native-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node run.mjs"
+  },
+  "dependencies": {
+    "agent-inspect": "6.31.48",
+    "puppeteer-core": "25.18.1"
+  }
+}

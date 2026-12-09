@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8"><title>Colour swatch test fixture</title>
+<p>Sample swatch: <output id="swatch">ivory</output></p>
+<script type="module">
+const tile=document.querySelector('#swatch'), q=new URLSearchParams(location.search);
+const guarded=q.get('guard')==='1';
+const registration=new AbortController();
+let current=true, release, entered=false, invocationSignalAborted=null;
+const hold=new Promise(r=>{release=r});
+window.controls={
+  entered:()=>entered, release:()=>release(), retire:()=>{current=false;registration.abort()},
+  repair:()=>{tile.textContent='ivory'}, executionSignal:()=>invocationSignalAborted
+};
+const api=document.modelContext;
+if(api?.registerTool) {
+  const registrationDone=api.registerTool({
+    name:'tint_swatch', description:'Apply a colour to this temporary local sample.',
+    inputSchema:{type:'object',properties:{},additionalProperties:false},
+    outputSchema:{type:'object',properties:{acknowledged:{type:'boolean'}},required:['acknowledged']},
+    execute:async(_args,{signal})=>{
+      entered=true; await hold;
+      invocationSignalAborted=signal.aborted;
+      if(!guarded || current) tile.textContent='blue';
+      return {acknowledged:true};
+    }
+  },{signal:registration.signal});
+  api.waitForToolsUntil?.(registrationDone);
+  await registrationDone;
+}
+</script>
