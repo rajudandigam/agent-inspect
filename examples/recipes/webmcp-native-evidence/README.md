@@ -8,7 +8,7 @@ observed effect, with portable AgentInspect checks and Evidence v2.
 | Lane | Status in this recipe |
 | --- | --- |
 | Synthetic fixture cases (good, business rejection, wrong-resource, missing observer) | Runnable offline; no browser |
-| Native Chromium (kit `run.mjs` / `palette.html`) | **Opt-in** — `pnpm --filter agent-inspect-recipe-webmcp-native-evidence native` with `CHROME_BIN` + `WEBMCP_REVIEW_KIT` |
+| Native Chromium (kit `run.mjs` / `palette.html`) | **Opt-in** — `pnpm --filter agent-inspect-recipe-webmcp-native-evidence native` with `CHROME_BIN` and the included example-local fixture |
 | Real application (Trip Workbench lost-response / receipt recovery) | See Trip `npm run test:lost-response-evidence` (API-labeled) and `npm run test:webmcp-evidence` (strict native gate) |
 
 This recipe does **not** replace
@@ -40,18 +40,21 @@ or parser errors.
 
 ### Opt-in native lane (no CI default)
 
-Uses the review kit’s `run.mjs` + `palette.html` (native API, external DOM
-observer, explicit handler barrier). Expected CLI exits for the four scenarios
-are `0/0/1/1`; all four Evidence bundles must verify. Timeouts and missing
-Chrome are failures, never passes.
+The included [fixture](./native-fixture/) runs a synthetic swatch on localhost. It uses a native WebMCP call, an external DOM observer and an explicit handler barrier. Start with Node 24 or later, a WebMCP-capable Chrome executable, and npm. No model or workspace build is required for this lane. Installing dependencies contacts the npm registry; the fixture serves and drives a local page. Tested on Chrome for Testing headless shell 160.0.8195.7.
+
+From the repository root:
 
 ```bash
-export CHROME_BIN=/absolute/path/to/chrome-for-testing-160+
-export WEBMCP_REVIEW_KIT=/absolute/path/to/webmcp-review-kit
-pnpm --filter agent-inspect-recipe-webmcp-native-evidence native
+cd examples/recipes/webmcp-native-evidence/native-fixture
+npm ci --ignore-scripts
+CHROME_BIN=/absolute/path/to/chrome-headless-shell npm test
 ```
 
-Independent review prompt: see [REVIEWER-QUESTION.md](./REVIEWER-QUESTION.md).
+With the same installed fixture you can also run `pnpm --filter agent-inspect-recipe-webmcp-native-evidence native` from your prepared workspace. `WEBMCP_REVIEW_KIT` is an optional override for an already-installed compatible fixture.
+
+Expect four protocol completions and check exits `0, 0, 1, 1`. All four share-profile bundles must pass `bundle verify`; that validates the artifact, not the business outcome. Missing capabilities or timeouts are not passes. The observer covers only the interval between handler release and settlement. The fixture prints the temporary output directory. Remove that directory after reviewing the bundles.
+
+Independent review: see [REVIEWER-QUESTION.md](./REVIEWER-QUESTION.md). This swatch tests retirement during an in-flight call, not the ordering of user instructions.
 
 ### Packed-main `gen_ai.tool.name` probe
 
