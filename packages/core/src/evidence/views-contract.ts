@@ -20,10 +20,14 @@ export interface EvidenceCheckFindingSummary {
 }
 
 export interface EvidenceContractsViewInput {
+  /** Residual artifact assessment (SAFE / UNSAFE / …), not check pass/fail. */
   aggregateStatus: string;
+  /** Check gate status when available (pass / fail / error). */
+  checkStatus?: string;
   runs: readonly {
     runId: string;
     status: string;
+    checkStatus?: string;
     sourceStatus?: string;
     errors: number;
     warnings: number;
@@ -45,7 +49,7 @@ export function buildEvidenceContractsViewHtml(input: EvidenceContractsViewInput
   const rows = input.runs
     .map(
       (run) =>
-        `<tr><td><code>${escapeHtml(run.runId)}</code></td><td>${escapeHtml(run.status)}</td><td>${escapeHtml(run.sourceStatus ?? "—")}</td><td>${run.errors}</td><td>${run.warnings}</td><td>${run.findings}</td></tr>`,
+        `<tr><td><code>${escapeHtml(run.runId)}</code></td><td>${escapeHtml(run.status)}</td><td>${escapeHtml(run.checkStatus ?? "—")}</td><td>${escapeHtml(run.sourceStatus ?? "—")}</td><td>${run.errors}</td><td>${run.warnings}</td><td>${run.findings}</td></tr>`,
     )
     .join("");
 
@@ -63,14 +67,19 @@ export function buildEvidenceContractsViewHtml(input: EvidenceContractsViewInput
     .join("")}</tbody>
 </table>`;
 
-  return `<p>Aggregate artifact status: <strong>${escapeHtml(input.aggregateStatus)}</strong></p>
+  const checkLine =
+    input.checkStatus !== undefined
+      ? ` · Check status: <strong>${escapeHtml(input.checkStatus)}</strong>`
+      : "";
+
+  return `<p>Aggregate artifact status: <strong>${escapeHtml(input.aggregateStatus)}</strong>${checkLine}</p>
 <table>
-  <thead><tr><th>runId</th><th>artifact</th><th>source</th><th>errors</th><th>warnings</th><th>findings</th></tr></thead>
+  <thead><tr><th>runId</th><th>artifact</th><th>check</th><th>source</th><th>errors</th><th>warnings</th><th>findings</th></tr></thead>
   <tbody>${rows}</tbody>
 </table>
 <h3>Finding summaries</h3>
 ${findingRows}
-<p class="muted">TraceContract / check details are best-effort local results — not a compliance certification.</p>`;
+<p class="muted">TraceContract / check details are best-effort local results — not a compliance certification. A SAFE artifact may still contain failed or unknown outcomes.</p>`;
 }
 
 /**
