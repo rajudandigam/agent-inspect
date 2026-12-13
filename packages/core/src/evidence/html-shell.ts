@@ -40,10 +40,16 @@ export interface EvidenceHtmlShellInput {
   summaryText?: string;
   /** Bounded check counts (no finding payloads / prompts). */
   checkSummary?: {
+    /** Residual artifact assessment for packaged files. */
     aggregateStatus: EvidenceSafeStatus;
+    /** Check gate status when available (pass / fail / error). */
+    checkStatus?: string;
     runs: readonly {
       runId: string;
+      /** Artifact assessment for this run. */
       status: EvidenceSafeStatus;
+      /** Check gate status for this run when available. */
+      checkStatus?: string;
       sourceStatus?: EvidenceSafeStatus;
       errors: number;
       warnings: number;
@@ -70,9 +76,9 @@ export interface EvidenceHtmlShellInput {
 }
 
 function statusClass(status: string): string {
-  if (status === "SAFE") return "st-safe";
+  if (status === "SAFE" || status === "pass") return "st-safe";
   if (status === "SAFE WITH WARNINGS") return "st-warn";
-  if (status === "UNSAFE") return "st-unsafe";
+  if (status === "UNSAFE" || status === "fail" || status === "error") return "st-unsafe";
   return "st-unknown";
 }
 
@@ -186,7 +192,7 @@ export function buildEvidenceHtmlShell(input: EvidenceHtmlShellInput): string {
     input.checkSummary?.runs
       .map(
         (run) =>
-          `<tr><td><code>${escapeHtml(run.runId)}</code></td><td class="${statusClass(run.status)}">${escapeHtml(run.status)}</td><td>${run.errors}</td><td>${run.warnings}</td><td>${run.findings}</td></tr>`,
+          `<tr><td><code>${escapeHtml(run.runId)}</code></td><td class="${statusClass(run.status)}">${escapeHtml(run.status)}</td><td class="${statusClass(run.checkStatus ?? "unavailable")}">${escapeHtml(run.checkStatus ?? "—")}</td><td>${run.errors}</td><td>${run.warnings}</td><td>${run.findings}</td></tr>`,
       )
       .join("") ?? "";
 
@@ -271,7 +277,12 @@ ${nav}
       input.sourceStatus !== undefined
         ? ` · Source status: <span class="badge ${statusClass(input.sourceStatus)}">${escapeHtml(input.sourceStatus)}</span>`
         : ""
+    }${
+      input.checkSummary?.checkStatus !== undefined
+        ? ` · Check status: <span class="badge ${statusClass(input.checkSummary.checkStatus)}">${escapeHtml(input.checkSummary.checkStatus)}</span>`
+        : ""
     }</p>
+    <p class="muted">Artifact status is share-safety of the packaged files. Check status is gate pass/fail and may fail even when the artifact is SAFE.</p>
     <p>Profile: <code>${escapeHtml(input.redactionProfile)}</code> · Verification: <code>${escapeHtml(input.verificationPolicy)}</code></p>
 ${
       input.contractBinding !== undefined
@@ -297,7 +308,7 @@ ${
       checkRows
         ? `<h3>Check summary</h3>
     <table>
-      <thead><tr><th>runId</th><th>artifact</th><th>errors</th><th>warnings</th><th>findings</th></tr></thead>
+      <thead><tr><th>runId</th><th>artifact</th><th>check</th><th>errors</th><th>warnings</th><th>findings</th></tr></thead>
       <tbody>${checkRows}</tbody>
     </table>`
         : ""
