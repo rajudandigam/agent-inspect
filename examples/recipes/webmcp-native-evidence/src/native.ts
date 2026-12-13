@@ -1,16 +1,17 @@
 /**
  * Opt-in native WebMCP lane. Requires a WebMCP-capable Chrome and the
- * private review kit (run.mjs + palette.html). Does not replace the
+ * example-local native-fixture/ (run.mjs + palette.html). Does not replace the
  * browser-free synthetic start/verify path.
  *
  * Env:
  *   CHROME_BIN — absolute path to Chrome/Chrome for Testing with WebMCP
- *   WEBMCP_REVIEW_KIT — absolute path to webmcp-review-kit (default: unset → fail)
+ *   WEBMCP_REVIEW_KIT — optional path to a previously installed compatible fixture
  *   OUTPUT_PARENT — optional parent for evidence temp dirs
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 function fail(message: string): never {
   console.error(
@@ -34,28 +35,16 @@ if (!fs.existsSync(chrome)) {
   fail(`CHROME_BIN does not exist: ${chrome}`);
 }
 
-const kit = process.env.WEBMCP_REVIEW_KIT?.trim();
-if (!kit) {
-  fail(
-    "Set WEBMCP_REVIEW_KIT to the absolute path of webmcp-review-kit (contains run.mjs + palette.html).",
-  );
-}
+const kit = process.env.WEBMCP_REVIEW_KIT?.trim() || fileURLToPath(new URL("../native-fixture/", import.meta.url));
 const runScript = path.join(kit, "run.mjs");
 const palette = path.join(kit, "palette.html");
 if (!fs.existsSync(runScript) || !fs.existsSync(palette)) {
   fail(`Kit missing run.mjs or palette.html under ${kit}`);
 }
 
-// Ensure kit can resolve agent-inspect (workspace or installed under kit).
-if (!fs.existsSync(path.join(kit, "node_modules", "agent-inspect"))) {
-  const install = spawnSync("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], {
-    cwd: kit,
-    encoding: "utf8",
-  });
-  if (install.status !== 0) {
-    fail(
-      `npm ci in kit failed (status ${install.status}): ${install.stderr || install.stdout}`,
-    );
+for (const dep of ["agent-inspect", "puppeteer-core"]) {
+  if (!fs.existsSync(path.join(kit, "node_modules", dep, "package.json"))) {
+    fail(`Install the fixture dependencies first: cd "${kit}" && npm ci --ignore-scripts`);
   }
 }
 
@@ -86,6 +75,6 @@ console.error(
     kit: path.resolve(kit),
     chrome,
     reviewerQuestion:
-      "Both runs finished blue. Can you tell which one applied the change before the user asked, and what evidence let you tell?",
+      "Both retired runs finished ivory. Which one changed the visible colour after the tool was unregistered and before its call settled? Which recorded observation supports your answer?",
   }),
 );
