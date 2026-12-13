@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.31.50
+
+### Patch Changes
+
+- f0a0de2: Fix check-generated evidence HTML so Outcomes and finding counts come from check-results and the redacted trace, keeping artifact SAFE status separate from check pass/fail.
+
 ## 6.31.49
 
 ### Patch Changes
