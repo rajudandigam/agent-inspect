@@ -1,5 +1,12 @@
 # @agent-inspect/ai-sdk
 
+## 6.31.50
+
+### Patch Changes
+
+- Updated dependencies [f0a0de2]
+  - agent-inspect@6.31.50
+
 ## 6.31.49
 
 ### Patch Changes

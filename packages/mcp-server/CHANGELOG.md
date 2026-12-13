@@ -1,5 +1,13 @@
 # @agent-inspect/mcp-server
 
+## 6.31.50
+
+### Patch Changes
+
+- Updated dependencies [f0a0de2]
+  - agent-inspect@6.31.50
+  - @agent-inspect/redact@6.31.50
+
 ## 6.31.49
 
 ### Patch Changes
