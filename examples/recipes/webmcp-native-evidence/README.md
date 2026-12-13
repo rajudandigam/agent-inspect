@@ -54,7 +54,7 @@ With the same installed fixture you can also run `pnpm --filter agent-inspect-re
 
 Expect four protocol completions and check exits `0, 0, 1, 1`. All four share-profile bundles must pass `bundle verify`; that validates the artifact, not the business outcome. Missing capabilities or timeouts are not passes. The observer covers only the interval between handler release and settlement. The fixture prints the temporary output directory. Remove that directory after reviewing the bundles.
 
-Independent review: see [REVIEWER-QUESTION.md](./REVIEWER-QUESTION.md). This swatch tests retirement during an in-flight call, not the ordering of user instructions.
+Independent review: see [REVIEWER-QUESTION.md](./REVIEWER-QUESTION.md). This swatch tests retirement during an in-flight call, not the ordering of user instructions. SAFE on `bundle verify` is artifact assessment; failed or unknown observations still belong in `trace.jsonl` / `check-results.json`.
 
 ### Packed-main `gen_ai.tool.name` probe
 
