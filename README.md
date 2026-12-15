@@ -31,6 +31,7 @@
   <a href="https://www.npmjs.com/package/agent-inspect"><img src="https://img.shields.io/npm/v/agent-inspect.svg" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D20-brightgreen" alt="Node.js 20 or newer"></a>
+  <a href="https://glama.ai/mcp/servers/rajudandigam/agent-inspect"><img src="https://glama.ai/mcp/servers/rajudandigam/agent-inspect/badges/score.svg" alt="rajudandigam/agent-inspect MCP server"></a>
 </p>
 
 **Support level:** Stable — see [SUPPORT-LEVELS.md](docs/SUPPORT-LEVELS.md). Network behavior: [NETWORK-BEHAVIOR.md](docs/NETWORK-BEHAVIOR.md).
