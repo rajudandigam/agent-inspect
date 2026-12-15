@@ -97,6 +97,16 @@ for(const row of rows){
   if(row.windowStatus==='passed'){assert.equal(check.status,0);assert.equal(failed.length,0);}
   else{assert.equal(check.status,1);assert.deepEqual(failed.map(f=>f.ruleId),['outcome.status']);const facts=failed.flatMap(f=>f.evidence??[]);assert.equal(facts.length,1);assert.equal(facts[0].runId,row.runId);assert.equal(facts[0].name,'swatch.window_contract');assert.equal(facts[0].status,row.windowStatus);}
   const verify=run(['bundle','verify',bundle]);assert.equal(verify.status,0,verify.stderr);
+  const html=await readFile(join(bundle,'evidence.html'),'utf8');
+  assert.match(html,/swatch\.window_contract/);
+  assert.match(html,/Check status:/);
+  assert.doesNotMatch(html,/id="view-outcomes"[\s\S]*?This view will be filled in a later AgentInspect 6\.10 release[\s\S]*?id="view-contracts"/);
+  if(row.windowStatus==='passed'){
+    assert.match(html,/>pass</);
+  }else{
+    assert.match(html,/>fail</);
+    assert.match(html,/outcome\.status/);
+  }
   row.checkExit=check.status;row.bundleVerifyExit=verify.status;
 }
 const summary={scope:'Public synthetic localhost; native Chrome WebMCP, scripted caller, no natural-language model, no database',browser:version,flags,puppeteer:JSON.parse(await readFile(new URL('./node_modules/puppeteer-core/package.json',import.meta.url),'utf8')).version,agentInspect:JSON.parse(await readFile(new URL('./node_modules/agent-inspect/package.json',import.meta.url),'utf8')).version,rows};
