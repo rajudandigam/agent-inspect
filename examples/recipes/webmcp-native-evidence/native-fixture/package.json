@@ -10,7 +10,7 @@
     "test": "node run.mjs"
   },
   "dependencies": {
-    "agent-inspect": "6.31.48",
+    "agent-inspect": "6.31.50",
     "puppeteer-core": "25.18.1"
   }
 }
