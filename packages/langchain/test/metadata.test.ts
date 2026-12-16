@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   extractLangGraphMetadata,
+  extractConfiguredModelName,
   extractModelName,
   extractTokenUsage,
   safePreview,
@@ -85,6 +86,62 @@ describe("extractTokenUsage", () => {
     });
   });
 
+  it("reads usage_metadata from the first generation message", () => {
+    expect(
+      extractTokenUsage({
+        generations: [
+          [
+            {
+              text: "ok",
+              message: { usage_metadata: { input_tokens: 4, output_tokens: 6, total_tokens: 10 } },
+            },
+          ],
+        ],
+      }),
+    ).toEqual({ input: 4, output: 6, total: 10 });
+  });
+
+  it("reads response_metadata.tokenUsage from the first generation message", () => {
+    expect(
+      extractTokenUsage({
+        generations: [
+          [
+            {
+              text: "ok",
+              message: {
+                response_metadata: { tokenUsage: { promptTokens: 2, completionTokens: 1 } },
+              },
+            },
+          ],
+        ],
+      }),
+    ).toEqual({ input: 2, output: 1, total: 3 });
+  });
+
+  it("keeps llmOutput.tokenUsage ahead of the message usage", () => {
+    expect(
+      extractTokenUsage({
+        llmOutput: { tokenUsage: { promptTokens: 3, completionTokens: 5, totalTokens: 8 } },
+        generations: [[{ text: "ok", message: { usage_metadata: { total_tokens: 99 } } }]],
+      }),
+    ).toEqual({ input: 3, output: 5, total: 8 });
+  });
+
+  it("falls back to the message usage when llmOutput.tokenUsage is empty", () => {
+    expect(
+      extractTokenUsage({
+        llmOutput: { tokenUsage: {} },
+        generations: [[{ text: "ok", message: { usage_metadata: { total_tokens: 7 } } }]],
+      }),
+    ).toEqual({ total: 7 });
+  });
+
+  it("ignores generations without a message", () => {
+    expect(extractTokenUsage({ generations: [] })).toBeUndefined();
+    expect(extractTokenUsage({ generations: [[]] })).toBeUndefined();
+    expect(extractTokenUsage({ generations: [[{ text: "ok" }]] })).toBeUndefined();
+  });
+
   it("returns undefined when absent", () => {
     expect(extractTokenUsage({ llmOutput: {} })).toBeUndefined();
     expect(extractTokenUsage(null)).toBeUndefined();
@@ -135,6 +192,15 @@ describe("extractModelName", () => {
         llmOutput: { model_name: "out-m" },
       }),
     ).toBe("out-m");
+  });
+
+  it("uses ls_model_name only when the serialized model has no name", () => {
+    const callMetadata = { ls_model_name: "ls-model" };
+
+    expect(extractConfiguredModelName({}, callMetadata)).toBe("ls-model");
+    expect(extractConfiguredModelName({ kwargs: { model: "gpt-x" } }, callMetadata)).toBe("gpt-x");
+    expect(extractConfiguredModelName({}, { ls_model_name: "  " })).toBeUndefined();
+    expect(extractConfiguredModelName({}, undefined)).toBeUndefined();
   });
 });
 

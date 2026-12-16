@@ -25,6 +25,7 @@ import { Redactor } from "agent-inspect/logs";
 
 import {
   extractLangGraphMetadata,
+  extractConfiguredModelName,
   extractModelName,
   extractTokenUsage,
   toPlainMetadata,
@@ -593,6 +594,12 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     await this.#persistStepEnd(runId, parentRunId, "error", ts, durationMs, errorMessage);
   }
 
+  #startModelName(llm: Serialized, metadata?: Record<string, unknown>): string | undefined {
+    return this.#opts.capture === "none"
+      ? extractModelName(llm)
+      : extractConfiguredModelName(llm, metadata);
+  }
+
   override async handleLLMStart(
     llm: Serialized,
     prompts: string[],
@@ -606,7 +613,7 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     this.#prepareCallbackInvocation();
     this.#ensureRoot(runId, parentRunId);
     this.#rememberStart(runId, "LLM");
-    const model = extractModelName(llm);
+    const model = this.#startModelName(llm, metadata);
     const previews: Record<string, unknown> = {};
     if (this.#opts.capture === "preview") {
       previews.promptPreview = prompts.length === 1 ? prompts[0] : prompts;
@@ -649,7 +656,7 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     this.#prepareCallbackInvocation();
     this.#ensureRoot(runId, parentRunId);
     this.#rememberStart(runId, "LLM");
-    const model = extractModelName(llm);
+    const model = this.#startModelName(llm, metadata);
     const previews: Record<string, unknown> = {};
     if (this.#opts.capture === "preview") previews.inputPreview = messages;
     const attrs: Record<string, unknown> = {

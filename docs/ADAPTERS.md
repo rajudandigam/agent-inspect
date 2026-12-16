@@ -213,6 +213,8 @@ LangGraph-shaped callback metadata is covered through the existing `@agent-inspe
 | `metadata-only` | **Default** — model names, token usage (persisted on LLM completion for stream and non-stream), timing; no full text |
 | `preview` | Truncated previews via `maxPreviewChars` — review before sharing |
 
+Token usage comes from `llmOutput.tokenUsage` when the provider sets it, otherwise from `usage_metadata` or `response_metadata` on the first generation's message. The LLM step is named after the serialized model, or after LangChain's `ls_model_name` call metadata when the serialized model has no name (not used with `capture: "none"`).
+
 ### Streaming metadata (v1.3.0+)
 
 ```ts
