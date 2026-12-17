@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   extractLangGraphMetadata,
-  extractConfiguredModelName,
+  extractModelAlias,
   extractModelName,
   extractTokenUsage,
   safePreview,
@@ -193,14 +193,16 @@ describe("extractModelName", () => {
       }),
     ).toBe("out-m");
   });
+});
 
-  it("uses ls_model_name only when the serialized model has no name", () => {
-    const callMetadata = { ls_model_name: "ls-model" };
+describe("extractModelAlias", () => {
+  it("reads ls_model_name from the call metadata", () => {
+    expect(extractModelAlias({ ls_model_name: "ls-model" })).toBe("ls-model");
+  });
 
-    expect(extractConfiguredModelName({}, callMetadata)).toBe("ls-model");
-    expect(extractConfiguredModelName({ kwargs: { model: "gpt-x" } }, callMetadata)).toBe("gpt-x");
-    expect(extractConfiguredModelName({}, { ls_model_name: "  " })).toBeUndefined();
-    expect(extractConfiguredModelName({}, undefined)).toBeUndefined();
+  it("ignores a blank or missing name", () => {
+    expect(extractModelAlias({ ls_model_name: "  " })).toBeUndefined();
+    expect(extractModelAlias(undefined)).toBeUndefined();
   });
 });
 

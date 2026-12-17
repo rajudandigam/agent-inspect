@@ -145,16 +145,11 @@ function readLcKwargs(serializedOrOutput: unknown): Record<string, unknown> | un
   return isRecord(lc) ? lc : undefined;
 }
 
-export function extractConfiguredModelName(
-  serialized: unknown,
+export function extractModelAlias(
   callMetadata: Record<string, unknown> | undefined,
 ): string | undefined {
-  const fromSerialized = extractModelName(serialized);
-  if (fromSerialized) return fromSerialized;
-  const fromCallMetadata = callMetadata?.ls_model_name;
-  return typeof fromCallMetadata === "string" && fromCallMetadata.trim()
-    ? fromCallMetadata
-    : undefined;
+  const alias = callMetadata?.ls_model_name;
+  return typeof alias === "string" && alias.trim() ? alias : undefined;
 }
 
 /** Best-effort model name from serialized LLM / chat model or provider metadata. */

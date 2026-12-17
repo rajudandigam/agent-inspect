@@ -48,6 +48,18 @@ class UsageOnMessageChatModel extends BaseChatModel {
   }
 }
 
+class ServedModelChatModel extends UsageOnMessageChatModel {
+  async _generate(): Promise<ChatResult> {
+    return { ...(await super._generate()), llmOutput: { model_name: "served-model-v1" } };
+  }
+}
+
+class FailingChatModel extends UsageOnMessageChatModel {
+  async _generate(): Promise<ChatResult> {
+    throw new Error("provider unavailable");
+  }
+}
+
 describe("chat models that report usage on the message", () => {
   let dir: string;
 
@@ -133,6 +145,33 @@ describe("chat models that report usage on the message", () => {
       expect(result.status).toBe("pass");
     },
   );
+
+  describe.each([false, true])("model identity with stream: %s", (stream) => {
+    async function persistCallTo(model: BaseChatModel) {
+      const callback = createCallback(stream);
+      await model.invoke("hi", { callbacks: [callback] }).catch(() => undefined);
+      const { file } = await readPersistedRun(callback);
+      const read = await openTrace({ type: "file", path: file });
+      return (allowedModel: string) =>
+        runTraceChecks(
+          { read },
+          { rules: [createLlmUsageRule({ allowedModels: [allowedModel] })], runId: "chat-usage" },
+        ).status;
+    }
+
+    it("prefers the model the provider reports over the configured alias", async () => {
+      const statusWhenAllowing = await persistCallTo(new ServedModelChatModel({}));
+
+      expect(statusWhenAllowing("served-model-v1")).toBe("pass");
+      expect(statusWhenAllowing("configured-model")).toBe("fail");
+    });
+
+    it("falls back to the configured alias when the call fails", async () => {
+      const statusWhenAllowing = await persistCallTo(new FailingChatModel({}));
+
+      expect(statusWhenAllowing("configured-model")).toBe("pass");
+    });
+  });
 
   it("persists the usage reported by the last streamed chunk", async () => {
     const callback = createCallback(true);
