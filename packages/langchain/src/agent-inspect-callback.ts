@@ -25,6 +25,7 @@ import { Redactor } from "agent-inspect/logs";
 
 import {
   extractLangGraphMetadata,
+  extractModelAlias,
   extractModelName,
   extractTokenUsage,
   toPlainMetadata,
@@ -40,7 +41,12 @@ import { resolvePersistIntent } from "./persist-intent.js";
 import { LangChainTracePersistence } from "./trace-persistence.js";
 import type { AgentInspectCallbackOptions } from "./types.js";
 
-type StartEntry = { ts: number; kind: InspectKind; langGraph?: Record<string, unknown> };
+type StartEntry = {
+  ts: number;
+  kind: InspectKind;
+  langGraph?: Record<string, unknown>;
+  modelAlias?: string;
+};
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -593,6 +599,14 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     await this.#persistStepEnd(runId, parentRunId, "error", ts, durationMs, errorMessage);
   }
 
+  #rememberModelAlias(lcRunId: string, metadata?: Record<string, unknown>): string | undefined {
+    if (this.#opts.capture === "none") return undefined;
+    const start = this.#starts.get(lcRunId);
+    const modelAlias = extractModelAlias(metadata);
+    if (start && modelAlias) this.#starts.set(lcRunId, { ...start, modelAlias });
+    return modelAlias;
+  }
+
   override async handleLLMStart(
     llm: Serialized,
     prompts: string[],
@@ -607,6 +621,7 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     this.#ensureRoot(runId, parentRunId);
     this.#rememberStart(runId, "LLM");
     const model = extractModelName(llm);
+    const modelAlias = model ? undefined : this.#rememberModelAlias(runId, metadata);
     const previews: Record<string, unknown> = {};
     if (this.#opts.capture === "preview") {
       previews.promptPreview = prompts.length === 1 ? prompts[0] : prompts;
@@ -620,7 +635,7 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     this.#applyPreview(attrs, previews);
     this.#rememberStartMetadata(runId, attrs);
     const ts = Date.now();
-    const stepName = `llm:${model ?? "llm"}`;
+    const stepName = `llm:${model ?? modelAlias ?? "llm"}`;
     this.#pushEvent({
       eventId: `${runId}:LLM:start`,
       runId: this.#traceRunId(runId),
@@ -650,6 +665,7 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     this.#ensureRoot(runId, parentRunId);
     this.#rememberStart(runId, "LLM");
     const model = extractModelName(llm);
+    const modelAlias = model ? undefined : this.#rememberModelAlias(runId, metadata);
     const previews: Record<string, unknown> = {};
     if (this.#opts.capture === "preview") previews.inputPreview = messages;
     const attrs: Record<string, unknown> = {
@@ -661,7 +677,7 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     this.#applyPreview(attrs, previews);
     this.#rememberStartMetadata(runId, attrs);
     const ts = Date.now();
-    const stepName = `llm:${model ?? "llm"}`;
+    const stepName = `llm:${model ?? modelAlias ?? "llm"}`;
     this.#pushEvent({
       eventId: `${runId}:CHAT:start`,
       runId: this.#traceRunId(runId),
@@ -714,7 +730,7 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     this.#ensureRoot(runId, parentRunId);
     const durationMs = this.#durationFor(runId);
     const tokens = extractTokenUsage(output);
-    const model = extractModelName(output);
+    const model = extractModelName(output) ?? this.#starts.get(runId)?.modelAlias;
     const previews: Record<string, unknown> = {};
     if (this.#opts.capture === "preview") previews.outputPreview = output;
     const attrs: Record<string, unknown> = {

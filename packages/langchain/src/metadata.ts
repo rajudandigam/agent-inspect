@@ -99,6 +99,22 @@ function normalizeTokenShape(raw: Record<string, unknown>): TokenUsage | undefin
   return out;
 }
 
+function readFirstGenerationMessage(
+  output: Record<string, unknown>,
+): Record<string, unknown> | undefined {
+  if (!Array.isArray(output.generations)) return undefined;
+  const firstPrompt: unknown = output.generations[0];
+  if (!Array.isArray(firstPrompt)) return undefined;
+  const firstGeneration: unknown = firstPrompt[0];
+  if (!isRecord(firstGeneration) || !isRecord(firstGeneration.message)) return undefined;
+  return firstGeneration.message;
+}
+
+function messageTokenUsageCandidates(message: Record<string, unknown>): unknown[] {
+  const responseMetadata = isRecord(message.response_metadata) ? message.response_metadata : {};
+  return [message.usage_metadata, responseMetadata.tokenUsage, responseMetadata.token_usage];
+}
+
 /** Extract token usage from LangChain / provider-shaped LLM outputs. Never throws. */
 export function extractTokenUsage(output: unknown): TokenUsage | undefined {
   try {
@@ -107,9 +123,8 @@ export function extractTokenUsage(output: unknown): TokenUsage | undefined {
     const candidates: unknown[] = [
       isRecord(output.llmOutput) ? output.llmOutput.tokenUsage : undefined,
       isRecord(output.llmOutput) ? output.llmOutput.estimatedTokenUsage : undefined,
-      output.usage_metadata,
-      isRecord(output.response_metadata) ? output.response_metadata.tokenUsage : undefined,
-      isRecord(output.response_metadata) ? output.response_metadata.token_usage : undefined,
+      ...messageTokenUsageCandidates(output),
+      ...messageTokenUsageCandidates(readFirstGenerationMessage(output) ?? {}),
     ];
 
     for (const c of candidates) {
@@ -128,6 +143,13 @@ function readLcKwargs(serializedOrOutput: unknown): Record<string, unknown> | un
   if (!isRecord(serializedOrOutput)) return undefined;
   const lc = serializedOrOutput.lc_kwargs ?? serializedOrOutput.kwargs;
   return isRecord(lc) ? lc : undefined;
+}
+
+export function extractModelAlias(
+  callMetadata: Record<string, unknown> | undefined,
+): string | undefined {
+  const alias = callMetadata?.ls_model_name;
+  return typeof alias === "string" && alias.trim() ? alias : undefined;
 }
 
 /** Best-effort model name from serialized LLM / chat model or provider metadata. */
