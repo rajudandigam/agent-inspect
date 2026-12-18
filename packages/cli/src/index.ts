@@ -1375,10 +1375,15 @@ export function createCliProgram(): Command {
     .option("--suite <path>", "suite config path")
     .option("--max-error-rate <percent>", "maximum allowed error rate percentage")
     .option("--max-p95-duration <ms>", "maximum allowed p95 run duration in ms")
-    .option("--forbid-tool <name>", "forbidden tool name (repeatable or comma-separated)")
+    .option(
+      "--forbid-tool <name>",
+      "forbidden tool name (repeatable or comma-separated)",
+      (value, previous: string[] = []) => [...previous, value],
+    )
     .option(
       "--require-observation <name>",
       "required passed observation (repeatable or comma-separated)",
+      (value, previous: string[] = []) => [...previous, value],
     )
     .option("--format <format>", "markdown, json, html, junit, or github", "markdown")
     .option(

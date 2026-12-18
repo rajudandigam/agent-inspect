@@ -1,7 +1,9 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -328,5 +330,266 @@ describe("gate suite directory precedence (P1-2)", () => {
     };
     expect(payload.ok).toBe(false);
     expect(payload.exitCode).toBe(3);
+  });
+});
+
+const CLI_BIN = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../dist/index.cjs",
+);
+
+interface BuiltGateCheck {
+  id: string;
+  name: string;
+  ok: boolean;
+  runId?: string;
+  actual?: string | number;
+  expected?: string | number;
+}
+
+interface BuiltGateOutput {
+  ok: boolean;
+  exitCode: number;
+  runCount: number;
+  checks: BuiltGateCheck[];
+}
+
+function runBuiltGate(args: string[]): { status: number | null; json: BuiltGateOutput } {
+  const res = spawnSync(process.execPath, [CLI_BIN, "gate", ...args, "--json"], {
+    encoding: "utf-8",
+  });
+  expect(res.error).toBeUndefined();
+  return {
+    status: res.status,
+    json: JSON.parse(res.stdout) as BuiltGateOutput,
+  };
+}
+
+function makeLegacyPolicyRun(input: {
+  runId: string;
+  status: "success" | "error";
+  tool?: string;
+  observations: string[];
+}): string {
+  const t = 1_700_000_000_000;
+  const rows: unknown[] = [
+    {
+      schemaVersion: "0.1",
+      event: "run_started",
+      runId: input.runId,
+      name: input.runId,
+      timestamp: t,
+      startTime: t,
+    },
+  ];
+  if (input.tool) {
+    rows.push(
+      {
+        schemaVersion: "0.1",
+        event: "step_started",
+        runId: input.runId,
+        type: "tool",
+        name: input.tool,
+        stepId: `${input.runId}-tool`,
+        timestamp: t + 1,
+        startTime: t + 1,
+      },
+      {
+        schemaVersion: "0.1",
+        event: "step_completed",
+        runId: input.runId,
+        stepId: `${input.runId}-tool`,
+        status: "success",
+        timestamp: t + 2,
+        endTime: t + 2,
+        durationMs: 1,
+      },
+    );
+  }
+  input.observations.forEach((obs, idx) => {
+    rows.push({
+      schemaVersion: "0.1",
+      event: "outcome_observed",
+      runId: input.runId,
+      outcomeId: `${input.runId}-obs-${idx}`,
+      name: obs,
+      status: "passed",
+      expectation: "fixture",
+      method: "custom",
+      observedAt: t + 3 + idx,
+      timestamp: t + 3 + idx,
+    });
+  });
+  rows.push({
+    schemaVersion: "0.1",
+    event: "run_completed",
+    runId: input.runId,
+    status: input.status,
+    timestamp: t + 10,
+    endTime: t + 10,
+    durationMs: 10,
+    ...(input.status === "error" ? { error: { message: "synthetic" } } : {}),
+  });
+  return jsonl(...rows);
+}
+
+describe("gate repeatable policy options (built CLI)", () => {
+  async function withRunDir(
+    runId: string,
+    status: "success" | "error",
+    fn: (dir: string) => void,
+  ): Promise<void> {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "agent-inspect-gate-flags-"));
+    try {
+      await writeFile(
+        path.join(dir, `${runId}.jsonl`),
+        makeLegacyPolicyRun({
+          runId,
+          status,
+          tool: "add_item",
+          observations: ["ready", "also-ready"],
+        }),
+        "utf-8",
+      );
+      fn(dir);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  const forbidCases: Array<[string, string[], string[]]> = [
+    ["bad only", ["--forbid-tool", "add_item"], ["add_item"]],
+    ["good only", ["--forbid-tool", "other"], ["other"]],
+    [
+      "bad then good",
+      ["--forbid-tool", "add_item", "--forbid-tool", "other"],
+      ["add_item", "other"],
+    ],
+    [
+      "good then bad",
+      ["--forbid-tool", "other", "--forbid-tool", "add_item"],
+      ["other", "add_item"],
+    ],
+    ["csv", ["--forbid-tool", "add_item,other"], ["add_item", "other"]],
+    [
+      "mixed csv then extra",
+      ["--forbid-tool", "add_item,other", "--forbid-tool", "also-absent"],
+      ["add_item", "other", "also-absent"],
+    ],
+  ];
+
+  const obsCases: Array<[string, string[], string[]]> = [
+    ["bad only", ["--require-observation", "missing"], ["missing"]],
+    ["good only", ["--require-observation", "ready"], ["ready"]],
+    [
+      "bad then good",
+      ["--require-observation", "missing", "--require-observation", "ready"],
+      ["missing", "ready"],
+    ],
+    [
+      "good then bad",
+      ["--require-observation", "ready", "--require-observation", "missing"],
+      ["ready", "missing"],
+    ],
+    ["csv", ["--require-observation", "missing,ready"], ["missing", "ready"]],
+    [
+      "mixed csv then extra",
+      [
+        "--require-observation",
+        "missing,ready",
+        "--require-observation",
+        "also-ready",
+      ],
+      ["missing", "ready", "also-ready"],
+    ],
+  ];
+
+  it.each(["error", "success"] as const)(
+    "retains all --forbid-tool values on a %s run",
+    async (runStatus) => {
+      const runId = runStatus === "error" ? "slow" : "ok-with-tool";
+      for (const [_label, cliArgs, expectedNames] of forbidCases) {
+        await withRunDir(runId, runStatus, (dir) => {
+          const { status, json } = runBuiltGate(["--dir", dir, ...cliArgs]);
+          const shouldFail = expectedNames.includes("add_item");
+          expect(status).toBe(shouldFail ? 1 : 0);
+          expect(json.exitCode).toBe(shouldFail ? 1 : 0);
+          expect(json.ok).toBe(!shouldFail);
+          expect(json.runCount).toBe(1);
+          expect(json.checks).toHaveLength(expectedNames.length);
+          expectedNames.forEach((name, idx) => {
+            const check = json.checks[idx]!;
+            expect(check.id).toBe("forbidTool");
+            expect(check.name).toBe(`Forbid tool: ${name}`);
+            if (name === "add_item") {
+              expect(check.ok).toBe(false);
+              expect(check.runId).toBe(runId);
+              expect(check.actual).toBe("used");
+            } else {
+              expect(check.ok).toBe(true);
+              expect(check.runId).toBeUndefined();
+            }
+          });
+        });
+      }
+    },
+  );
+
+  it.each(["error", "success"] as const)(
+    "retains all --require-observation values on a %s run",
+    async (runStatus) => {
+      const runId = runStatus === "error" ? "slow" : "ok-with-obs";
+      for (const [_label, cliArgs, expectedNames] of obsCases) {
+        await withRunDir(runId, runStatus, (dir) => {
+          const { status, json } = runBuiltGate(["--dir", dir, ...cliArgs]);
+          const shouldFail = expectedNames.includes("missing");
+          expect(status).toBe(shouldFail ? 1 : 0);
+          expect(json.exitCode).toBe(shouldFail ? 1 : 0);
+          expect(json.ok).toBe(!shouldFail);
+          expect(json.runCount).toBe(1);
+          expect(json.checks).toHaveLength(expectedNames.length);
+          expectedNames.forEach((name, idx) => {
+            const check = json.checks[idx]!;
+            expect(check.id).toBe("requireObservation");
+            expect(check.name).toBe(`Require observation: ${name}`);
+            expect(check.runId).toBe(runId);
+            if (name === "missing") {
+              expect(check.ok).toBe(false);
+              expect(check.actual).toBe("missing");
+            } else {
+              expect(check.ok).toBe(true);
+              expect(check.actual).toBe("passed");
+            }
+          });
+        });
+      }
+    },
+  );
+
+  it("passes a fully healthy repeated multi-policy invocation", async () => {
+    await withRunDir("healthy", "success", (dir) => {
+      const { status, json } = runBuiltGate([
+        "--dir",
+        dir,
+        "--forbid-tool",
+        "other",
+        "--forbid-tool",
+        "also-absent",
+        "--require-observation",
+        "ready",
+        "--require-observation",
+        "also-ready",
+      ]);
+      expect(status).toBe(0);
+      expect(json.exitCode).toBe(0);
+      expect(json.ok).toBe(true);
+      expect(json.checks.map((c) => c.name)).toEqual([
+        "Forbid tool: other",
+        "Forbid tool: also-absent",
+        "Require observation: ready",
+        "Require observation: also-ready",
+      ]);
+      expect(json.checks.every((c) => c.ok)).toBe(true);
+    });
   });
 });

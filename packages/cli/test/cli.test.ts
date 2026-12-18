@@ -4,6 +4,15 @@ import { version as packageVersion } from "../../../package.json";
 import { createCliProgram } from "../src/index.js";
 
 describe("@agent-inspect/cli", () => {
+  it.each([
+    ["--forbid-tool", "forbidTool"],
+    ["--require-observation", "requireObservation"],
+  ])("keeps every %s value for gate, including mixed lists", (flag, key) => {
+    const gate = createCliProgram().commands.find((c) => c.name() === "gate")!;
+    gate.parseOptions([flag, "first", flag, "second,third"]);
+    expect(gate.opts()[key]).toEqual(["first", "second,third"]);
+  });
+
   it("reports the public root package version", () => {
     expect(createCliProgram().version()).toBe(packageVersion);
   });
