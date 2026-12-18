@@ -13,6 +13,7 @@ import { openTrace } from "@agent-inspect/core/readers";
 
 export interface ReadRunTraceResult {
   events: TraceEvent[];
+  persisted?: PersistedInspectEvent[];
   format: "0.1" | "0.2" | "mixed" | "empty";
 }
 
@@ -83,6 +84,7 @@ export async function readRunTraceEvents(
   const events = persistedInspectEventsToTraceEvents(persisted.events);
   return {
     events,
+    persisted: persisted.events,
     format: events.length > 0 ? persisted.format : "empty",
   };
 }

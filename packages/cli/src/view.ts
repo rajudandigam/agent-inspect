@@ -16,9 +16,9 @@ import type {
   ErrorInfo,
   RunCompletedEvent,
   RunStartedEvent,
-  RunStatus,
   RunSummary,
   TraceMetadata,
+  TraceMetadataStatus,
   StepCompletedEvent,
   StepStartedEvent,
   StepMetadata,
@@ -26,6 +26,7 @@ import type {
   StepType,
   TraceEvent,
 } from "@agent-inspect/core/advanced";
+import type { PersistedInspectEvent } from "@agent-inspect/core/persisted";
 
 export interface ViewOptions {
   dir?: string;
@@ -157,11 +158,41 @@ function pickMode(options: ViewOptions): "summary" | "metadata" | "errors-only" 
   return "tree";
 }
 
-function printSummary(summary: RunSummary): void {
+const RECOGNIZED_LIFECYCLE_REASONS = new Set([
+  "abandoned-close",
+  "abandoned-overlap",
+]);
+
+function getRecognizedLifecycleReason(
+  attributes: Record<string, unknown> | undefined,
+): string | undefined {
+  const raw = attributes?.lifecycle;
+  if (typeof raw !== "string") return undefined;
+  return RECOGNIZED_LIFECYCLE_REASONS.has(raw) ? raw : undefined;
+}
+
+function findFinalPersistedRun(
+  persisted: readonly PersistedInspectEvent[] | undefined,
+  runId: string,
+): PersistedInspectEvent | undefined {
+  if (!persisted || persisted.length === 0) return undefined;
+  for (let i = persisted.length - 1; i >= 0; i -= 1) {
+    const row = persisted[i]!;
+    if (row.kind === "RUN" && row.runId === runId) {
+      return row;
+    }
+  }
+  return undefined;
+}
+
+function printSummary(summary: RunSummary, lifecycleReason?: string): void {
   console.log("Run Summary");
   console.log(`ID: ${summary.runId}`);
   console.log(`Name: ${summary.name ?? "unnamed"}`);
   console.log(`Status: ${summary.status}`);
+  if (lifecycleReason !== undefined) {
+    console.log(`Lifecycle: ${lifecycleReason}`);
+  }
   console.log(
     `Duration: ${
       summary.durationMs !== undefined ? formatDuration(summary.durationMs) : "-"
@@ -182,11 +213,14 @@ function printSummary(summary: RunSummary): void {
   }
 }
 
-function printMetadata(meta: TraceMetadata): void {
+function printMetadata(meta: TraceMetadata, lifecycleReason?: string): void {
   console.log("Trace Metadata");
   console.log(`ID: ${meta.runId}`);
   console.log(`Name: ${meta.name ?? "unnamed"}`);
   console.log(`Status: ${meta.status}`);
+  if (lifecycleReason !== undefined) {
+    console.log(`Lifecycle: ${lifecycleReason}`);
+  }
   console.log(
     `Started: ${
       meta.startedAt !== undefined ? formatTimestamp(meta.startedAt) : "-"
@@ -292,25 +326,49 @@ export async function view(
       return;
     }
 
+    const finalPersistedRun = findFinalPersistedRun(result?.persisted, id);
+    const isTerminalUnknown = finalPersistedRun?.status === "unknown";
+    const lifecycleReason = getRecognizedLifecycleReason(
+      finalPersistedRun?.attributes,
+    );
+    const terminalDurationMs =
+      finalPersistedRun !== undefined &&
+      typeof finalPersistedRun.durationMs === "number" &&
+      Number.isFinite(finalPersistedRun.durationMs)
+        ? finalPersistedRun.durationMs
+        : undefined;
+
     const mode = pickMode(options);
     const filePath = getTraceFilePath(id, traceDir);
 
     if (mode === "summary") {
       const summary = buildRunSummary(events);
+      if (isTerminalUnknown) {
+        summary.status = "unknown";
+        if (summary.durationMs === undefined && terminalDurationMs !== undefined) {
+          summary.durationMs = terminalDurationMs;
+        }
+      }
       if (options.json) {
         console.log(JSON.stringify(summary, null, 2));
       } else {
-        printSummary(summary);
+        printSummary(summary, lifecycleReason);
       }
       return;
     }
 
     if (mode === "metadata") {
       const meta = await extractMetadata(filePath);
+      if (isTerminalUnknown) {
+        meta.status = "unknown";
+        if (terminalDurationMs !== undefined) {
+          meta.durationMs = terminalDurationMs;
+        }
+      }
       if (options.json) {
         console.log(JSON.stringify(meta, null, 2));
       } else {
-        printMetadata(meta);
+        printMetadata(meta, lifecycleReason);
       }
       return;
     }
@@ -334,11 +392,19 @@ export async function view(
         (e): e is RunCompletedEvent => e.event === "run_completed",
       );
       const last = completed[completed.length - 1];
-      const status: RunStatus = last ? last.status : "running";
-      const durationLine =
+      const status: TraceMetadataStatus = last
+        ? last.status
+        : isTerminalUnknown
+          ? "unknown"
+          : "running";
+      const resolvedDuration =
         last !== undefined && Number.isFinite(last.durationMs)
-          ? formatDuration(last.durationMs)
-          : "-";
+          ? last.durationMs
+          : isTerminalUnknown
+            ? terminalDurationMs
+            : undefined;
+      const durationLine =
+        resolvedDuration !== undefined ? formatDuration(resolvedDuration) : "-";
       const startedTs =
         started !== undefined && Number.isFinite(started.startTime)
           ? started.startTime
@@ -349,6 +415,9 @@ export async function view(
       console.log(`AgentInspect Run: ${started?.name ?? id}`);
       console.log(`ID: ${id}`);
       console.log(`Status: ${status}`);
+      if (lifecycleReason !== undefined) {
+        console.log(`Lifecycle: ${lifecycleReason}`);
+      }
       console.log(`Duration: ${durationLine}`);
       console.log(`Started: ${startedLabel}`);
       console.log("");
@@ -392,11 +461,19 @@ export async function view(
       (e): e is RunCompletedEvent => e.event === "run_completed",
     );
     const last = completed[completed.length - 1];
-    const status: RunStatus = last ? last.status : "running";
-    const durationLine =
+    const status: TraceMetadataStatus = last
+      ? last.status
+      : isTerminalUnknown
+        ? "unknown"
+        : "running";
+    const resolvedDuration =
       last !== undefined && Number.isFinite(last.durationMs)
-        ? formatDuration(last.durationMs)
-        : "-";
+        ? last.durationMs
+        : isTerminalUnknown
+          ? terminalDurationMs
+          : undefined;
+    const durationLine =
+      resolvedDuration !== undefined ? formatDuration(resolvedDuration) : "-";
 
     const startedTs = Number.isFinite(started.startTime)
       ? started.startTime
@@ -406,6 +483,9 @@ export async function view(
     console.log(`AgentInspect Run: ${started.name}`);
     console.log(`ID: ${id}`);
     console.log(`Status: ${status}`);
+    if (lifecycleReason !== undefined) {
+      console.log(`Lifecycle: ${lifecycleReason}`);
+    }
     console.log(`Duration: ${durationLine}`);
     console.log(`Started: ${startedLabel}`);
     console.log("");

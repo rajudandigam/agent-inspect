@@ -174,6 +174,168 @@ describe("extractMetadata", () => {
     expect(v01.eventCount).toBe(4);
     expect(v02.eventCount).toBe(2);
   });
+
+  it("preserves explicit terminal unknown status from final RUN row over step errors", async () => {
+    const file = path.join(dir, "abandoned-with-error.jsonl");
+    const rows = [
+      {
+        schemaVersion: "0.2",
+        eventId: "r-start",
+        runId: "run_abandoned",
+        kind: "RUN",
+        name: "checkout",
+        status: "running",
+        timestamp: "2026-09-14T00:00:00.000Z",
+        startedAt: "2026-09-14T00:00:00.000Z",
+        confidence: "explicit",
+        source: { type: "manual" },
+      },
+      {
+        schemaVersion: "0.2",
+        eventId: "t-err",
+        runId: "run_abandoned",
+        kind: "TOOL",
+        name: "pay",
+        status: "error",
+        timestamp: "2026-09-14T00:00:00.200Z",
+        startedAt: "2026-09-14T00:00:00.100Z",
+        endedAt: "2026-09-14T00:00:00.200Z",
+        durationMs: 100,
+        confidence: "explicit",
+        source: { type: "manual" },
+        error: { message: "denied" },
+      },
+      {
+        schemaVersion: "0.2",
+        eventId: "r-end",
+        runId: "run_abandoned",
+        kind: "RUN",
+        name: "checkout",
+        status: "unknown",
+        timestamp: "2026-09-14T00:00:00.500Z",
+        startedAt: "2026-09-14T00:00:00.000Z",
+        endedAt: "2026-09-14T00:00:00.500Z",
+        durationMs: 500,
+        confidence: "explicit",
+        source: { type: "manual" },
+        attributes: { lifecycle: "abandoned-close" },
+      },
+    ];
+    await writeFile(file, rows.map((r) => JSON.stringify(r)).join("\n") + "\n", "utf-8");
+
+    const meta = await extractMetadata(file);
+    expect(meta.runId).toBe("run_abandoned");
+    expect(meta.status).toBe("unknown");
+    expect(meta.durationMs).toBe(500);
+    expect(meta.endedAt).toBe(Date.parse("2026-09-14T00:00:00.500Z"));
+  });
+
+  it("keeps step error status for open runs without terminal unknown RUN row", async () => {
+    const file = path.join(dir, "open-with-error.jsonl");
+    const rows = [
+      {
+        schemaVersion: "0.2",
+        eventId: "r-start",
+        runId: "run_open_err",
+        kind: "RUN",
+        name: "checkout",
+        status: "running",
+        timestamp: "2026-09-14T00:00:00.000Z",
+        startedAt: "2026-09-14T00:00:00.000Z",
+        confidence: "explicit",
+        source: { type: "manual" },
+      },
+      {
+        schemaVersion: "0.2",
+        eventId: "t-err",
+        runId: "run_open_err",
+        kind: "TOOL",
+        name: "pay",
+        status: "error",
+        timestamp: "2026-09-14T00:00:00.200Z",
+        startedAt: "2026-09-14T00:00:00.100Z",
+        endedAt: "2026-09-14T00:00:00.200Z",
+        durationMs: 100,
+        confidence: "explicit",
+        source: { type: "manual" },
+        error: { message: "denied" },
+      },
+    ];
+    await writeFile(file, rows.map((r) => JSON.stringify(r)).join("\n") + "\n", "utf-8");
+
+    const meta = await extractMetadata(file);
+    expect(meta.status).toBe("error");
+  });
+
+  it("keeps success when parent completed ok after a handled child error", async () => {
+    const file = path.join(dir, "handled-child.jsonl");
+    const rows = [
+      {
+        schemaVersion: "0.2",
+        eventId: "r-start",
+        runId: "run_handled",
+        kind: "RUN",
+        name: "checkout",
+        status: "running",
+        timestamp: "2026-09-14T00:00:00.000Z",
+        startedAt: "2026-09-14T00:00:00.000Z",
+        confidence: "explicit",
+        source: { type: "manual" },
+      },
+      {
+        schemaVersion: "0.2",
+        eventId: "t-err",
+        runId: "run_handled",
+        kind: "TOOL",
+        name: "pay",
+        status: "error",
+        timestamp: "2026-09-14T00:00:00.200Z",
+        durationMs: 100,
+        confidence: "explicit",
+        source: { type: "manual" },
+      },
+      {
+        schemaVersion: "0.2",
+        eventId: "r-ok",
+        runId: "run_handled",
+        kind: "RUN",
+        name: "checkout",
+        status: "ok",
+        timestamp: "2026-09-14T00:00:00.300Z",
+        endedAt: "2026-09-14T00:00:00.300Z",
+        durationMs: 300,
+        confidence: "explicit",
+        source: { type: "manual" },
+      },
+    ];
+    await writeFile(file, rows.map((r) => JSON.stringify(r)).join("\n") + "\n", "utf-8");
+
+    const meta = await extractMetadata(file);
+    expect(meta.status).toBe("success");
+    expect(meta.durationMs).toBe(300);
+  });
+
+  it("keeps running status for an open trace without errors", async () => {
+    const file = path.join(dir, "open-running.jsonl");
+    const rows = [
+      {
+        schemaVersion: "0.2",
+        eventId: "r-start",
+        runId: "run_open",
+        kind: "RUN",
+        name: "checkout",
+        status: "running",
+        timestamp: "2026-09-14T00:00:00.000Z",
+        startedAt: "2026-09-14T00:00:00.000Z",
+        confidence: "explicit",
+        source: { type: "manual" },
+      },
+    ];
+    await writeFile(file, rows.map((r) => JSON.stringify(r)).join("\n") + "\n", "utf-8");
+
+    const meta = await extractMetadata(file);
+    expect(meta.status).toBe("running");
+  });
 });
 
 describe("buildRunSummary", () => {

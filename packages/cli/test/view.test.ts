@@ -451,4 +451,173 @@ describe("view", () => {
     expect(process.exitCode).toBe(1);
     errSpy.mockRestore();
   });
+
+  it("preserves unknown status and abandoned-close lifecycle across view modes", async () => {
+    const runId = "run_abandoned_view";
+    const body = jsonl(
+      JSON.stringify({
+        schemaVersion: "0.2",
+        eventId: "r-start",
+        runId,
+        kind: "RUN",
+        name: "checkout",
+        status: "running",
+        timestamp: "2026-09-14T00:00:00.000Z",
+        startedAt: "2026-09-14T00:00:00.000Z",
+        confidence: "explicit",
+        source: { type: "manual" },
+      }),
+      JSON.stringify({
+        schemaVersion: "0.2",
+        eventId: "t-err",
+        runId,
+        kind: "TOOL",
+        name: "pay",
+        status: "error",
+        timestamp: "2026-09-14T00:00:00.200Z",
+        startedAt: "2026-09-14T00:00:00.100Z",
+        endedAt: "2026-09-14T00:00:00.200Z",
+        durationMs: 100,
+        confidence: "explicit",
+        source: { type: "manual" },
+        error: { message: "denied" },
+      }),
+      JSON.stringify({
+        schemaVersion: "0.2",
+        eventId: "r-end",
+        runId,
+        kind: "RUN",
+        name: "checkout",
+        status: "unknown",
+        timestamp: "2026-09-14T00:00:00.450Z",
+        startedAt: "2026-09-14T00:00:00.000Z",
+        endedAt: "2026-09-14T00:00:00.450Z",
+        durationMs: 450,
+        confidence: "explicit",
+        source: { type: "manual" },
+        attributes: { lifecycle: "abandoned-close" },
+      }),
+    );
+    await writeFile(path.join(traceDir, `${runId}.jsonl`), body, "utf-8");
+
+    const capture = async (opts: Parameters<typeof view>[1]) => {
+      const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+      await view(runId, { dir: traceDir, ...opts });
+      const out = spy.mock.calls.map((c) => String(c[0])).join("\n");
+      spy.mockRestore();
+      return out;
+    };
+
+    const plain = await capture({});
+    expect(plain).toContain("Status: unknown");
+    expect(plain).toContain("Lifecycle: abandoned-close");
+    expect(plain).not.toContain("Status: success");
+    expect(plain).not.toContain("Status: error");
+
+    const errorsOnly = await capture({ errorsOnly: true });
+    expect(errorsOnly).toContain("Status: unknown");
+    expect(errorsOnly).toContain("Lifecycle: abandoned-close");
+
+    const summaryText = await capture({ summary: true });
+    expect(summaryText).toContain("Status: unknown");
+    expect(summaryText).toContain("Lifecycle: abandoned-close");
+
+    const summaryJson = JSON.parse(await capture({ summary: true, json: true }));
+    expect(summaryJson.status).toBe("unknown");
+    expect(summaryJson.durationMs).toBe(450);
+
+    const metadataText = await capture({ metadata: true });
+    expect(metadataText).toContain("Status: unknown");
+    expect(metadataText).toContain("Lifecycle: abandoned-close");
+
+    const metadataJson = JSON.parse(await capture({ metadata: true, json: true }));
+    expect(metadataJson.status).toBe("unknown");
+    expect(metadataJson.durationMs).toBe(450);
+
+    const rawJson = JSON.parse(await capture({ json: true })) as Array<{ event: string }>;
+    expect(rawJson.some((e) => e.event === "run_completed")).toBe(false);
+  });
+
+  it("does not print unrecognized arbitrary lifecycle attribute values", async () => {
+    const runId = "run_unknown_lifecycle";
+    const body = jsonl(
+      JSON.stringify({
+        schemaVersion: "0.2",
+        eventId: "r-start",
+        runId,
+        kind: "RUN",
+        name: "checkout",
+        status: "running",
+        timestamp: "2026-09-14T00:00:00.000Z",
+        startedAt: "2026-09-14T00:00:00.000Z",
+        confidence: "explicit",
+        source: { type: "manual" },
+      }),
+      JSON.stringify({
+        schemaVersion: "0.2",
+        eventId: "r-end",
+        runId,
+        kind: "RUN",
+        name: "checkout",
+        status: "unknown",
+        timestamp: "2026-09-14T00:00:00.100Z",
+        endedAt: "2026-09-14T00:00:00.100Z",
+        durationMs: 100,
+        confidence: "explicit",
+        source: { type: "manual" },
+        attributes: { lifecycle: "secret-internal-reason-do-not-print" },
+      }),
+    );
+    await writeFile(path.join(traceDir, `${runId}.jsonl`), body, "utf-8");
+
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    await view(runId, { dir: traceDir });
+    const out = spy.mock.calls.map((c) => String(c[0])).join("\n");
+    spy.mockRestore();
+
+    expect(out).toContain("Status: unknown");
+    expect(out).not.toContain("Lifecycle:");
+    expect(out).not.toContain("secret-internal-reason-do-not-print");
+  });
+
+  it("preserves explicit error status with abandoned-overlap lifecycle", async () => {
+    const runId = "run_overlap_err";
+    const body = jsonl(
+      JSON.stringify({
+        schemaVersion: "0.2",
+        eventId: "r-start",
+        runId,
+        kind: "RUN",
+        name: "checkout",
+        status: "running",
+        timestamp: "2026-09-14T00:00:00.000Z",
+        startedAt: "2026-09-14T00:00:00.000Z",
+        confidence: "explicit",
+        source: { type: "manual" },
+      }),
+      JSON.stringify({
+        schemaVersion: "0.2",
+        eventId: "r-end",
+        runId,
+        kind: "RUN",
+        name: "checkout",
+        status: "error",
+        timestamp: "2026-09-14T00:00:00.200Z",
+        endedAt: "2026-09-14T00:00:00.200Z",
+        durationMs: 200,
+        confidence: "explicit",
+        source: { type: "manual" },
+        attributes: { lifecycle: "abandoned-overlap" },
+      }),
+    );
+    await writeFile(path.join(traceDir, `${runId}.jsonl`), body, "utf-8");
+
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    await view(runId, { dir: traceDir });
+    const out = spy.mock.calls.map((c) => String(c[0])).join("\n");
+    spy.mockRestore();
+
+    expect(out).toContain("Status: error");
+    expect(out).toContain("Lifecycle: abandoned-overlap");
+  });
 });

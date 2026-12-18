@@ -198,21 +198,24 @@ function fromLegacyRunStarted(event: PersistedInspectEvent): TraceEvent {
   return out;
 }
 
-function fromLegacyRunCompleted(event: PersistedInspectEvent): TraceEvent {
+function fromLegacyRunCompleted(event: PersistedInspectEvent): TraceEvent[] {
+  const status = mapPersistedStatusToRunStatus(event.status);
+  if (status !== "success" && status !== "error") {
+    return [];
+  }
   const { timestamp, endTime } = resolveTimes(event);
-  const status = mapPersistedStatusToRunStatus(event.status) ?? "success";
   const out: Extract<TraceEvent, { event: "run_completed" }> = {
     schemaVersion: "0.1",
     event: "run_completed",
     timestamp,
     runId: event.runId,
-    status: status === "running" ? "success" : status,
+    status,
     endTime,
     durationMs: event.durationMs ?? Math.max(0, endTime - timestamp),
   };
   const error = mapPersistedError(event.error, event.attributes);
   if (error) out.error = error;
-  return out;
+  return [out];
 }
 
 function fromLegacyStepStarted(event: PersistedInspectEvent): TraceEvent {
@@ -233,22 +236,25 @@ function fromLegacyStepStarted(event: PersistedInspectEvent): TraceEvent {
   return out;
 }
 
-function fromLegacyStepCompleted(event: PersistedInspectEvent): TraceEvent {
+function fromLegacyStepCompleted(event: PersistedInspectEvent): TraceEvent[] {
+  const status = mapPersistedStatusToStepStatus(event.status);
+  if (status !== "success" && status !== "error") {
+    return [];
+  }
   const { timestamp, endTime } = resolveTimes(event);
-  const status = mapPersistedStatusToStepStatus(event.status) ?? "success";
   const out: Extract<TraceEvent, { event: "step_completed" }> = {
     schemaVersion: "0.1",
     event: "step_completed",
     timestamp,
     runId: event.runId,
     stepId: resolveStepId(event),
-    status: status === "running" ? "success" : status,
+    status,
     endTime,
     durationMs: event.durationMs ?? Math.max(0, endTime - timestamp),
   };
   const error = mapPersistedError(event.error, event.attributes);
   if (error) out.error = error;
-  return out;
+  return [out];
 }
 
 function fromLegacyOutcomeObserved(event: PersistedInspectEvent): TraceEvent {
@@ -311,13 +317,13 @@ function fromNativeRun(event: PersistedInspectEvent): TraceEvent[] {
     out.push(started);
   }
 
-  if (runStatus === "success" || runStatus === "error" || event.endedAt !== undefined) {
+  if (runStatus === "success" || runStatus === "error") {
     const completed: Extract<TraceEvent, { event: "run_completed" }> = {
       schemaVersion: "0.1",
       event: "run_completed",
       timestamp,
       runId: event.runId,
-      status: runStatus === "error" ? "error" : "success",
+      status: runStatus,
       endTime,
       durationMs: event.durationMs ?? Math.max(0, endTime - startTime),
     };
@@ -362,19 +368,14 @@ function fromNativeStep(event: PersistedInspectEvent): TraceEvent[] {
     out.push(started);
   }
 
-  if (
-    stepStatus === "success" ||
-    stepStatus === "error" ||
-    event.endedAt !== undefined ||
-    event.durationMs !== undefined
-  ) {
+  if (stepStatus === "success" || stepStatus === "error") {
     const completed: Extract<TraceEvent, { event: "step_completed" }> = {
       schemaVersion: "0.1",
       event: "step_completed",
       timestamp,
       runId: event.runId,
       stepId,
-      status: stepStatus === "error" ? "error" : "success",
+      status: stepStatus,
       endTime,
       durationMs: event.durationMs ?? Math.max(0, endTime - startTime),
     };
@@ -403,9 +404,9 @@ export function persistedInspectEventToTraceEvents(
 
   const legacyEvent = event.attributes?.legacyEvent;
   if (legacyEvent === "run_started") return [fromLegacyRunStarted(event)];
-  if (legacyEvent === "run_completed") return [fromLegacyRunCompleted(event)];
+  if (legacyEvent === "run_completed") return fromLegacyRunCompleted(event);
   if (legacyEvent === "step_started") return [fromLegacyStepStarted(event)];
-  if (legacyEvent === "step_completed") return [fromLegacyStepCompleted(event)];
+  if (legacyEvent === "step_completed") return fromLegacyStepCompleted(event);
   if (legacyEvent === "outcome_observed") return [fromLegacyOutcomeObserved(event)];
 
   if (event.kind === "RUN") {

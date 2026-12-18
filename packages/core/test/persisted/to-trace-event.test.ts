@@ -249,4 +249,89 @@ describe("persistedInspectEventToTraceEvents", () => {
       reasoning: 5,
     });
   });
+
+  it("does not fabricate run_completed or step_completed success for unknown status", () => {
+    const legacyUnknownRun = {
+      schemaVersion: "0.2" as const,
+      eventId: "run-legacy-unknown",
+      runId: "run-u",
+      kind: "RUN" as const,
+      name: "demo",
+      status: "unknown" as const,
+      timestamp: "2026-09-14T00:00:01.000Z",
+      startedAt: "2026-09-14T00:00:00.000Z",
+      endedAt: "2026-09-14T00:00:01.000Z",
+      durationMs: 1000,
+      confidence: "explicit" as const,
+      source: { type: "manual" as const },
+      attributes: { legacyEvent: "run_completed", lifecycle: "abandoned-close" },
+    };
+    const legacyUnknownStep = {
+      schemaVersion: "0.2" as const,
+      eventId: "step-legacy-unknown",
+      runId: "run-u",
+      kind: "TOOL" as const,
+      name: "fetch",
+      status: "unknown" as const,
+      timestamp: "2026-09-14T00:00:00.500Z",
+      startedAt: "2026-09-14T00:00:00.200Z",
+      endedAt: "2026-09-14T00:00:00.500Z",
+      durationMs: 300,
+      confidence: "explicit" as const,
+      source: { type: "manual" as const },
+      attributes: { legacyEvent: "step_completed" },
+    };
+    const nativeUnknownRun = {
+      ...legacyUnknownRun,
+      eventId: "run-native-unknown",
+      attributes: { lifecycle: "abandoned-close" },
+    };
+    const nativeUnknownStep = {
+      ...legacyUnknownStep,
+      eventId: "step-native-unknown",
+      attributes: {},
+    };
+
+    expect(persistedInspectEventToTraceEvents(legacyUnknownRun)).toEqual([]);
+    expect(persistedInspectEventToTraceEvents(legacyUnknownStep)).toEqual([]);
+    expect(persistedInspectEventToTraceEvents(nativeUnknownRun).map((e) => e.event)).toEqual([
+      "run_started",
+    ]);
+    expect(persistedInspectEventToTraceEvents(nativeUnknownStep).map((e) => e.event)).toEqual([
+      "step_started",
+    ]);
+  });
+
+  it("still emits run_completed and step_completed for explicit ok and error rows", () => {
+    const nativeOkRun = {
+      schemaVersion: "0.2" as const,
+      eventId: "run-ok",
+      runId: "run-ok",
+      kind: "RUN" as const,
+      name: "demo",
+      status: "ok" as const,
+      timestamp: "2026-09-14T00:00:01.000Z",
+      startedAt: "2026-09-14T00:00:00.000Z",
+      endedAt: "2026-09-14T00:00:01.000Z",
+      durationMs: 1000,
+      confidence: "explicit" as const,
+      source: { type: "manual" as const },
+    };
+    const nativeErrRun = {
+      ...nativeOkRun,
+      eventId: "run-err",
+      runId: "run-err",
+      status: "error" as const,
+      attributes: { lifecycle: "abandoned-overlap" },
+    };
+
+    const okEvents = persistedInspectEventToTraceEvents(nativeOkRun);
+    const errEvents = persistedInspectEventToTraceEvents(nativeErrRun);
+    expect(okEvents.find((e) => e.event === "run_completed")).toMatchObject({
+      status: "success",
+    });
+    expect(errEvents.find((e) => e.event === "run_completed")).toMatchObject({
+      status: "error",
+    });
+  });
 });

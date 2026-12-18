@@ -51,31 +51,59 @@ export async function extractMetadata(
   let anyStepError = false;
   const anyKnownEvent = parsedTrace.sourceEventCount > 0;
   let persistedStatus: TraceMetadataStatus | undefined;
+  let hasExplicitTerminalUnknown = false;
 
-  const persistedRun = parsedTrace.persisted.find(
+  const firstPersistedRun = parsedTrace.persisted.find(
     (event) => event.kind === "RUN",
   );
-  if (persistedRun) {
-    runId = persistedRun.runId;
-    if (persistedRun.name.trim() !== "") {
-      name = persistedRun.name;
+  const persistedRunId =
+    firstPersistedRun?.runId ?? parsedTrace.persisted[0]?.runId;
+  const lastPersistedRun = [...parsedTrace.persisted]
+    .reverse()
+    .find((event) => event.kind === "RUN" && event.runId === persistedRunId);
+
+  if (firstPersistedRun) {
+    runId = firstPersistedRun.runId;
+    if (firstPersistedRun.name.trim() !== "") {
+      name = firstPersistedRun.name;
     }
     startedAt =
-      parseIsoToMs(persistedRun.startedAt) ??
-      parseIsoToMs(persistedRun.timestamp);
-    endedAt = parseIsoToMs(persistedRun.endedAt);
-    if (isFiniteNumber(persistedRun.durationMs)) {
-      explicitDurationMs = persistedRun.durationMs;
+      parseIsoToMs(firstPersistedRun.startedAt) ??
+      parseIsoToMs(firstPersistedRun.timestamp);
+    endedAt = parseIsoToMs(firstPersistedRun.endedAt);
+    if (isFiniteNumber(firstPersistedRun.durationMs)) {
+      explicitDurationMs = firstPersistedRun.durationMs;
       if (endedAt === undefined && startedAt !== undefined) {
-        endedAt = startedAt + persistedRun.durationMs;
+        endedAt = startedAt + firstPersistedRun.durationMs;
       }
     }
-    if (persistedRun.status === "ok") persistedStatus = "success";
-    else if (persistedRun.status === "error") persistedStatus = "error";
-    else if (persistedRun.status === "running") persistedStatus = "running";
-    else if (persistedRun.status === "unknown") persistedStatus = "unknown";
   } else {
     runId = parsedTrace.persisted[0]?.runId;
+  }
+
+  if (lastPersistedRun) {
+    const lastEndedAt = parseIsoToMs(lastPersistedRun.endedAt);
+    if (lastEndedAt !== undefined) {
+      endedAt = lastEndedAt;
+    }
+    if (isFiniteNumber(lastPersistedRun.durationMs)) {
+      explicitDurationMs = lastPersistedRun.durationMs;
+      if (endedAt === undefined && startedAt !== undefined) {
+        endedAt = startedAt + lastPersistedRun.durationMs;
+      }
+    }
+    if (lastPersistedRun.status === "ok") persistedStatus = "success";
+    else if (lastPersistedRun.status === "error") persistedStatus = "error";
+    else if (lastPersistedRun.status === "running") persistedStatus = "running";
+    else if (lastPersistedRun.status === "unknown") {
+      persistedStatus = "unknown";
+      if (
+        lastPersistedRun.endedAt !== undefined ||
+        lastPersistedRun.attributes?.legacyEvent === "run_completed"
+      ) {
+        hasExplicitTerminalUnknown = true;
+      }
+    }
   }
 
   for (const e of parsedTrace.events) {
@@ -124,6 +152,8 @@ export async function extractMetadata(
     (runCompletedStatus === "success" || runCompletedStatus === "error")
   ) {
     status = runCompletedStatus;
+  } else if (hasExplicitTerminalUnknown) {
+    status = "unknown";
   } else if (anyStepError) {
     // If run_completed is missing, but at least one step failed, treat as error.
     status = "error";
