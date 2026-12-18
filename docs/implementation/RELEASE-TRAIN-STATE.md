@@ -7,15 +7,15 @@
 ```yaml
 baselineVersion: "6.31.52"
 publishedVersion: "6.31.52"
-pendingPublishVersion: "6.31.52"
+pendingPublishVersion: null
 currentTrain: "residual-after-63146"
-trainStatus: "Preparing 6.31.52 (OTLP JSON cache token counts); 6.31.51 published (50390234901); Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.31.52 (OTLP JSON cache token counts; #594/#595/#596; Publish 50402754414; 18/18 npm); Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "residual-after-63146"
 branch: "main"
-currentChunk: "6.31.52 OTLP JSON cache token counts — pending PR merge + Version Packages + Trusted Publish"
-lastConfirmedCommit: "6b91e36bc3a7cab84aa73f0458815a35a0be19d7"
-lastValidationLevel: "Main CI 50388807521 + PR #593 CI 50389169704 + Publish 50390234901 success; 18/18 npm at 6.31.51; clean npm 6.31.51 replay passed (12/12 flags, 20/20 metrics, 8/8 aggregate, 4/4 lifecycle, 28/28 langchain, 7/7 released, 16/16 mcp; review-only precedence 2/3)"
+currentChunk: "none — post-6.31.52 residual"
+lastConfirmedCommit: "c5353fd53a87e212508c9b9de43a8195e8d7b7ed"
+lastValidationLevel: "PR #595 CI 50399727596 + PR #596 CI 50400892602 + Publish 50402754414 success; 18/18 npm at 6.31.52; MLflow 3.18.1 packed-tarball replay passed (60 exports, 10 traces, 3-step 27/9/36); clean npm 6.31.52 replay passed (pos 3/2, zero 0/0, strict empty)"
 nextAction: "Track Task D review (@rodrigogaraujo); partner acceptance (#484/#437/#450); leave #496/#506 red; park #513; #571 docs debt; no 6.32 without EVIDENCE_GATE"
 pendingManualGate: "EVIDENCE_GATE not approved; Indu v3; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
@@ -86,6 +86,7 @@ completedChunks:
   - "Apurv MCP V2 callToolSignature + typing (6.31.49 Publish 48371897927; #583 → #584)"
   - "Evidence CI HTML outcomes (6.31.50 Publish 49172030297; #587 → #588)"
   - "6.31.51 stability fixes A–C + #592 (473dd521, 77e24224, 3ce8702a; #592 at 889cd617; #593 → Publish 50390234901; 18/18 npm)"
+  - "6.31.52 OTLP JSON cache token counts (#594 → #595 → #596 → Publish 50402754414; 18/18 npm; MLflow 3.18.1 verified)"
 queuedChunks:
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
@@ -109,13 +110,14 @@ amendments:
   - "2026-12-09 6.31.49 published (Trusted Publish 48371897927); Apurv MCP V2 callToolSignature params-options + McpTracedClient; leave #496/#506 red"
   - "2026-12-13 6.31.50 published (Trusted Publish 49172030297); evidence CI HTML outcomes (#587 → #588); followed by #589/#590/#592/#500/#532/#563"
   - "2026-12-18 6.31.51 published (Trusted Publish 50390234901, PR #593, SHA 6b91e36bc3a7cab84aa73f0458815a35a0be19d7; 18/18 npm verified + clean npm replay green); Tasks A–C + #592; Task D kept review-only for @rodrigogaraujo; leave #496/#506 red"
+  - "2026-12-18 6.31.52 published (Trusted Publish 50402754414, issue #594, PR #595, Version Packages PR #596, SHA c5353fd53a87e212508c9b9de43a8195e8d7b7ed; 18/18 npm verified + MLflow 3.18.1 + post-publish npm replay green); OTLP JSON cache token counts on local/share (omitted under strict); reader re-import unchanged"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.31.51
-  PENDING_PUBLISH: 6.31.52
-  ACTIVE: 6.31.52 OTLP JSON cache token counts (PR + Version Packages + Trusted Publish); Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  LAST_PUBLISHED_RELEASE: 6.31.52
+  PENDING_PUBLISH: none
+  ACTIVE: residual maintenance + partner acceptance; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
   NEXT: no 6.32 without EVIDENCE_GATE; F1–F5 when selected; #571 docs debt
   V7_DECISION: NO-GO
   EVIDENCE_GATE: not approved
