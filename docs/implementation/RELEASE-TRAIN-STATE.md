@@ -5,8 +5,8 @@
 > **Canonical roadmap:** [ROADMAP.md](./ROADMAP.md)
 
 ```yaml
-baselineVersion: "6.31.50"
-publishedVersion: "6.31.50"
+baselineVersion: "6.31.51"
+publishedVersion: "6.31.51"
 pendingPublishVersion: "6.31.51"
 currentTrain: "residual-after-63146"
 trainStatus: "Preparing 6.31.51 stability release (Tasks A–C + #592); 6.31.50 published (49172030297); #496/#506 left red"
