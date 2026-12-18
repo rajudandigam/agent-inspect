@@ -5,8 +5,8 @@
 > **Canonical roadmap:** [ROADMAP.md](./ROADMAP.md)
 
 ```yaml
-baselineVersion: "6.31.51"
-publishedVersion: "6.31.51"
+baselineVersion: "6.31.52"
+publishedVersion: "6.31.52"
 pendingPublishVersion: "6.31.52"
 currentTrain: "residual-after-63146"
 trainStatus: "Preparing 6.31.52 (OTLP JSON cache token counts); 6.31.51 published (50390234901); Task D review-only; #496/#506 left red"
