@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: residual-after-63146
 currentTrain: residual-after-63146
-trainStatus: "Preparing 6.31.51 stability release (repeated gate flags, per-run gate thresholds, truthful view unknown status, #592 LangChain 1.x); #496/#506 left red"
-currentChunk: "6.31.51 stability release (pending Version Packages PR + Trusted Publish)"
-nextAction: "Merge 6.31.51 Version Packages PR, confirm 18/18 on npm, run post-publish replay; track Task D review (@rodrigogaraujo); partner acceptance (#484/#437/#450); leave #496/#506 red; #571 docs debt; no 6.32 without EVIDENCE_GATE."
+trainStatus: "Published 6.31.51 (repeated gate flags, per-run gate thresholds, truthful view unknown status, #592 LangChain 1.x; 18/18 npm); #496/#506 left red"
+currentChunk: "none — post-6.31.51 residual"
+nextAction: "Track Task D review (@rodrigogaraujo follow-up PR + policy choice); partner acceptance (#484/#437/#450); leave #496/#506 red; #571 docs debt; no 6.32 without EVIDENCE_GATE."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 deferredLimitations: docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations
@@ -40,7 +40,7 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | Community | **6.31.48** | #573–#575 CLI fixes; #578 MCP docs/test; #579 #437 fixtures |
 | Apurv MCP V2 | **6.31.49** | callToolSignature params-options + McpTracedClient typing + packed dual-SDK e2e (#583 → #584 → Publish) |
 | Evidence HTML | **6.31.50** | evidence CI HTML outcomes (#587 → #588 → Publish 49172030297); post-release #589/#590/#592/#500/#532/#563 |
-| Stability A–C + E | **6.31.51** *(pending publish)* | repeated gate flags (`473dd521`), per-run gate thresholds (`77e24224`), truthful view `unknown` status (`3ce8702a`), #592 LangChain 1.x (`889cd617`) |
+| Stability A–C + E | **6.31.51** | repeated gate flags (`473dd521`), per-run gate thresholds (`77e24224`), truthful view `unknown` status (`3ce8702a`), #592 LangChain 1.x (`889cd617`); #593 → Publish `50390234901` (18/18 npm) |
 
 ## Residual queue
 

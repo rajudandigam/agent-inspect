@@ -7,16 +7,16 @@
 ```yaml
 baselineVersion: "6.31.51"
 publishedVersion: "6.31.51"
-pendingPublishVersion: "6.31.51"
+pendingPublishVersion: null
 currentTrain: "residual-after-63146"
-trainStatus: "Preparing 6.31.51 stability release (Tasks A–C + #592); 6.31.50 published (49172030297); #496/#506 left red"
+trainStatus: "Published 6.31.51 (Tasks A–C + #592; Publish 50390234901; 18/18 npm); Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "residual-after-63146"
 branch: "main"
-currentChunk: "6.31.51 stability release — changeset open, pending Version Packages PR + Trusted Publish"
-lastConfirmedCommit: "3ce8702a"
-lastValidationLevel: "Full gate passed on 3ce8702a (typecheck, linked-versions, build, test:coverage 318/318 + safety.test.ts 10/10, size, fixtures:check, docs:check, pack:smoke, compat:smoke, packed-consumer replay 12/12 flags, 20/20 metrics, 8/8 aggregate, 4/4 lifecycle, 28/28 langchain, 7/7 released, 16/16 mcp)"
-nextAction: "Merge 6.31.51 Version Packages PR, watch Trusted Publish until 18/18 on npm, run post-publish replay; track Task D review (@rodrigogaraujo); partner acceptance; leave #496/#506 red; #571 docs debt; no 6.32 without EVIDENCE_GATE"
+currentChunk: "none — post-6.31.51 residual"
+lastConfirmedCommit: "6b91e36bc3a7cab84aa73f0458815a35a0be19d7"
+lastValidationLevel: "Main CI 50388807521 + PR #593 CI 50389169704 + Publish 50390234901 success; 18/18 npm at 6.31.51; clean npm 6.31.51 replay passed (12/12 flags, 20/20 metrics, 8/8 aggregate, 4/4 lifecycle, 28/28 langchain, 7/7 released, 16/16 mcp; review-only precedence 2/3)"
+nextAction: "Track Task D review (@rodrigogaraujo); partner acceptance (#484/#437/#450); leave #496/#506 red; park #513; #571 docs debt; no 6.32 without EVIDENCE_GATE"
 pendingManualGate: "EVIDENCE_GATE not approved; Indu v3; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -85,7 +85,7 @@ completedChunks:
   - "Community triage #573–#575/#578/#579 (6.31.48 Publish 47688706906 + recovery 47690467387)"
   - "Apurv MCP V2 callToolSignature + typing (6.31.49 Publish 48371897927; #583 → #584)"
   - "Evidence CI HTML outcomes (6.31.50 Publish 49172030297; #587 → #588)"
-  - "6.31.51 stability fixes A–C + #592 (473dd521, 77e24224, 3ce8702a; #592 at 889cd617) — pending publish"
+  - "6.31.51 stability fixes A–C + #592 (473dd521, 77e24224, 3ce8702a; #592 at 889cd617; #593 → Publish 50390234901; 18/18 npm)"
 queuedChunks:
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
@@ -108,14 +108,14 @@ amendments:
   - "2026-12-06 6.31.48 published (Trusted Publish 47688706906 + recovery 47690467387); community CLI/MCP/#437; leave #496/#506/#513; #571 open"
   - "2026-12-09 6.31.49 published (Trusted Publish 48371897927); Apurv MCP V2 callToolSignature params-options + McpTracedClient; leave #496/#506 red"
   - "2026-12-13 6.31.50 published (Trusted Publish 49172030297); evidence CI HTML outcomes (#587 → #588); followed by #589/#590/#592/#500/#532/#563"
-  - "2026-12-18 6.31.51 changeset queued (Tasks A–C: 473dd521, 77e24224, 3ce8702a + #592); Task D kept review-only for @rodrigogaraujo"
+  - "2026-12-18 6.31.51 published (Trusted Publish 50390234901, PR #593, SHA 6b91e36bc3a7cab84aa73f0458815a35a0be19d7; 18/18 npm verified + clean npm replay green); Tasks A–C + #592; Task D kept review-only for @rodrigogaraujo; leave #496/#506 red"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.31.50
-  PENDING_PUBLISH: 6.31.51
-  ACTIVE: 6.31.51 stability release (Version Packages PR + Trusted Publish); Task D review-only; leave #496/#506 red while CI fails
+  LAST_PUBLISHED_RELEASE: 6.31.51
+  PENDING_PUBLISH: none
+  ACTIVE: residual maintenance + partner acceptance; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
   NEXT: no 6.32 without EVIDENCE_GATE; F1–F5 when selected; #571 docs debt
   V7_DECISION: NO-GO
   EVIDENCE_GATE: not approved
