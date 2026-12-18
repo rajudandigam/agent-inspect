@@ -6,7 +6,7 @@
  * prompt/completion bodies here — AgentInspect never exports them on this path.
  */
 export const OTEL_GEN_AI_SEMCONV_PIN = {
-  /** Human-readable pin label recorded in export metadata and docs. */
+  /** Base conventions. The supplemental GenAI keys are documented in docs/STANDARDS.md. */
   version: "1.36.0",
   /** Public spec URL for maintainers validating attribute names. */
   specUrl: "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
@@ -16,6 +16,11 @@ export const OTEL_GEN_AI_SEMCONV_PIN = {
     "gen_ai.request.model",
     "gen_ai.usage.input_tokens",
     "gen_ai.usage.output_tokens",
+    "gen_ai.response.model",
+    // Additional keys from open-telemetry/semantic-conventions-genai v0.1.0.
+    "gen_ai.provider.name",
+    "gen_ai.usage.cache_read.input_tokens",
+    "gen_ai.usage.cache_write.input_tokens",
   ],
   /**
    * Non-GenAI attribute key prefixes intentionally emitted alongside GenAI pins.

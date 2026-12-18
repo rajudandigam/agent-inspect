@@ -56,6 +56,11 @@ type OtlpAttr =
   | ReturnType<typeof doubleAttr>
   | ReturnType<typeof boolAttr>;
 
+const CACHE_TOKEN_KEYS = [
+  ["cached", "gen_ai.usage.cache_read.input_tokens"],
+  ["cacheWrite", "gen_ai.usage.cache_write.input_tokens"],
+] as const;
+
 function numberAttr(key: string, value: number): OtlpAttr {
   if (Number.isFinite(value) && !Number.isInteger(value)) {
     return doubleAttr(key, value);
@@ -320,6 +325,16 @@ export function exportOtlpJson(
       const outp = (tokens as { output?: number }).output;
       if (typeof inp === "number") attrs.push(intAttr("gen_ai.usage.input_tokens", inp));
       if (typeof outp === "number") attrs.push(intAttr("gen_ai.usage.output_tokens", outp));
+      // Cache counts describe input usage. Never add them to the totals or infer a missing zero.
+      // Strict redacts the input/output keys. Keep the new breakdown private too.
+      if (options?.redactionProfile !== "strict" && !Array.isArray(tokens)) {
+        for (const [field, key] of CACHE_TOKEN_KEYS) {
+          const count: unknown = Object.getOwnPropertyDescriptor(tokens, field)?.value;
+          if (typeof count === "number" && Number.isSafeInteger(count) && count >= 0) {
+            attrs.push(intAttr(key, count));
+          }
+        }
+      }
     }
 
     const identityConflicts = appendStructuralIdentityAttrs(

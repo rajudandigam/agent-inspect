@@ -17,6 +17,7 @@ Both formats are **compatibility-oriented** and **experimental until verified** 
 
 ### Known loss, stated up front
 
+- OTLP JSON exports can carry [explicit cache counts](./EXPORTS.md#cache-counts-in-otlp-json). On import, the AgentInspect OTLP reader derives normalized token usage from input and output counts only. Do not assume that a re-import restores the cache breakdown in `tokenUsage`.
 - Kinds without an OpenInference equivalent degrade (`RUN`, `LOGIC`, `ERROR` map to `CHAIN`; `RESULT` to `UNKNOWN`) and every degradation is listed in the export's `warnings`
 - Attributes are bounded and metadata-only by default; raw prompts/outputs appear only if you opted into capturing them
 - Chain-of-thought is never captured, so it is never exported

@@ -7,13 +7,13 @@
 ```yaml
 baselineVersion: "6.31.51"
 publishedVersion: "6.31.51"
-pendingPublishVersion: null
+pendingPublishVersion: "6.31.52"
 currentTrain: "residual-after-63146"
-trainStatus: "Published 6.31.51 (Tasks A–C + #592; Publish 50390234901; 18/18 npm); Task D review-only; #496/#506 left red"
+trainStatus: "Preparing 6.31.52 (OTLP JSON cache token counts); 6.31.51 published (50390234901); Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "residual-after-63146"
 branch: "main"
-currentChunk: "none — post-6.31.51 residual"
+currentChunk: "6.31.52 OTLP JSON cache token counts — pending PR merge + Version Packages + Trusted Publish"
 lastConfirmedCommit: "6b91e36bc3a7cab84aa73f0458815a35a0be19d7"
 lastValidationLevel: "Main CI 50388807521 + PR #593 CI 50389169704 + Publish 50390234901 success; 18/18 npm at 6.31.51; clean npm 6.31.51 replay passed (12/12 flags, 20/20 metrics, 8/8 aggregate, 4/4 lifecycle, 28/28 langchain, 7/7 released, 16/16 mcp; review-only precedence 2/3)"
 nextAction: "Track Task D review (@rodrigogaraujo); partner acceptance (#484/#437/#450); leave #496/#506 red; park #513; #571 docs debt; no 6.32 without EVIDENCE_GATE"
@@ -114,8 +114,8 @@ worktreeIgnoreOnly:
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
   LAST_PUBLISHED_RELEASE: 6.31.51
-  PENDING_PUBLISH: none
-  ACTIVE: residual maintenance + partner acceptance; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  PENDING_PUBLISH: 6.31.52
+  ACTIVE: 6.31.52 OTLP JSON cache token counts (PR + Version Packages + Trusted Publish); Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
   NEXT: no 6.32 without EVIDENCE_GATE; F1–F5 when selected; #571 docs debt
   V7_DECISION: NO-GO
   EVIDENCE_GATE: not approved

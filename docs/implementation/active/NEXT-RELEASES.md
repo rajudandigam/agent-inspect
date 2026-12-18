@@ -1,7 +1,7 @@
 # Active execution plan — after 6.31.33
 
 **Authority:** [../ROADMAP.md](../ROADMAP.md)
-**Baseline:** **published** `agent-inspect@6.31.51` (all 18)
+**Baseline:** **published** `agent-inspect@6.31.51` (all 18); `6.31.52` pending publish
 **Named train:** `residual-after-63146`
 **Program status:** Residuals **published** through **6.31.51** (6.31.49 Apurv MCP V2; 6.31.50 evidence CI HTML outcomes; 6.31.51 stability patch A–C + #592); partner acceptance open; **EVIDENCE_GATE not approved**; **V7_DECISION: NO-GO**; F1–F5 recipe-verifier P2 limits deferred ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
 
@@ -23,10 +23,11 @@
 14. **6.31.49** — Apurv MCP V2 (`callToolSignature` params-options + `McpTracedClient` typing + packed dual-SDK e2e; #583 → #584) — **published**
 15. **6.31.50** — evidence CI HTML outcomes (#587 → #588; Publish `49172030297`) — **published**
 16. **6.31.51** — stability patch (repeated gate flags, per-run gate threshold aggregation, truthful `view` `unknown` status for abandoned runs, #592 LangChain 1.x usage/model name; #593 → Publish `50390234901`, 18/18 npm) — **published**
-17. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs debt; Indu v3 **blocked**; F1–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
-18. **W22** — C10 Elastic / Collector Docker — credential/environment gated
-19. **6.32.0** — **BLOCKED_ON_EXTERNAL_EVIDENCE** ([EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md))
-20. **v7** — NO-GO
+17. **6.31.52** — OTLP JSON cache token counts (`gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_write.input_tokens` on `local`/`share`, omitted under `strict`; SemConv inventory + docs; MLflow 3.18.1 verified) — **pending publish**
+18. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs debt; Indu v3 **blocked**; F1–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
+19. **W22** — C10 Elastic / Collector Docker — credential/environment gated
+20. **6.32.0** — **BLOCKED_ON_EXTERNAL_EVIDENCE** ([EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md))
+21. **v7** — NO-GO
 
 ## Claim discipline
 
@@ -50,8 +51,8 @@
 
 ```text
 LAST_PUBLISHED_RELEASE: 6.31.51
-PENDING_PUBLISH: none
-ACTIVE: residual maintenance + partner acceptance; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+PENDING_PUBLISH: 6.31.52
+ACTIVE: 6.31.52 OTLP JSON cache token counts (PR + Version Packages + Trusted Publish); Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
 NEXT: no 6.32 without EVIDENCE_GATE; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); #571 docs debt; Jan Windows historical (completed); F1–F5 when selected
 V7_DECISION: NO-GO
 EVIDENCE_GATE: not approved
