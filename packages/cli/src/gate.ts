@@ -186,16 +186,29 @@ export async function gateCommand(options: GateCommandOptions = {}): Promise<voi
     const failed = !result.ok;
     if (shouldEmitEvidence(options.evidenceOn, failed)) {
       try {
+        const failedCheckRunIds = Array.from(
+          new Set(
+            result.checks
+              .filter((item) => !item.ok && typeof item.runId === "string" && item.runId.length > 0)
+              .map((item) => item.runId as string),
+          ),
+        );
         const runIds =
-          runs.length > 0
-            ? runs.map((run) => run.runId)
-            : (result.suiteResult?.cases
-                .map((item) => item.runId)
-                .filter((id): id is string => typeof id === "string" && id.length > 0) ??
-              ["gate"]);
+          failedCheckRunIds.length > 0
+            ? failedCheckRunIds
+            : runs.length > 0
+              ? runs.map((run) => run.runId)
+              : (result.suiteResult?.cases
+                  .map((item) => item.runId)
+                  .filter((id): id is string => typeof id === "string" && id.length > 0) ??
+                ["gate"]);
         const sourceContents = new Map<string, string>();
+        const seenFiles = new Set<string>();
         for (const run of runs) {
           if (run.filePath) {
+            const resolved = path.resolve(run.filePath);
+            if (seenFiles.has(resolved)) continue;
+            seenFiles.add(resolved);
             try {
               sourceContents.set(run.runId, await readFile(run.filePath, "utf-8"));
             } catch {

@@ -1,7 +1,13 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { extractOutcomesFromTraceEvents } from "../outcomes/extract.js";
-import { readTraceEventsFromFile } from "../storage.js";
-import { computeCohortRunMetrics } from "../cohort/metrics.js";
+import { parseTraceJsonl } from "../read-trace.js";
+import { validateEvent } from "../storage.js";
+import { computeCohortRunMetricsFromEvents } from "../cohort/metrics.js";
+import type { CohortRunMetrics } from "../cohort/types.js";
 import type { SessionRunRecord } from "../sessions/types.js";
+import type { TraceEvent } from "../types.js";
 import type { GateCheckResult, RunGateOptions } from "./types.js";
 
 function percentile(values: number[], p: number): number | undefined {
@@ -27,39 +33,24 @@ export function gateHasThresholds(options: RunGateOptions): boolean {
   return hasThresholds(options);
 }
 
-async function loadRunMetrics(runs: readonly SessionRunRecord[]) {
-  const metrics = [];
-  for (const run of runs) {
-    if (run.filePath === undefined) continue;
-    metrics.push(
-      await computeCohortRunMetrics({
-        runId: run.runId,
-        filePath: run.filePath,
-        metadata: run.metadata,
-        status: run.status,
-        durationMs: run.durationMs,
-        groupKey: "all",
-      }),
-    );
-  }
-  return metrics;
+interface EvaluatedGateRun {
+  runId: string;
+  filePath: string;
+  events: TraceEvent[];
+  metrics: CohortRunMetrics;
 }
 
-function observationStatusFromEvents(
-  events: Awaited<ReturnType<typeof readTraceEventsFromFile>>,
-  runId: string,
+function observationStatusFromScopedEvents(
+  scoped: readonly TraceEvent[],
   name: string,
 ): "passed" | "failed" | "missing" {
-  const scoped = events.filter((event) => event.runId === runId);
-  const outcomes = extractOutcomesFromTraceEvents(scoped);
+  const outcomes = extractOutcomesFromTraceEvents([...scoped]);
   const match = outcomes.find((item) => item.name === name);
   if (!match) return "missing";
   return match.status === "passed" ? "passed" : "failed";
 }
 
-function runIdsFromEvents(
-  events: Awaited<ReturnType<typeof readTraceEventsFromFile>>,
-): string[] {
+function runIdsFromEvents(events: readonly TraceEvent[]): string[] {
   const ids: string[] = [];
   const seen = new Set<string>();
   for (const event of events) {
@@ -71,30 +62,111 @@ function runIdsFromEvents(
   return ids;
 }
 
+async function loadScopedGateRuns(
+  runs: readonly SessionRunRecord[],
+): Promise<{ evaluatedRuns: EvaluatedGateRun[]; readErrors: string[] }> {
+  const evaluatedRuns: EvaluatedGateRun[] = [];
+  const readErrors: string[] = [];
+  const fileCache = new Map<string, TraceEvent[]>();
+  const failedFiles = new Set<string>();
+  const seenRunKeys = new Set<string>();
+
+  for (const run of runs) {
+    if (run.filePath === undefined) continue;
+    const resolvedPath = path.resolve(run.filePath);
+    if (failedFiles.has(resolvedPath)) continue;
+
+    let events = fileCache.get(resolvedPath);
+    if (events === undefined) {
+      try {
+        const raw = await readFile(run.filePath, "utf-8");
+        events = parseTraceJsonl(raw, { validate: validateEvent }).events;
+        fileCache.set(resolvedPath, events);
+      } catch (error) {
+        failedFiles.add(resolvedPath);
+        const message = error instanceof Error ? error.message : String(error);
+        readErrors.push(`File ${run.filePath}: ${message}`);
+        continue;
+      }
+    }
+
+    const internalRunIds = runIdsFromEvents(events);
+    if (internalRunIds.length === 0) {
+      const key = `${resolvedPath}\0${run.runId}`;
+      if (seenRunKeys.has(key)) continue;
+      seenRunKeys.add(key);
+      evaluatedRuns.push({
+        runId: run.runId,
+        filePath: run.filePath,
+        events,
+        metrics: computeCohortRunMetricsFromEvents({
+          runId: run.runId,
+          events,
+          metadata: run.metadata,
+          status: run.status,
+          durationMs: run.durationMs,
+          groupKey: "all",
+        }),
+      });
+      continue;
+    }
+
+    const isSingleRunFile = internalRunIds.length === 1;
+    for (const internalRunId of internalRunIds) {
+      const key = `${resolvedPath}\0${internalRunId}`;
+      if (seenRunKeys.has(key)) continue;
+      seenRunKeys.add(key);
+      const scopedEvents = events.filter((event) => event.runId === internalRunId);
+      // Never leak a file-level neighbor's metadata or duration into another
+      // run sharing the same JSONL file.
+      const allowRecordFallback = isSingleRunFile && run.runId === internalRunId;
+      evaluatedRuns.push({
+        runId: internalRunId,
+        filePath: run.filePath,
+        events: scopedEvents,
+        metrics: computeCohortRunMetricsFromEvents({
+          runId: internalRunId,
+          events: scopedEvents,
+          ...(allowRecordFallback
+            ? {
+                metadata: run.metadata,
+                status: run.status,
+                durationMs: run.durationMs,
+              }
+            : {}),
+          groupKey: "all",
+        }),
+      });
+    }
+  }
+
+  return { evaluatedRuns, readErrors };
+}
+
 export async function evaluateGateThresholds(
   runs: readonly SessionRunRecord[],
   options: RunGateOptions,
-): Promise<{ checks: GateCheckResult[]; readErrors: string[] }> {
+): Promise<{ checks: GateCheckResult[]; readErrors: string[]; runCount: number }> {
   const checks: GateCheckResult[] = [];
   const readErrors: string[] = [];
 
   if (!hasThresholds(options)) {
-    return { checks, readErrors };
+    return { checks, readErrors, runCount: 0 };
   }
 
   if (runs.length === 0) {
     readErrors.push("No trace runs found in the gate directory.");
-    return { checks, readErrors };
+    return { checks, readErrors, runCount: 0 };
   }
 
-  let runMetrics;
-  try {
-    runMetrics = await loadRunMetrics(runs);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    readErrors.push(message);
-    return { checks, readErrors };
+  const loaded = await loadScopedGateRuns(runs);
+  readErrors.push(...loaded.readErrors);
+  const { evaluatedRuns } = loaded;
+  if (readErrors.length > 0) {
+    return { checks, readErrors, runCount: evaluatedRuns.length };
   }
+
+  const runMetrics = evaluatedRuns.map((entry) => entry.metrics);
 
   if (options.maxErrorRate !== undefined) {
     const errors = runMetrics.filter((run) => run.error).length;
@@ -163,45 +235,28 @@ export async function evaluateGateThresholds(
 
   const requireObservations = options.requireObservations ?? [];
   if (requireObservations.length > 0) {
-    const filesSeen = new Set<string>();
-    for (const run of runs) {
-      if (run.filePath === undefined) continue;
-      if (filesSeen.has(run.filePath)) continue;
-      filesSeen.add(run.filePath);
-
-      try {
-        const events = await readTraceEventsFromFile(run.filePath);
-        const internalRunIds = runIdsFromEvents(events);
-        const scopedRunIds =
-          internalRunIds.length > 0 ? internalRunIds : [run.runId];
-
-        for (const runId of scopedRunIds) {
-          for (const observation of requireObservations) {
-            const status = observationStatusFromEvents(events, runId, observation);
-            const ok = status === "passed";
-            checks.push({
-              id: "requireObservation",
-              name: `Require observation: ${observation}`,
-              ok,
-              expected: "passed",
-              actual: status,
-              runId,
-              message: ok
-                ? `Observation "${observation}" passed in run ${runId}`
-                : status === "missing"
-                  ? `Observation "${observation}" missing in run ${runId}`
-                  : `Observation "${observation}" failed in run ${runId}`,
-            });
-          }
-        }
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        readErrors.push(`File ${run.filePath}: ${message}`);
+    for (const entry of evaluatedRuns) {
+      for (const observation of requireObservations) {
+        const status = observationStatusFromScopedEvents(entry.events, observation);
+        const ok = status === "passed";
+        checks.push({
+          id: "requireObservation",
+          name: `Require observation: ${observation}`,
+          ok,
+          expected: "passed",
+          actual: status,
+          runId: entry.runId,
+          message: ok
+            ? `Observation "${observation}" passed in run ${entry.runId}`
+            : status === "missing"
+              ? `Observation "${observation}" missing in run ${entry.runId}`
+              : `Observation "${observation}" failed in run ${entry.runId}`,
+        });
       }
     }
   }
 
-  return { checks, readErrors };
+  return { checks, readErrors, runCount: evaluatedRuns.length };
 }
 
 export function checksFromSuiteResult(

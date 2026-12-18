@@ -27,16 +27,16 @@ function toolSteps(events: readonly TraceEvent[]): { choices: string[]; ordering
   return { choices: [...choices].sort(), ordering };
 }
 
-export async function computeCohortRunMetrics(input: {
+export function computeCohortRunMetricsFromEvents(input: {
   runId: string;
-  filePath: string;
+  events: readonly TraceEvent[];
   metadata?: Record<string, unknown>;
   status?: CohortRunMetrics["status"];
   durationMs?: number;
   groupKey: string;
   cohortLabel?: string;
-}): Promise<CohortRunMetrics> {
-  const events = await readTraceEventsFromFile(input.filePath);
+}): CohortRunMetrics {
+  const events = [...input.events];
   const summary = buildRunSummary(events);
   const tools = toolSteps(events);
   const outcomes = extractOutcomesFromTraceEvents(events);
@@ -67,6 +67,19 @@ export async function computeCohortRunMetrics(input: {
     toolChoices: tools.choices,
     toolOrdering: tools.ordering,
   };
+}
+
+export async function computeCohortRunMetrics(input: {
+  runId: string;
+  filePath: string;
+  metadata?: Record<string, unknown>;
+  status?: CohortRunMetrics["status"];
+  durationMs?: number;
+  groupKey: string;
+  cohortLabel?: string;
+}): Promise<CohortRunMetrics> {
+  const events = await readTraceEventsFromFile(input.filePath);
+  return computeCohortRunMetricsFromEvents({ ...input, events });
 }
 
 function percentile(values: number[], p: number): number | undefined {

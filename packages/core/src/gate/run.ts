@@ -150,10 +150,11 @@ export async function runGate(
       }
     }
 
-    const { checks: thresholdChecks, readErrors } = await evaluateGateThresholds(
-      thresholdRuns,
-      options,
-    );
+    const {
+      checks: thresholdChecks,
+      readErrors,
+      runCount: evaluatedRunCount,
+    } = await evaluateGateThresholds(thresholdRuns, options);
     checks.push(...thresholdChecks);
     diagnostics.push(...readErrors);
 
@@ -167,7 +168,7 @@ export async function runGate(
         }),
         traceDir: thresholdDir,
         suitePath: options.suitePath,
-        runCount: thresholdRuns.length,
+        runCount: evaluatedRunCount,
         checks,
         diagnostics,
         ...(suiteResult !== undefined ? { suiteResult } : {}),
@@ -180,7 +181,7 @@ export async function runGate(
       exitCode: resolveExitCode({ ok, configError: false, readError: false }),
       traceDir: thresholdDir,
       suitePath: options.suitePath,
-      runCount: thresholdRuns.length,
+      runCount: evaluatedRunCount,
       checks,
       diagnostics,
       ...(suiteResult !== undefined ? { suiteResult } : {}),

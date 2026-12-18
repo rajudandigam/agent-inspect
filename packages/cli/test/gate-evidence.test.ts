@@ -593,3 +593,51 @@ describe("gate repeatable policy options (built CLI)", () => {
     });
   });
 });
+
+describe("gate multi-run aggregation and artifacts (built CLI)", () => {
+  it("writes consistent runCount and blames only slow across joined and reversed files", async () => {
+    const tmp = await mkdtemp(path.join(os.tmpdir(), "agent-inspect-gate-multi-"));
+    try {
+      const slow = makeLegacyPolicyRun({
+        runId: "slow",
+        status: "error",
+        tool: "add_item",
+        observations: ["ready"],
+      });
+      const fast = makeLegacyPolicyRun({
+        runId: "fast",
+        status: "success",
+        observations: ["ready"],
+      });
+      for (const [name, content] of [
+        ["joined", slow + fast],
+        ["reverse", fast + slow],
+      ] as const) {
+        const dir = path.join(tmp, name);
+        const outDir = path.join(tmp, `out-${name}`);
+        await mkdir(dir, { recursive: true });
+        await writeFile(path.join(dir, "both.jsonl"), content, "utf-8");
+        const { status, json } = runBuiltGate([
+          "--dir",
+          dir,
+          "--max-error-rate",
+          "25",
+          "--forbid-tool",
+          "add_item",
+          "--output",
+          outDir,
+        ]);
+        expect(status).toBe(1);
+        expect(json.runCount).toBe(2);
+        expect(json.checks.find((c) => c.id === "maxErrorRate")?.actual).toBe(50);
+        expect(json.checks.find((c) => c.id === "forbidTool")?.runId).toBe("slow");
+        const saved = JSON.parse(
+          readFileSync(path.join(outDir, "gate-results.json"), "utf-8"),
+        ) as BuiltGateOutput;
+        expect(saved.runCount).toBe(2);
+      }
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
+  });
+});
