@@ -44,6 +44,19 @@ The canonical OpenInference export of a persisted schema **1.0** trace is commit
 `packages/core/test/exporters/openinference-export-golden.test.ts`). Nanosecond timestamps are decimal strings,
 matching the import fixtures and the OTLP exporter.
 
+## Cache counts in OTLP JSON
+
+The `local` and `share` profiles read explicit counts from the step's `metadata.tokens`. No `--include-attributes` flag is needed. The CLI and `exportRunTree` already redact the input and output fields under `strict`. That profile also omits the cache breakdown.
+
+| Source | OTLP span attribute |
+| --- | --- |
+| `cached` | `gen_ai.usage.cache_read.input_tokens` |
+| `cacheWrite` | `gen_ai.usage.cache_write.input_tokens` |
+
+Each count must be a nonnegative safe integer. An explicit zero becomes `intValue: "0"`. Missing or invalid counts are omitted independently. The exporter leaves the supplied input and output counts unchanged. For example, of 11 input tokens, 3 may be read from the cache and 2 written to it. With 4 output tokens the total is 15. The unit is tokens for both fields. The exporter emits no separate total.
+
+These fields describe supplied usage. Check how your provider counts cached input before comparing traces. See the [standards references](./STANDARDS.md#otlp-json-experimental) and [reader limitations](./STANDARDS-GRADUATION.md#known-loss-stated-up-front).
+
 ## Common options
 
 | Flag | Notes |

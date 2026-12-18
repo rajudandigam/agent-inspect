@@ -152,7 +152,7 @@ Exports are **read-only**, **local-only**, and **compatibility-oriented**. They 
 - **`ExportOptions.redactionProfile`**: `local` (default), `share`, or `strict` — applies key-based redaction to an exported copy without mutating the source tree.
 - **`exportMarkdown`**, **`exportHtml`**
 - **`exportOpenInference`** (OpenInference-compatible JSON)
-- **`exportOtlpJson`** (OTLP JSON, experimental until verified per backend)
+- **`exportOtlpJson`** (OTLP JSON, experimental until verified per backend) preserves [explicit cache counts](./EXPORTS.md#cache-counts-in-otlp-json) unless the profile is `strict`.
 - **`validateExport`**, `validateExportContent` (validation helpers)
 
 ## 8. Experimental diff APIs

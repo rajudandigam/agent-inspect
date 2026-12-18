@@ -230,6 +230,8 @@ Important: `tail` is a local developer tool, not a production monitor.
 
 Export a manual trace run to local formats. **No upload.** Export redaction operates on a **copy** of the run tree — original JSONL files are not modified. Review every export before sharing, even with `--redaction-profile strict`.
 
+With `local` or `share`, OTLP JSON includes [explicit cache read and write counts](./EXPORTS.md#cache-counts-in-otlp-json) when available, even without `--include-attributes`. The `strict` profile omits them.
+
 ```bash
 agent-inspect export <run-id> --format <markdown|html|openinference|otlp-json> [options]
 ```

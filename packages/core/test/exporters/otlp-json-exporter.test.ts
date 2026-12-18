@@ -4,6 +4,7 @@ import type { TraceEvent } from "../../src/types.js";
 import type { InspectRunTree } from "../../src/types/inspect-event.js";
 
 import { exportOtlpJson } from "../../src/exporters/otlp-json-exporter.js";
+import { exportRunTree } from "../../src/exporters/index.js";
 import { manualTraceEventsToRunTree } from "../../src/exporters/manual-trace-adapter.js";
 import { IDENTITY_CONFLICT_ATTR } from "../../src/persisted/delivery-identity.js";
 
@@ -61,6 +62,75 @@ function attrsOf(content: string): Array<{ key: string; value: Record<string, un
   };
   return parsed.resourceSpans[0]!.scopeSpans[0]!.spans[0]!.attributes;
 }
+
+describe("OTLP cache counters", () => {
+  const read = "gen_ai.usage.cache_read.input_tokens";
+  const write = "gen_ai.usage.cache_write.input_tokens";
+
+  function treeFor(tokens: unknown) {
+    const tree = manualTraceEventsToRunTree(treeWithTokens());
+    tree.children[0]!.event.attributes = { tokens };
+    return tree;
+  }
+
+  it.each([
+    { tokens: { cached: 3, cacheWrite: 2 }, expected: { [read]: "3", [write]: "2" } },
+    { tokens: { cached: 0, cacheWrite: 0 }, expected: { [read]: "0", [write]: "0" } },
+    { tokens: { cached: 3 }, expected: { [read]: "3" } },
+    { tokens: { cacheWrite: 2 }, expected: { [write]: "2" } },
+    { tokens: {}, expected: {} },
+  ])("preserves explicit counts independently for $tokens", ({ tokens, expected }) => {
+    const tree = treeFor({ input: 11, output: 4, total: 15, reasoning: 1, ...tokens });
+    const attrs = attrsOf(exportOtlpJson(tree).content).filter((a) =>
+      a.key.startsWith("gen_ai.usage."),
+    );
+    const values = {
+      "gen_ai.usage.input_tokens": "11",
+      "gen_ai.usage.output_tokens": "4",
+      ...expected,
+    };
+    expect(attrs).toHaveLength(Object.keys(values).length);
+    for (const [key, intValue] of Object.entries(values)) {
+      expect(attrs).toContainEqual({ key, value: { intValue } });
+    }
+  });
+
+  it("skips invalid counts without dropping a valid sibling or inventing totals", () => {
+    for (const bad of [-1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1, "3", true, null]) {
+      for (const [invalid, valid] of [["cached", "cacheWrite"], ["cacheWrite", "cached"]] as const) {
+        const tree = treeFor({ [invalid]: bad, [valid]: 0 });
+        const attrs = attrsOf(exportOtlpJson(tree).content);
+        expect(attrs.filter((a) => a.key.startsWith("gen_ai.usage."))).toEqual([
+          { key: valid === "cached" ? read : write, value: { intValue: "0" } },
+        ]);
+      }
+    }
+  });
+
+  it("ignores inherited counters and non-record usage", () => {
+    for (const tokens of [Object.create({ cached: 7 }), Object.assign([], { cacheWrite: 2 }), null]) {
+      const attrs = attrsOf(exportOtlpJson(treeFor(tokens)).content);
+      expect(attrs.some((a) => a.key === read || a.key === write)).toBe(false);
+    }
+  });
+
+  it.each(["local", "share", "strict"] as const)("keeps %s exports bounded", (redactionProfile) => {
+    const tree = treeFor({ input: 11, output: 4, cached: 3, cacheWrite: 2, note: "PRIVATE_FIXTURE_FIELD" });
+    const before = JSON.stringify(tree);
+    for (const includeAttributes of [false, true]) {
+      const { content } = exportRunTree(tree, { format: "otlp-json", redactionProfile, includeAttributes });
+      const usage = attrsOf(content).filter((a) => a.key.startsWith("gen_ai.usage."));
+      if (redactionProfile === "strict") {
+        expect(usage).toEqual([]);
+      } else {
+        expect(usage).toContainEqual({ key: read, value: { intValue: "3" } });
+        expect(usage).toContainEqual({ key: write, value: { intValue: "2" } });
+      }
+      expect(content).not.toContain("PRIVATE_FIXTURE_FIELD");
+    }
+    expect(JSON.stringify(tree)).toBe(before);
+  });
+});
 
 describe("exportOtlpJson", () => {
   it("emits bounded operation/attempt/retry identity without includeAttributes", () => {

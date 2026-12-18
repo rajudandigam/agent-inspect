@@ -27,7 +27,9 @@ function richTreeEvents(): TraceEvent[] {
       startTime: 10,
       metadata: {
         model: "m",
-        tokens: { input: 3, output: 4 },
+        responseModel: "m-1",
+        provider: "sample",
+        tokens: { input: 11, output: 4, cached: 3, cacheWrite: 2 },
         customPreview: "x",
       },
     },
