@@ -42,7 +42,7 @@ S05 same-answer-different-path: pass
 S06 repeated-retrieve: pass
 ```
 
-S06 passes on purpose: a second `retrieve_policy` after the first is still retrieve-before-answer. Duplicate retrieval is **not** the wrong path by itself; generate-before-retrieve and forbidden `search_docs` are.
+S06 passes on purpose: a second `retrieve_policy` after the first is still retrieve-before-answer. Duplicate retrieval is **not** the wrong path by itself; the regression fails on generate-before-retrieve, forbidden `search_docs`, and the recorded failed outcome.
 
 ## Run
 
