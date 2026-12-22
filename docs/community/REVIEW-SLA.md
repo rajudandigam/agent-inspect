@@ -24,7 +24,7 @@ Business days exclude weekends. Targets start when the issue or PR is opened, or
 
 ## No automatic closure of claimed work
 
-Work labeled `status:claimed` or `status:in-progress` is **never auto-closed**, by bot or by policy. During the 6.7.2 adoption freeze this matters most: a claimed issue or an open draft PR stays open until the contributor either finishes, unclaims it, or explicitly goes silent through the full needs-info cycle above (reminder, then 30 more days). Closure is always a manual maintainer action with a human-written comment.
+Work labeled `status:claimed` or `status:in-progress` is **never auto-closed**, by bot or by policy: a claimed issue or an open draft PR stays open until the contributor either finishes, unclaims it, or explicitly goes silent through the full needs-info cycle above (reminder, then 30 more days). Closure is always a manual maintainer action with a human-written comment.
 
 ## What contributors can do to keep things moving
 

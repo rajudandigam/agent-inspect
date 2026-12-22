@@ -1,6 +1,6 @@
 # Issue triage guide
 
-How issues move from report to resolution at 6.7.2. Covers the label taxonomy, the contributor claim flow, needs-info handling, draft PR guidance, and the stale-work policy.
+How issues move from report to resolution on the current **6.31.x** release line. Covers the label taxonomy, the contributor claim flow, needs-info handling, draft PR guidance, and the stale-work policy.
 
 > **Maintainer-owned, manual only.** Triage actions (labels, closures, comments) are human maintainer decisions made in the GitHub UI. Do **not** auto-close, auto-label, or bulk-edit issues. Response-time targets live in [REVIEW-SLA.md](./REVIEW-SLA.md).
 
@@ -71,7 +71,7 @@ Reporters: never paste secrets, production logs, or unredacted traces into publi
 - **Claimed work is never auto-closed.** No bot closes issues or PRs in this repository; every closure is a manual maintainer action with a human-written comment.
 - A claimed issue with no visible activity for **30 days** gets a friendly check-in, not a closure. If the contributor has gone silent through a full needs-info cycle (14-day reminder plus 30 days), a maintainer may unclaim it (back to `status:ready`) so someone else can pick it up, crediting any partial work.
 - Contributors can unclaim at any time by commenting; that is a normal outcome, not a failure.
-- During the 6.7.2 adoption freeze, prefer unclaiming over closing so scoped work stays visible for the next contributor.
+- Prefer unclaiming over closing so scoped work stays visible for the next contributor.
 
 ## Maintainer triage pass
 
