@@ -95,10 +95,11 @@ export function deriveRelationshipFacts(
 
     const bag = attrs(event);
     const meta = extractSessionWorkflowMetadata(bag) ?? {};
-    const nested =
-      bag.metadata && typeof bag.metadata === "object"
-        ? extractSessionWorkflowMetadata(bag.metadata as Record<string, unknown>)
+    const nestedBag =
+      bag.metadata && typeof bag.metadata === "object" && !Array.isArray(bag.metadata)
+        ? (bag.metadata as Record<string, unknown>)
         : undefined;
+    const nested = nestedBag ? extractSessionWorkflowMetadata(nestedBag) : undefined;
     const workflow = { ...meta, ...nested };
 
     if (workflow.retryOf) {
@@ -113,7 +114,12 @@ export function deriveRelationshipFacts(
       });
     }
 
-    const attemptOf = stringAttr(bag, "attemptOf") ?? stringAttr(bag, "operationId");
+    const attemptOf =
+      stringAttr(bag, "attemptOf") ??
+      stringAttr(bag, "operationId") ??
+      (nestedBag
+        ? (stringAttr(nestedBag, "attemptOf") ?? stringAttr(nestedBag, "operationId"))
+        : undefined);
     if (attemptOf && workflow.attempt !== undefined) {
       push({
         type: "attempt-of",

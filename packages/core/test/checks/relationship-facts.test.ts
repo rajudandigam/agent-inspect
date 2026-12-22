@@ -1,12 +1,19 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { buildTraceFacts, deriveRelationshipFacts } from "../../src/checks/trace-facts.js";
+import { inspectRun } from "../../src/inspect-run.js";
 import {
   BUILTIN_MAPPING_LEDGERS,
   getMappingLedger,
 } from "../../src/readers/mapping-ledger.js";
+import { openTraceDirectory } from "../../src/readers/index.js";
 import { createOmittedPayloadCommitment } from "../../src/safety/omitted-payload.js";
 import { extractSessionWorkflowMetadata } from "../../src/sessions/metadata.js";
+import { step } from "../../src/step.js";
 import type { PersistedInspectEvent } from "../../src/types/persisted-inspect-event.js";
 
 function event(
@@ -57,6 +64,114 @@ describe("6.22 relationship facts", () => {
       event("x", { attributes: { relationshipType: "telepathy" } }),
     ]);
     expect(diagnostics.some((d) => d.code === "AI_RELATIONSHIP_UNSUPPORTED_TYPE")).toBe(true);
+  });
+
+  it("derives attempt-of edges from nested step() metadata", async () => {
+    const traceDir = await mkdtemp(path.join(os.tmpdir(), "agent-inspect-rel-facts-"));
+    try {
+      await inspectRun(
+        "nested-metadata-attempt-of",
+        async () => {
+          await step("first", async () => "ok", {
+            type: "tool",
+            metadata: { attempt: 1, operationId: "op-nested" },
+          });
+          await step("second", async () => "ok", {
+            type: "tool",
+            metadata: { attempt: 2, attemptOf: "op-attempt-of" },
+          });
+        },
+        { traceDir, silent: true },
+      );
+
+      const read = await openTraceDirectory(traceDir);
+      const { relationships } = deriveRelationshipFacts(read.events);
+      const attemptEdges = relationships.filter((r) => r.type === "attempt-of");
+
+      expect(attemptEdges).toHaveLength(2);
+      expect(
+        attemptEdges.some(
+          (r) => r.externalRef === "op-nested" && r.confidence === "explicit",
+        ),
+      ).toBe(true);
+      expect(
+        attemptEdges.some(
+          (r) => r.externalRef === "op-attempt-of" && r.confidence === "explicit",
+        ),
+      ).toBe(true);
+      expect(
+        buildTraceFacts(read.events).relationships.filter((r) => r.type === "attempt-of"),
+      ).toEqual(attemptEdges);
+    } finally {
+      await rm(traceDir, { recursive: true, force: true });
+    }
+  });
+
+  it("prefers top-level attemptOf/operationId over nested metadata values", () => {
+    const events = [
+      event("top-attempt-of", {
+        attributes: {
+          attempt: 1,
+          attemptOf: "top-attempt-ref",
+          operationId: "top-op-ref",
+          metadata: { attemptOf: "nested-attempt-ref", operationId: "nested-op-ref" },
+        },
+      }),
+      event("top-operation-id", {
+        attributes: {
+          attempt: 2,
+          operationId: "top-op-ref",
+          metadata: { attemptOf: "nested-attempt-ref", operationId: "nested-op-ref" },
+        },
+      }),
+      event("nested-attempt-of-over-nested-op", {
+        attributes: {
+          metadata: {
+            attempt: 3,
+            attemptOf: "nested-attempt-ref",
+            operationId: "nested-op-ref",
+          },
+        },
+      }),
+      event("whitespace-top-falls-through", {
+        attributes: {
+          attempt: 4,
+          attemptOf: "   ",
+          operationId: " ",
+          metadata: { operationId: "ws-fallback" },
+        },
+      }),
+      event("array-metadata-ignored", {
+        attributes: {
+          attempt: 5,
+          metadata: ["ignored"],
+        },
+      }),
+    ];
+    const { relationships } = deriveRelationshipFacts(events);
+    expect(
+      relationships.find((r) => r.type === "attempt-of" && r.fromEventId === "top-attempt-of")
+        ?.externalRef,
+    ).toBe("top-attempt-ref");
+    expect(
+      relationships.find((r) => r.type === "attempt-of" && r.fromEventId === "top-operation-id")
+        ?.externalRef,
+    ).toBe("top-op-ref");
+    expect(
+      relationships.find(
+        (r) => r.type === "attempt-of" && r.fromEventId === "nested-attempt-of-over-nested-op",
+      )?.externalRef,
+    ).toBe("nested-attempt-ref");
+    expect(
+      relationships.find(
+        (r) => r.type === "attempt-of" && r.fromEventId === "whitespace-top-falls-through",
+      )?.externalRef,
+    ).toBe("ws-fallback");
+    expect(
+      relationships.find(
+        (r) => r.type === "attempt-of" && r.fromEventId === "array-metadata-ignored",
+      ),
+    ).toBeUndefined();
   });
 });
 
