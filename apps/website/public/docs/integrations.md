@@ -213,7 +213,9 @@ LangGraph-shaped callback metadata is covered through the existing `@agent-inspe
 | `metadata-only` | **Default** — model names, token usage (persisted on LLM completion for stream and non-stream), timing; no full text |
 | `preview` | Truncated previews via `maxPreviewChars` — review before sharing |
 
-Token usage comes from `llmOutput.tokenUsage` when the provider sets it, otherwise from `usage_metadata` or `response_metadata` on the first generation's message. When the serialized model has no name, the LLM step is named after LangChain's `ls_model_name` call metadata, and the recorded model is the one the provider reports, falling back to `ls_model_name`. This holds with and without `stream`, and `ls_model_name` is not used with `capture: "none"`.
+Token usage comes from `llmOutput.tokenUsage` when the provider sets it, otherwise from `usage_metadata` or `response_metadata` on the first generation's message. When an earlier usage shape omits cache-read, cache-write, or reasoning counts, those details are filled from a later candidate without replacing the first measured totals. When the serialized model has no name, the LLM step is named after LangChain's `ls_model_name` call metadata, and the recorded model is the one the provider reports, falling back to `ls_model_name`. This holds with and without `stream`, and `ls_model_name` is not used with `capture: "none"`.
+
+The adapter also records `requestedModel`, `configuredModel`, and `servedModel` when those names are present. Allow-list checks still use the existing `attributes.model` selection: a serialized request name continues to win on non-deferred persistence, deferred `stream: true` persistence still merges the completion model onto start, and a missing required served model remains unknown. Changing that selection is a separate review.
 
 ### Streaming metadata (v1.3.0+)
 

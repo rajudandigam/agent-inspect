@@ -27,6 +27,7 @@ import {
   extractLangGraphMetadata,
   extractModelAlias,
   extractModelName,
+  extractServedModelName,
   extractTokenUsage,
   toPlainMetadata,
 } from "./metadata.js";
@@ -46,6 +47,8 @@ type StartEntry = {
   kind: InspectKind;
   langGraph?: Record<string, unknown>;
   modelAlias?: string;
+  requestedModel?: string;
+  configuredModel?: string;
 };
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -607,6 +610,33 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     return modelAlias;
   }
 
+  #rememberModelIdentities(
+    lcRunId: string,
+    requestedModel: string | undefined,
+    configuredModel: string | undefined,
+  ): void {
+    if (this.#opts.capture === "none") return;
+    const start = this.#starts.get(lcRunId);
+    if (!start) return;
+    this.#starts.set(lcRunId, {
+      ...start,
+      ...(requestedModel ? { requestedModel } : {}),
+      ...(configuredModel ? { configuredModel } : {}),
+    });
+  }
+
+  #applyModelIdentities(
+    attrs: Record<string, unknown>,
+    lcRunId: string,
+    servedModel?: string,
+  ): void {
+    if (this.#opts.capture === "none") return;
+    const start = this.#starts.get(lcRunId);
+    if (start?.requestedModel) attrs.requestedModel = start.requestedModel;
+    if (start?.configuredModel) attrs.configuredModel = start.configuredModel;
+    if (servedModel) attrs.servedModel = servedModel;
+  }
+
   override async handleLLMStart(
     llm: Serialized,
     prompts: string[],
@@ -621,7 +651,9 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     this.#ensureRoot(runId, parentRunId);
     this.#rememberStart(runId, "LLM");
     const model = extractModelName(llm);
-    const modelAlias = model ? undefined : this.#rememberModelAlias(runId, metadata);
+    const configuredModel = this.#rememberModelAlias(runId, metadata);
+    const modelAlias = model ? undefined : configuredModel;
+    this.#rememberModelIdentities(runId, model, configuredModel);
     const previews: Record<string, unknown> = {};
     if (this.#opts.capture === "preview") {
       previews.promptPreview = prompts.length === 1 ? prompts[0] : prompts;
@@ -630,6 +662,7 @@ export class AgentInspectCallback extends BaseCallbackHandler {
       ...this.#baseAttrs(runId, parentRunId, tags, runName),
     };
     if (model && this.#opts.capture !== "none") attrs.model = model;
+    this.#applyModelIdentities(attrs, runId);
     this.#mergeMetadata(attrs, metadata);
     this.#mergeCorrelation(attrs);
     this.#applyPreview(attrs, previews);
@@ -665,13 +698,16 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     this.#ensureRoot(runId, parentRunId);
     this.#rememberStart(runId, "LLM");
     const model = extractModelName(llm);
-    const modelAlias = model ? undefined : this.#rememberModelAlias(runId, metadata);
+    const configuredModel = this.#rememberModelAlias(runId, metadata);
+    const modelAlias = model ? undefined : configuredModel;
+    this.#rememberModelIdentities(runId, model, configuredModel);
     const previews: Record<string, unknown> = {};
     if (this.#opts.capture === "preview") previews.inputPreview = messages;
     const attrs: Record<string, unknown> = {
       ...this.#baseAttrs(runId, parentRunId, tags, runName),
     };
     if (model && this.#opts.capture !== "none") attrs.model = model;
+    this.#applyModelIdentities(attrs, runId);
     this.#mergeMetadata(attrs, metadata);
     this.#mergeCorrelation(attrs);
     this.#applyPreview(attrs, previews);
@@ -730,7 +766,12 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     this.#ensureRoot(runId, parentRunId);
     const durationMs = this.#durationFor(runId);
     const tokens = extractTokenUsage(output);
-    const model = extractModelName(output) ?? this.#starts.get(runId)?.modelAlias;
+    const start = this.#starts.get(runId);
+    // Keep the previous allow-list fallback: a configured alias fills in only
+    // when the serialized request had no model name.
+    const model =
+      extractModelName(output) ?? (start?.requestedModel ? undefined : start?.modelAlias);
+    const servedModel = extractServedModelName(output);
     const previews: Record<string, unknown> = {};
     if (this.#opts.capture === "preview") previews.outputPreview = output;
     const attrs: Record<string, unknown> = {
@@ -738,6 +779,7 @@ export class AgentInspectCallback extends BaseCallbackHandler {
     };
     if (model && this.#opts.capture !== "none") attrs.model = model;
     if (tokens && this.#opts.capture !== "none") attrs.tokens = tokens;
+    this.#applyModelIdentities(attrs, runId, servedModel);
     this.#attachStartMetadata(attrs, runId);
     this.#clearStart(runId);
     this.#attachStreamMetadata(attrs, runId);
@@ -781,6 +823,7 @@ export class AgentInspectCallback extends BaseCallbackHandler {
       errorName,
       errorMessage,
     };
+    this.#applyModelIdentities(attrs, runId);
     this.#attachStartMetadata(attrs, runId);
     this.#clearStart(runId);
     this.#attachStreamMetadata(attrs, runId);

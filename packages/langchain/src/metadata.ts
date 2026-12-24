@@ -127,13 +127,25 @@ export function extractTokenUsage(output: unknown): TokenUsage | undefined {
       ...messageTokenUsageCandidates(readFirstGenerationMessage(output) ?? {}),
     ];
 
+    const merged: TokenUsage = {};
+    let found = false;
     for (const c of candidates) {
       if (!isRecord(c)) continue;
       const norm = normalizeTokenShape(c);
-      if (norm) return norm;
+      if (!norm) continue;
+      found = true;
+      // Keep the first measured value for each key so later candidates cannot
+      // replace totals or double-count. Fill only keys the earlier shape omitted.
+      for (const key of ["input", "output", "total", "cached", "cacheWrite", "reasoning"] as const) {
+        if (merged[key] === undefined && norm[key] !== undefined) merged[key] = norm[key];
+      }
     }
 
-    return undefined;
+    if (!found) return undefined;
+    if (merged.total === undefined && merged.input !== undefined && merged.output !== undefined) {
+      merged.total = merged.input + merged.output;
+    }
+    return merged;
   } catch {
     return undefined;
   }
@@ -177,6 +189,43 @@ export function extractModelName(serializedOrOutput: unknown): string | undefine
       if (isRecord(lo)) {
         const m = lo.model_name;
         if (typeof m === "string" && m.trim()) return m;
+      }
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function readName(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
+/**
+ * Provider-reported model name from an LLM result. Never reads serialized
+ * request kwargs, so a requested alias cannot masquerade as the served model.
+ */
+export function extractServedModelName(output: unknown): string | undefined {
+  try {
+    if (!isRecord(output)) return undefined;
+    const direct = readName(output.model_name) ?? readName(output.model);
+    if (direct) return direct;
+    const rm = output.response_metadata;
+    if (isRecord(rm)) {
+      const fromResponse = readName(rm.model_name) ?? readName(rm.model);
+      if (fromResponse) return fromResponse;
+    }
+    const lo = output.llmOutput;
+    if (isRecord(lo)) {
+      const fromOutput = readName(lo.model_name) ?? readName(lo.model);
+      if (fromOutput) return fromOutput;
+    }
+    const message = readFirstGenerationMessage(output);
+    if (message) {
+      const messageResponse = message.response_metadata;
+      if (isRecord(messageResponse)) {
+        const fromMessage = readName(messageResponse.model_name) ?? readName(messageResponse.model);
+        if (fromMessage) return fromMessage;
       }
     }
     return undefined;

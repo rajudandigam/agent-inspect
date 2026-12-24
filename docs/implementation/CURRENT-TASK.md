@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.31.55; P3 retry identity in progress; next = publish then P4; Task D review-only"
-currentChunk: "P3 — review PR 602 and retry identity"
-nextAction: "Land P3 retry identity; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+trainStatus: "Published 6.31.56; P4 model/usage in progress; Task D review-only"
+currentChunk: "P4 — model and usage evidence"
+nextAction: "Land P4 model/usage fidelity; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -47,6 +47,7 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | HTML sidecar identity | **6.31.54** | record custom HTML basenames in Evidence sidecars; #606 → #607 → Publish `51530069827` (18/18 npm) |
 | 0B public docs | docs | reconciled public roadmap and contributor guides to 6.31.54; PR #608; PR 601 left unmerged |
 | P2 executable examples | **6.31.55** | package README examples match published APIs; #609 → #610 → Publish `51628614380` (18/18 npm) |
+| P3 retry identity | **6.31.56** | nested attempt identity for relationship facts; #611 → #612 → Publish `51637087483` (18/18 npm); PR 602 left unmerged |
 
 ## Residual queue
 

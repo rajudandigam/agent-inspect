@@ -4,6 +4,7 @@ import {
   extractLangGraphMetadata,
   extractModelAlias,
   extractModelName,
+  extractServedModelName,
   extractTokenUsage,
   safePreview,
   toPlainMetadata,
@@ -127,6 +128,46 @@ describe("extractTokenUsage", () => {
     ).toEqual({ input: 3, output: 5, total: 8 });
   });
 
+  it("fills cache and reasoning details from the message without replacing llmOutput totals", () => {
+    expect(
+      extractTokenUsage({
+        llmOutput: { tokenUsage: { promptTokens: 120, completionTokens: 30, totalTokens: 150 } },
+        generations: [
+          [
+            {
+              text: "ok",
+              message: {
+                usage_metadata: {
+                  input_tokens: 120,
+                  output_tokens: 30,
+                  total_tokens: 150,
+                  input_token_details: { cache_read: 20, cache_creation: 4 },
+                  output_token_details: { reasoning: 6 },
+                },
+              },
+            },
+          ],
+        ],
+      }),
+    ).toEqual({
+      input: 120,
+      output: 30,
+      total: 150,
+      cached: 20,
+      cacheWrite: 4,
+      reasoning: 6,
+    });
+  });
+
+  it("keeps explicit zero counts and does not invent missing usage", () => {
+    expect(
+      extractTokenUsage({
+        usage_metadata: { input_tokens: 0, output_tokens: 0, total_tokens: 0, cached: 0 },
+      }),
+    ).toEqual({ input: 0, output: 0, total: 0, cached: 0 });
+    expect(extractTokenUsage({ llmOutput: { tokenUsage: {} } })).toBeUndefined();
+  });
+
   it("falls back to the message usage when llmOutput.tokenUsage is empty", () => {
     expect(
       extractTokenUsage({
@@ -192,6 +233,22 @@ describe("extractModelName", () => {
         llmOutput: { model_name: "out-m" },
       }),
     ).toBe("out-m");
+  });
+});
+
+describe("extractServedModelName", () => {
+  it("reads the provider-reported name from llmOutput or the generation message", () => {
+    expect(extractServedModelName({ llmOutput: { model_name: "served-a" } })).toBe("served-a");
+    expect(
+      extractServedModelName({
+        generations: [[{ text: "ok", message: { response_metadata: { model_name: "served-b" } } }]],
+      }),
+    ).toBe("served-b");
+  });
+
+  it("does not treat a serialized requested model as the served name", () => {
+    expect(extractServedModelName({ kwargs: { model: "requested-model" } })).toBeUndefined();
+    expect(extractServedModelName({ lc_kwargs: { model: "requested-model" } })).toBeUndefined();
   });
 });
 
