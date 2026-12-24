@@ -1,5 +1,15 @@
 # @agent-inspect/eval
 
+## 6.31.57
+
+### Patch Changes
+
+- 625695f: Preserve requested, configured, and served model identities, fill streamed cache and reasoning counts without replacing totals, and keep the current allow-list verdicts.
+- Updated dependencies [625695f]
+  - agent-inspect@6.31.57
+  - @agent-inspect/guardrails@6.31.57
+  - @agent-inspect/circuit@6.31.57
+
 ## 6.31.56
 
 ### Patch Changes
