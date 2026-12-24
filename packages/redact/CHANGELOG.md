@@ -1,5 +1,11 @@
 # @agent-inspect/redact
 
+## 6.31.59
+
+### Patch Changes
+
+- c366758: Fail refund checks for lookup-after-refund, running above-threshold attempts, reused approval grants, and operation identity conflicts.
+
 ## 6.31.58
 
 ### Patch Changes
