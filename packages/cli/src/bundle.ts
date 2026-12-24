@@ -141,6 +141,62 @@ function parseBundleFormat(value: string | undefined): BundleOutputFormat {
   throw new Error(`Unsupported --format "${value}". Use directory, html, or zip.`);
 }
 
+const SAFE_HTML_BASENAME_RE = /^[A-Za-z0-9][A-Za-z0-9._ -]*\.html$/i;
+
+interface HtmlBundleTarget {
+  htmlPath: string;
+  sidecarDir: string;
+  htmlFileName: string;
+}
+
+function resolveHtmlBundleTarget(outputDir: string): HtmlBundleTarget {
+  if (outputDir.toLowerCase().endsWith(".html")) {
+    const htmlFileName = path.basename(outputDir);
+    if (!SAFE_HTML_BASENAME_RE.test(htmlFileName)) {
+      throw new Error(
+        `Unsupported HTML output name "${htmlFileName}". Use a basename ending in .html with letters, numbers, spaces, dots, underscores, or hyphens.`,
+      );
+    }
+    const safeName = assertEvidenceRelativePath(htmlFileName);
+    if (safeName.includes("/") || safeName.toLowerCase() === EVIDENCE_MANIFEST_FILENAME) {
+      throw new Error(`Unsupported HTML output name "${htmlFileName}".`);
+    }
+    return {
+      htmlPath: outputDir,
+      sidecarDir: path.dirname(outputDir),
+      htmlFileName: safeName,
+    };
+  }
+  return {
+    htmlPath: path.join(outputDir, EVIDENCE_HTML_FILENAME),
+    sidecarDir: outputDir,
+    htmlFileName: EVIDENCE_HTML_FILENAME,
+  };
+}
+
+async function pathExists(target: string): Promise<boolean> {
+  try {
+    await stat(target);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function assertHtmlSidecarAvailable(target: HtmlBundleTarget): Promise<void> {
+  const manifestPath = path.join(target.sidecarDir, EVIDENCE_MANIFEST_FILENAME);
+  if (await pathExists(manifestPath)) {
+    throw new Error(
+      `HTML sidecar ${EVIDENCE_MANIFEST_FILENAME} already exists in ${target.sidecarDir}. Choose a fresh output directory.`,
+    );
+  }
+  if (await pathExists(target.htmlPath)) {
+    throw new Error(
+      `HTML output already exists: ${target.htmlPath}. Choose a fresh output path.`,
+    );
+  }
+}
+
 async function resolveOutputDir(
   options: BundleCommandOptions,
   runIds: readonly string[],
@@ -280,6 +336,22 @@ export async function bundleCommand(
   }
 
   const outputDir = await resolveOutputDir(options, resolveResult.runIds, cwd, format);
+  let htmlTarget: HtmlBundleTarget | undefined;
+  if (format === "html") {
+    try {
+      htmlTarget = resolveHtmlBundleTarget(outputDir);
+      await assertHtmlSidecarAvailable(htmlTarget);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (options.json) {
+        console.log(writeJson({ ok: false, error: message }).trimEnd());
+      } else {
+        console.error(`[AgentInspect] bundle failed: ${message}`);
+      }
+      process.exitCode = 1;
+      return;
+    }
+  }
   const files: string[] = [];
   const packaged = new Map<string, string>();
   const checkRuns: BundleCheckResults["runs"] = [];
@@ -650,6 +722,7 @@ export async function bundleCommand(
   let outputPath = outputDir;
 
   if (format === "html") {
+    const target = htmlTarget ?? resolveHtmlBundleTarget(outputDir);
     const htmlContent = packaged.get(EVIDENCE_HTML_FILENAME) ?? evidenceHtml;
     const htmlEvidence = buildEvidenceManifest({
       generatorVersion: packageVersion,
@@ -660,25 +733,19 @@ export async function bundleCommand(
       verificationPolicy: profile,
       assessmentStatus: checks.aggregateStatus,
       sourceStatus: aggregateSourceStatus,
-      files: [{ path: EVIDENCE_HTML_FILENAME, content: htmlContent }],
+      files: [{ path: target.htmlFileName, content: htmlContent }],
       createdAt: metadata.createdAt,
     });
     evidenceJson = serializeEvidenceManifest(htmlEvidence);
 
-    let htmlPath = outputDir;
-    let sidecarDir = outputDir;
-    if (outputDir.toLowerCase().endsWith(".html")) {
-      htmlPath = outputDir;
-      sidecarDir = path.dirname(outputDir);
-    } else {
-      await mkdir(outputDir, { recursive: true });
-      htmlPath = path.join(outputDir, EVIDENCE_HTML_FILENAME);
-      sidecarDir = outputDir;
-    }
-    await mkdir(sidecarDir, { recursive: true });
-    await writeFile(htmlPath, htmlContent, "utf-8");
-    await writeFile(path.join(sidecarDir, EVIDENCE_MANIFEST_FILENAME), evidenceJson, "utf-8");
-    outputPath = htmlPath;
+    await mkdir(target.sidecarDir, { recursive: true });
+    await writeFile(target.htmlPath, htmlContent, "utf-8");
+    await writeFile(
+      path.join(target.sidecarDir, EVIDENCE_MANIFEST_FILENAME),
+      evidenceJson,
+      "utf-8",
+    );
+    outputPath = target.htmlPath;
   } else if (format === "zip") {
     const zipPath = outputDir.toLowerCase().endsWith(".zip")
       ? outputDir

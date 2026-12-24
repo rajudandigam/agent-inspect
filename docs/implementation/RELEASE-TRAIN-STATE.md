@@ -9,14 +9,14 @@ baselineVersion: "6.31.53"
 publishedVersion: "6.31.53"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.31.52; P1 share/strict marker repair implemented; next = P1b HTML sidecar; Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.31.53; P1b custom HTML sidecar identity implemented; next = 0B public docs; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
-branch: "fix/p1-share-strict-markers"
-currentChunk: "P1 — share/strict JSONL marker repair"
-lastConfirmedCommit: "c5353fd53a87e212508c9b9de43a8195e8d7b7ed"
-lastValidationLevel: "PR #595 CI 50399727596 + PR #596 CI 50400892602 + Publish 50402754414 success; 18/18 npm at 6.31.52; MLflow 3.18.1 packed-tarball replay passed (60 exports, 10 traces, 3-step 27/9/36); clean npm 6.31.52 replay passed (pos 3/2, zero 0/0, strict empty)"
-nextAction: "Land P1, then P1b custom HTML sidecar identity; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513; #571 docs debt for 0B"
+branch: "fix/p1b-html-sidecar"
+currentChunk: "P1b — custom HTML sidecar identity"
+lastConfirmedCommit: "f02126760a83ee383cc9dcdda4e41e6d71a512f5"
+lastValidationLevel: "PR #604 CI 51517027198 + PR #605 CI 51519452033 + Publish 51519451979 success; 18/18 npm at 6.31.53 with provenance"
+nextAction: "Land and publish P1b, then 0B public docs / PR 601; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513; #571 docs debt for 0B"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -87,6 +87,7 @@ completedChunks:
   - "Evidence CI HTML outcomes (6.31.50 Publish 49172030297; #587 → #588)"
   - "6.31.51 stability fixes A–C + #592 (473dd521, 77e24224, 3ce8702a; #592 at 889cd617; #593 → Publish 50390234901; 18/18 npm)"
   - "6.31.52 OTLP JSON cache token counts (#594 → #595 → #596 → Publish 50402754414; 18/18 npm; MLflow 3.18.1 verified)"
+  - "6.31.53 share/strict IBAN and private home-path repair (#604 → #605 → Publish 51519451979; 18/18 npm)"
 queuedChunks:
   - "P1b custom HTML manifest identity"
   - "0B public docs and #601"
@@ -114,15 +115,16 @@ amendments:
   - "2026-12-18 6.31.51 published (Trusted Publish 50390234901, PR #593, SHA 6b91e36bc3a7cab84aa73f0458815a35a0be19d7; 18/18 npm verified + clean npm replay green); Tasks A–C + #592; Task D kept review-only for @rodrigogaraujo; leave #496/#506 red"
   - "2026-12-18 6.31.52 published (Trusted Publish 50402754414, issue #594, PR #595, Version Packages PR #596, SHA c5353fd53a87e212508c9b9de43a8195e8d7b7ed; 18/18 npm verified + MLflow 3.18.1 + post-publish npm replay green); OTLP JSON cache token counts on local/share (omitted under strict); reader re-import unchanged"
   - "2026-12-23 0A sequence decision: implement local behavioral-testing sequence; 6.32 retargeted to opt-in contract validation; EVIDENCE_GATE remains unapproved for external claims"
-  - "2026-12-23 P1 share/strict IBAN and private home-path repair implemented; publication pending Changesets"
+  - "2026-12-23 6.31.53 published (Trusted Publish 51519451979, PR #604, Version Packages PR #605, SHA f02126760a83ee383cc9dcdda4e41e6d71a512f5; 18/18 npm verified); share/strict IBAN and private home-path repair"
+  - "2026-12-23 P1b custom HTML sidecar identity implemented; publication pending Changesets"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.31.52
-  PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence; P1 sharing repair implemented; next P1b HTML sidecar; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: 6.31.53 sharing publication after P1 lands; P1b HTML sidecar; 6.32 opt-in strict validation after 6.31.x repairs; F1–F5 when selected; #571 docs debt
+  LAST_PUBLISHED_RELEASE: 6.31.53
+  PENDING_PUBLISH: 6.31.54 after P1b lands
+  ACTIVE: behavioral-testing sequence; P1b custom HTML sidecar implemented; next 0B public docs; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: 6.31.54 HTML sidecar publication after P1b lands; 0B public docs; 6.32 opt-in strict validation after 6.31.x repairs; F1–F5 when selected; #571 docs debt
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved
