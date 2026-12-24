@@ -9,14 +9,14 @@ baselineVersion: "6.31.56"
 publishedVersion: "6.31.56"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.31.55; P3 retry identity in progress; next = publish then P4; Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.31.56; P4 model/usage in progress; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
-branch: "fix/p3-retry-identity"
-currentChunk: "P3 — review PR 602 and retry identity"
-lastConfirmedCommit: "6dd9eaa93f55abf941bb602d01c12590c356ea04"
-lastValidationLevel: "P2 Publish 51628614380 success; 18/18 npm at 6.31.55 with provenance; post-publish npm README examples and packed consumer OK"
-nextAction: "Land P3 retry identity; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
+branch: "fix/p4-model-usage"
+currentChunk: "P4 — model and usage evidence"
+lastConfirmedCommit: "7541b2d7161a002f71a1f3faa06f9fbdadf7d925"
+lastValidationLevel: "P3 Publish 51637087483 success; 18/18 npm at 6.31.56 with provenance; post-publish nested attempt-of consumer OK"
+nextAction: "Land P4 model/usage fidelity; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -91,8 +91,9 @@ completedChunks:
   - "6.31.54 custom HTML sidecar identity (#606 → #607 → Publish 51530069827; 18/18 npm)"
   - "0B public docs and #601 review (PR #608; PR 601 left unmerged)"
   - "6.31.55 P2 executable installed-package examples (#609 → #610 → Publish 51628614380; 18/18 npm)"
+  - "6.31.56 P3 nested attempt identity (#611 → #612 → Publish 51637087483; 18/18 npm; PR 602 left unmerged)"
 queuedChunks:
-  - "P3 retry / attempt identity; PR 602 left unmerged"
+  - "P4 model and usage fidelity; Task D remains review-only"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
   - "W22 C10 Elastic / Collector Docker when credentials"
@@ -122,14 +123,15 @@ amendments:
   - "2026-12-24 0B public docs reconcile landed (PR #608); PR 601 left unmerged; Vercel preview on 601 remains authorization-required"
   - "2026-12-24 6.31.55 published (Trusted Publish 51628614380, PR #609, Version Packages PR #610, SHA 6dd9eaa93f55abf941bb602d01c12590c356ea04; 18/18 npm verified); executable package README examples"
   - "2026-12-24 P3 retry identity in progress; PR 602 fork CI remains action_required and unapproved"
+  - "2026-12-24 6.31.56 published (Trusted Publish 51637087483, PR #611, Version Packages PR #612, SHA 7541b2d7161a002f71a1f3faa06f9fbdadf7d925; 18/18 npm verified); nested attempt identity; PR 602 left unmerged"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.31.55
+  LAST_PUBLISHED_RELEASE: 6.31.56
   PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence; P3 retry identity in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: P3 retry identity; P4 model/usage; 6.32 opt-in strict validation after 6.31.x repairs; F1–F5 when selected
+  ACTIVE: behavioral-testing sequence; P4 model/usage in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: P4 model/usage; P5/P6 recipe verifiers; 6.32 opt-in strict validation after 6.31.x repairs; F1–F5 when selected
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved

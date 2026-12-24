@@ -1,9 +1,9 @@
 # Active execution plan — after 6.31.33
 
 **Authority:** [../ROADMAP.md](../ROADMAP.md)
-**Baseline:** **published** `agent-inspect@6.31.55` (all 18)
+**Baseline:** **published** `agent-inspect@6.31.56` (all 18)
 **Named train:** `behavioral-testing-v7-sequence`
-**Program status:** Published **6.31.55**. Implementation of the local behavioral-testing sequence is authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). **EVIDENCE_GATE not approved** for external conformance claims. F1–F5 recipe-verifier P2 limits deferred ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
+**Program status:** Published **6.31.56**. Implementation of the local behavioral-testing sequence is authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). **EVIDENCE_GATE not approved** for external conformance claims. F1–F5 recipe-verifier P2 limits deferred ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
 
 ## Sequence
 
@@ -28,11 +28,12 @@
 19. **6.31.54** — Custom HTML sidecar identity (`--format html --out review.html` records that basename; #606 → #607 → Publish `51530069827`, 18/18 npm) — **published**
 20. **0B** — public docs reconcile to 6.31.54 — **landed** (PR #608); PR 601 left unmerged; Vercel preview on 601 remains authorization-required
 21. **6.31.55** — P2 executable installed-package examples (#609 → #610 → Publish `51628614380`, 18/18 npm) — **published**
-22. **P3** — retry / attempt identity — **in progress**; PR 602 left unmerged pending fork CI and residual conflict handling
-23. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs landed, leave open pending maintainer close; Indu v3 **blocked**; F1–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
-24. **W22** — C10 Elastic / Collector Docker — credential/environment gated
-25. **6.32.0** — retargeted to opt-in strict contract validation; Changeset after product and release checks ([V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); [EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md) now governs claims, not implementation)
-26. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
+22. **6.31.56** — P3 nested attempt identity (#611 → #612 → Publish `51637087483`, 18/18 npm) — **published**; PR 602 left unmerged
+23. **P4** — model and usage fidelity — **in progress**; Task D remains review-only
+24. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs landed, leave open pending maintainer close; Indu v3 **blocked**; F1–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
+25. **W22** — C10 Elastic / Collector Docker — credential/environment gated
+26. **6.32.0** — retargeted to opt-in strict contract validation; Changeset after product and release checks ([V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); [EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md) now governs claims, not implementation)
+27. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
 
 ## Claim discipline
 
@@ -55,10 +56,10 @@
 ## External stop marker
 
 ```text
-LAST_PUBLISHED_RELEASE: 6.31.55
+LAST_PUBLISHED_RELEASE: 6.31.56
 PENDING_PUBLISH: none
-ACTIVE: behavioral-testing sequence; P3 retry identity in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-NEXT: P3 retry identity; P4 model/usage; 6.32 opt-in strict validation after 6.31.x repairs; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); F1–F5 when selected
+ACTIVE: behavioral-testing sequence; P4 model/usage in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+NEXT: P4 model/usage; P5/P6 recipe verifiers; 6.32 opt-in strict validation after 6.31.x repairs; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); F1–F5 when selected
 V7_IMPLEMENTATION: authorized
 V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
 EVIDENCE_GATE: not approved
