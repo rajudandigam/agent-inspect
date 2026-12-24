@@ -9,14 +9,14 @@ baselineVersion: "6.31.57"
 publishedVersion: "6.31.57"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.31.56; P4 model/usage in progress; Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.31.57; P5a F1 timeout-ledger in progress; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
-branch: "fix/p4-model-usage"
-currentChunk: "P4 — model and usage evidence"
-lastConfirmedCommit: "7541b2d7161a002f71a1f3faa06f9fbdadf7d925"
-lastValidationLevel: "P3 Publish 51637087483 success; 18/18 npm at 6.31.56 with provenance; post-publish nested attempt-of consumer OK"
-nextAction: "Land P4 model/usage fidelity; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
+branch: "fix/p5a-timeout-ledger-f1"
+currentChunk: "P5a — F1 timeout-ledger verifier"
+lastConfirmedCommit: "7e63271b2ca007759c0ec01107c87171fd09e012"
+lastValidationLevel: "P4 Publish 51647094823 success; 18/18 npm at 6.31.57 with provenance; post-publish streamed usage/identity consumer OK"
+nextAction: "Land P5a F1 timeout-ledger verifier; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -92,12 +92,13 @@ completedChunks:
   - "0B public docs and #601 review (PR #608; PR 601 left unmerged)"
   - "6.31.55 P2 executable installed-package examples (#609 → #610 → Publish 51628614380; 18/18 npm)"
   - "6.31.56 P3 nested attempt identity (#611 → #612 → Publish 51637087483; 18/18 npm; PR 602 left unmerged)"
+  - "6.31.57 P4 model and usage fidelity (#613 → #614 → Publish 51647094823; 18/18 npm)"
 queuedChunks:
-  - "P4 model and usage fidelity; Task D remains review-only"
+  - "P5a F1 timeout-ledger verifier; Task D remains review-only"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
   - "W22 C10 Elastic / Collector Docker when credentials"
-  - "F1–F5 recipe-verifier P2 qualification when selected"
+  - "F2–F5 recipe-verifier P2 qualification when selected"
   - "6.32.0 opt-in strict contract validation"
 blockedTrains:
   - "7.0.0 publication until the V7 checklist"
@@ -124,14 +125,15 @@ amendments:
   - "2026-12-24 6.31.55 published (Trusted Publish 51628614380, PR #609, Version Packages PR #610, SHA 6dd9eaa93f55abf941bb602d01c12590c356ea04; 18/18 npm verified); executable package README examples"
   - "2026-12-24 P3 retry identity in progress; PR 602 fork CI remains action_required and unapproved"
   - "2026-12-24 6.31.56 published (Trusted Publish 51637087483, PR #611, Version Packages PR #612, SHA 7541b2d7161a002f71a1f3faa06f9fbdadf7d925; 18/18 npm verified); nested attempt identity; PR 602 left unmerged"
+  - "2026-12-24 6.31.57 published (Trusted Publish 51647094823, PR #613, Version Packages PR #614, SHA 7e63271b2ca007759c0ec01107c87171fd09e012; 18/18 npm verified); model and usage fidelity"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.31.56
+  LAST_PUBLISHED_RELEASE: 6.31.57
   PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence; P4 model/usage in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: P4 model/usage; P5/P6 recipe verifiers; 6.32 opt-in strict validation after 6.31.x repairs; F1–F5 when selected
+  ACTIVE: behavioral-testing sequence; P5a F1 timeout-ledger in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: P5 F1/F2/F4; P6 F3/F5; 6.32 opt-in strict validation after 6.31.x repairs; F2–F5 when selected
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved

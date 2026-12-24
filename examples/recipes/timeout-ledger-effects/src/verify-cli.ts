@@ -20,5 +20,7 @@ process.stdout.write(
     args: verdict.args,
     faultProvenance: verdict.faultProvenance,
     keyScope: verdict.keyScope,
+    readback: verdict.readback,
+    readbackObservation: verdict.readbackObservation,
   })}\n`,
 );

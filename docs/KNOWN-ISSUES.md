@@ -63,11 +63,10 @@ AgentInspect is **local-first** and **CLI-first**. These behaviors are intention
 
 ## Deferred P2 recipe-verifier limitations
 
-These are reproducible **P2 defects in synthetic example verifiers**, not demonstrated default-runtime exploits. Local PASS values must **not** be treated as qualification that the broader guarantee holds. N1–N7 shipped code does **not** clear these holds. F1–F5 remain open for ordinary maintainer selection; they are not required for every patch release.
+These are reproducible **P2 defects in synthetic example verifiers**, not demonstrated default-runtime exploits. Local PASS values must **not** be treated as qualification that the broader guarantee holds. N1–N7 shipped code does **not** clear these holds. F2–F5 remain open for ordinary maintainer selection; they are not required for every patch release. F1 (`timeout-ledger-effects`) now requires same-run request identity, a successful post-action observation, and matching operation identity before `pass`/`landed`.
 
 | ID | Recipe | What still fails qualification | Hold claim |
 | --- | --- | --- | --- |
-| **F1** | [`timeout-ledger-effects`](../examples/recipes/timeout-ledger-effects/) (Kyle) | Missing request/intent/action identity, foreign run/operation, failed observation, or pre-action read-back can still produce `pass`/`landed` | Not proof an external action landed |
 | **F2** | [`refund-value-entity-checks`](../examples/recipes/refund-value-entity-checks/) (Frank) | Attribute-level operation conflicts and some lookup/approval ordering cases can pass; a running refund can bypass the recipe approval rule; consistent repeated lookups can fail unnecessarily | Illustrative only — not a validated authorization control (core ordering remains separately verified) |
 | **F3** | [`comparable-cohort-runs`](../examples/recipes/comparable-cohort-runs/) (Gary) | Incomplete or unrecognized trace rows and a symlink outside the packet can pass; a null row can throw | Recipe packet verifier — not the core Evidence ZIP reader |
 | **F4** | [`nestjs-tenant-incident`](../examples/recipes/nestjs-tenant-incident/) (Uduak) | Empty, malformed, or tenant-inconsistent commitment content can pass when producer strings match | Matching producer strings ≠ tenant-content verification |

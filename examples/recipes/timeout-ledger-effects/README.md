@@ -44,6 +44,12 @@ Kyle (N5) cases add pre-call `request-intent` (requestId + idempotencyKey) and a
 | Stale / foreign / conflicting read-back | `K04` / `K05` / `K06` |
 | Retry with same idempotency + landed | `K07-retry-reuse` |
 | Shared approval/idempotency across ops | `K08-approval-reuse` |
+| Missing request intent or request identity | `probe-missing-intent` / `probe-missing-request-id` |
+| Foreign run or operation on read-back | `probe-foreign-run-readback` / `probe-foreign-operation-readback` |
+| Failed read-back observation | `probe-failed-readback-observation` |
+| Pre-action or early empty read-back | `probe-pre-action-readback` / `probe-early-empty-read` |
+
+`pass`/`landed` now requires same-run request identity, a successful post-action read-back observation, and matching operation identity. Missing or pre-action evidence stays unresolved. This remains a synthetic verifier, not proof that an external action landed.
 
 No new contradictory-window probe was required: incomplete/missing window and marker-list probes already cover that class.
 

@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.31.56; P4 model/usage in progress; Task D review-only"
-currentChunk: "P4 — model and usage evidence"
-nextAction: "Land P4 model/usage fidelity; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+trainStatus: "Published 6.31.57; P5a F1 timeout-ledger in progress; Task D review-only"
+currentChunk: "P5a — F1 timeout-ledger verifier"
+nextAction: "Land P5a F1 timeout-ledger identity/order probes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -24,7 +24,7 @@ worktreeIgnoreOnly:
 
 ## Note
 
-N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have deferred P2 qualification gaps (F1–F5); see [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect or authorization proof until those gaps are closed.
+N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have deferred P2 qualification gaps (F2–F5); see [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect or authorization proof until those gaps are closed.
 
 ## Completed
 
@@ -48,13 +48,15 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | 0B public docs | docs | reconciled public roadmap and contributor guides to 6.31.54; PR #608; PR 601 left unmerged |
 | P2 executable examples | **6.31.55** | package README examples match published APIs; #609 → #610 → Publish `51628614380` (18/18 npm) |
 | P3 retry identity | **6.31.56** | nested attempt identity for relationship facts; #611 → #612 → Publish `51637087483` (18/18 npm); PR 602 left unmerged |
+| P4 model/usage | **6.31.57** | requested/configured/served identity and streamed cache/reasoning counts; #613 → #614 → Publish `51647094823` (18/18 npm) |
 
 ## Residual queue
 
 | Item | Status |
 | --- | --- |
 | Task D — LangChain model identity precedence | review-only — awaiting `@rodrigogaraujo` follow-up PR and maintainer policy (`provider` vs `requested`); `precedence.mjs` 2/3 (`both` diverges between `stream: false` and `stream: true`) |
-| F1–F5 recipe verifier P2 limits | deferred — see KNOWN-ISSUES |
+| F1 timeout-ledger verifier | P5a in progress — paired probes landed in source; publish pending |
+| F2–F5 recipe verifier P2 limits | deferred — see KNOWN-ISSUES |
 | #496 / #506 | leave red while checks fail (grouped majors) |
 | #513 | draft parked (historical evidence URLs) |
 | #571 | 0B landed contributor-guide reconcile; leave the issue open pending maintainer close |

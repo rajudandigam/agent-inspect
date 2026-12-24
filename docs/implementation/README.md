@@ -13,7 +13,7 @@ Maintainer-facing docs. **Public docs:** [../README.md](../README.md).
 | [active/EXECUTION-PLAN.md](./active/EXECUTION-PLAN.md) | Single active execution plan |
 | [active/V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md) | Current behavioral-testing sequence authority |
 
-**Published baseline:** `agent-inspect@6.31.56` (eighteen fixed-group packages). Schema **1.0**. **v7 implementation:** authorized; see [active/V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md).
+**Published baseline:** `agent-inspect@6.31.57` (eighteen fixed-group packages). Schema **1.0**. **v7 implementation:** authorized; see [active/V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md).
 
 ## Stable companions
 
