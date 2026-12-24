@@ -4,21 +4,19 @@ Contributor-facing view of where AgentInspect is and where community help fits. 
 
 ## Where we are
 
-- **Current npm release:** **6.7.3** — eighteen linked public packages, persisted trace schema **1.0**, Node `>=20`.
+- **Current npm release:** **6.31.54** — eighteen linked public packages, persisted trace schema **1.0**, Node `>=20`.
 - **v4–v6 trains (workspace, suites/cohorts/gates, self-hosted Studio and standards):** shipped.
-- **Now:** pre-v7 **adoption evidence** — correctness, portability, external pilot intake, standards/MCP evidence, and contributor experience around the shipped system. Prefer evidence/docs/fixtures over new product surfaces.
-- **v7:** conditional on adoption and **not scheduled**.
-- **Pilot gates:** remain `_pending_` in [PRE-V7-ADOPTION-EVIDENCE.md](../implementation/PRE-V7-ADOPTION-EVIDENCE.md) — do not fabricate completion.
+- **Now:** correctness, compatibility, sharing, evidence, docs, and contributor experience on the active 6.31.x line. Prefer evidence/docs/fixtures over new product surfaces.
+- **v7:** implementation of the local behavioral-testing sequence is authorized; **7.0 publication** requires the V7 checklist.
+- **External claims:** remain gated. Do not fabricate retained-use or partner evidence.
 
 ## What contribution looks like now
 
-| Milestone | Community opportunity | Example live issues |
-| --------- | --------------------- | ------------------- |
-| External Pilot & Adoption | Pilot form, kit sync, retained CI, Studio import | [#151](https://github.com/rajudandigam/agent-inspect/issues/151)–[#153](https://github.com/rajudandigam/agent-inspect/issues/153), [#161](https://github.com/rajudandigam/agent-inspect/issues/161) |
-| 6.7.3 — Correctness & Portability | Cross-platform packed evidence, SQLite matrix, writer/perf corpora | [#154](https://github.com/rajudandigam/agent-inspect/issues/154)–[#157](https://github.com/rajudandigam/agent-inspect/issues/157), [#166](https://github.com/rajudandigam/agent-inspect/issues/166), [#169](https://github.com/rajudandigam/agent-inspect/issues/169) |
-| Contributor Experience — 2026 Q3 | Docs hygiene, ownership, README/network consistency | [#67](https://github.com/rajudandigam/agent-inspect/issues/67), [#100](https://github.com/rajudandigam/agent-inspect/issues/100), [#168](https://github.com/rajudandigam/agent-inspect/issues/168) |
-| Standards Evidence | Preservation corpus, version/loss checks, Collector, MCP protocol-state | [#162](https://github.com/rajudandigam/agent-inspect/issues/162)–[#165](https://github.com/rajudandigam/agent-inspect/issues/165) |
-| Golden Path & Examples | Packed E2E, causal fixtures, Studio walkthroughs, adapter CI template | [#65](https://github.com/rajudandigam/agent-inspect/issues/65)–[#66](https://github.com/rajudandigam/agent-inspect/issues/66), [#115](https://github.com/rajudandigam/agent-inspect/issues/115), [#158](https://github.com/rajudandigam/agent-inspect/issues/158)–[#160](https://github.com/rajudandigam/agent-inspect/issues/160), [#167](https://github.com/rajudandigam/agent-inspect/issues/167) |
+| Area | Community opportunity | Example live issues |
+| ---- | --------------------- | ------------------- |
+| Golden Path & Examples | VS Code onboarding screenshots/GIF | [#65](https://github.com/rajudandigam/agent-inspect/issues/65) |
+| Packed-consumer matrix | Cross-platform packed-consumer and root-subpath evidence | [#209](https://github.com/rajudandigam/agent-inspect/issues/209) |
+| Blocked / gated | VS Code sample-trace command; ADPA recipe | [#66](https://github.com/rajudandigam/agent-inspect/issues/66), [#115](https://github.com/rajudandigam/agent-inspect/issues/115) |
 
 Runtime, schema, and release implementation remain **maintainer-owned**; contributor value is in tests, fixtures, docs, examples, adapters, and standards interop. Behavior changes need explicit maintainer sign-off on the issue first.
 

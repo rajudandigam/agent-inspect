@@ -9,14 +9,14 @@ baselineVersion: "6.31.54"
 publishedVersion: "6.31.54"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.31.53; P1b custom HTML sidecar identity implemented; next = 0B public docs; Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.31.54; 0B public docs in progress; next = P2 executable examples; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
-branch: "fix/p1b-html-sidecar"
-currentChunk: "P1b — custom HTML sidecar identity"
-lastConfirmedCommit: "f02126760a83ee383cc9dcdda4e41e6d71a512f5"
-lastValidationLevel: "PR #604 CI 51517027198 + PR #605 CI 51519452033 + Publish 51519451979 success; 18/18 npm at 6.31.53 with provenance"
-nextAction: "Land and publish P1b, then 0B public docs / PR 601; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513; #571 docs debt for 0B"
+branch: "docs/v7-0b-public-docs"
+currentChunk: "0B — public docs, PR 601 review, website regeneration"
+lastConfirmedCommit: "222d674ef9810a02c6353cb88db60d97ed6aef79"
+lastValidationLevel: "PR #606 CI 51526806716 + PR #607 CI 51529101246 + Publish 51530069827 success; 18/18 npm at 6.31.54 with provenance"
+nextAction: "Land 0B public docs; leave PR 601 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -88,9 +88,10 @@ completedChunks:
   - "6.31.51 stability fixes A–C + #592 (473dd521, 77e24224, 3ce8702a; #592 at 889cd617; #593 → Publish 50390234901; 18/18 npm)"
   - "6.31.52 OTLP JSON cache token counts (#594 → #595 → #596 → Publish 50402754414; 18/18 npm; MLflow 3.18.1 verified)"
   - "6.31.53 share/strict IBAN and private home-path repair (#604 → #605 → Publish 51519451979; 18/18 npm)"
+  - "6.31.54 custom HTML sidecar identity (#606 → #607 → Publish 51530069827; 18/18 npm)"
 queuedChunks:
-  - "P1b custom HTML manifest identity"
-  - "0B public docs and #601"
+  - "0B public docs and #601 review"
+  - "P2 executable installed-package examples"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
   - "W22 C10 Elastic / Collector Docker when credentials"
@@ -116,18 +117,19 @@ amendments:
   - "2026-12-18 6.31.52 published (Trusted Publish 50402754414, issue #594, PR #595, Version Packages PR #596, SHA c5353fd53a87e212508c9b9de43a8195e8d7b7ed; 18/18 npm verified + MLflow 3.18.1 + post-publish npm replay green); OTLP JSON cache token counts on local/share (omitted under strict); reader re-import unchanged"
   - "2026-12-23 0A sequence decision: implement local behavioral-testing sequence; 6.32 retargeted to opt-in contract validation; EVIDENCE_GATE remains unapproved for external claims"
   - "2026-12-23 6.31.53 published (Trusted Publish 51519451979, PR #604, Version Packages PR #605, SHA f02126760a83ee383cc9dcdda4e41e6d71a512f5; 18/18 npm verified); share/strict IBAN and private home-path repair"
-  - "2026-12-23 P1b custom HTML sidecar identity implemented; publication pending Changesets"
+  - "2026-12-24 6.31.54 published (Trusted Publish 51530069827, PR #606, Version Packages PR #607, SHA 222d674ef9810a02c6353cb88db60d97ed6aef79; 18/18 npm verified); custom HTML sidecar identity"
+  - "2026-12-24 0B public docs reconcile in progress; PR 601 left unmerged; Vercel preview on 601 remains authorization-required"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.31.53
-  PENDING_PUBLISH: 6.31.54 after P1b lands
-  ACTIVE: behavioral-testing sequence; P1b custom HTML sidecar implemented; next 0B public docs; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: 6.31.54 HTML sidecar publication after P1b lands; 0B public docs; 6.32 opt-in strict validation after 6.31.x repairs; F1–F5 when selected; #571 docs debt
+  LAST_PUBLISHED_RELEASE: 6.31.54
+  PENDING_PUBLISH: none
+  ACTIVE: behavioral-testing sequence; 0B public docs in progress; next P2 executable examples; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: 0B public docs; P2 examples; 6.32 opt-in strict validation after 6.31.x repairs; F1–F5 when selected
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved
   ADOPTION_FREEZE: excluded
-updatedAt: "2026-12-23"
+updatedAt: "2026-12-24"
 ```

@@ -28,6 +28,8 @@ Contracts compile to deterministic check rules for common cases:
 
 `requiredOrder` / `orderRules` match **TOOL** events only (via canonical tool names). LLM / LOGIC / other kinds with the same display name do not satisfy the order and are not relabeled as tools. When a required name exists only under another kind, `tool.usage` reports that kind in the finding message.
 
+Canonical tool names resolve in this order: explicit `toolName`/`tool` (including nested `metadata`), then semantic `gen_ai.tool.name`, then `tool:`/`function:`/`mcp-tools:` name prefixes, then raw `event.name`. When an explicit name and `gen_ai.tool.name` both exist and disagree, the explicit name wins for matching; both attributes are retained and `tool.usage` emits a warning. OTLP spans whose display name is `execute_tool <name>` therefore match `--required-tool <name>` via the semantic attribute once present — matching the full display string is no longer required and is not equivalent.
+
 `requiredOrder` is expanded into **adjacent pair** ordering rules with unique ids:
 
 ```text
@@ -45,6 +47,7 @@ Contracts compile to deterministic check rules for common cases:
 - `all-occurrences` requires every `before` occurrence to finish before every `after` occurrence starts (`max(before.end) <= min(after.start)`);
 - causal modes fail when a required interval boundary cannot be resolved instead of falling back to encounter order.
 - when the boundary timestamps tie at millisecond resolution (for example scripted or mocked tools that start and finish inside one millisecond), causal modes decide by recorded event order: the before event must have been recorded as finished before the after event was recorded as started. Such findings carry `resolvedBy: "recorded-order"`.
+- a `before` tool that starts but never finishes (`status: "running"`) while a later `after` tool finishes fails the order rule in every mode with `tool.order.interval-unresolved` (unfinished before), naming the abandoned tool — not only the generic incomplete-running `run.status` finding.
 
 Examples for `requiredOrder: ["retrieve_policy", "send_email"]` (both TOOL-typed):
 
@@ -120,6 +123,7 @@ The evaluator expands each list into adjacent pairs and applies one `requiredOrd
 - `requiredOrderMode: "all-occurrences"` requires every before to end before every after starts; any cross-boundary overlap or later before fails.
 - Missing interval boundaries fail closed in the two causal modes.
 - Millisecond timestamp ties are decided by recorded event order in the two causal modes.
+- A started-but-never-finished `before` tool (running, no completion) fails order in every mode when `after` has finished, with `tool.order.interval-unresolved`.
 
 ### `alternatives.anyOf` (shipped)
 
@@ -278,6 +282,8 @@ Precedence: top-level `attributes.arguments|input|toolArguments`, then nested me
 | Manual `inputSummary` string | — | yes | — | for pointer checks |
 | AI SDK / LangChain metadata-only default | — | sometimes | — | typical |
 | OpenAI Agents metadata-only | — | sometimes | — | typical |
+| `@agent-inspect/mcp` `wrapMcpClient` default | — | yes (`argumentSummary`) | — | for pointer checks |
+| `@agent-inspect/mcp` per-call `{ metadata: { arguments } }` | yes | — | — | — |
 | MCP / OTLP / OpenInference import | varies | varies | optional digest | when unmapped |
 | Custom TraceReader | reader-defined | reader-defined | reader-defined | fail closed |
 
