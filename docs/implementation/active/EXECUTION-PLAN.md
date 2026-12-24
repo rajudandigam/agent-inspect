@@ -2,7 +2,7 @@
 
 **Train:** `behavioral-testing-v7-sequence`
 **Authority:** [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md) · [../ROADMAP.md](../ROADMAP.md) · [NEXT-RELEASES.md](./NEXT-RELEASES.md)
-**Baseline:** published `agent-inspect@6.31.54` (all 18) · **6.32 retargeted to opt-in strict validation** · **V7 implementation authorized**
+**Baseline:** published `agent-inspect@6.31.55` (all 18) · **6.32 retargeted to opt-in strict validation** · **V7 implementation authorized**
 
 ## Scope
 

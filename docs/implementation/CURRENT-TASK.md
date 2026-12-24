@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.31.54; 0B landed; P2 executable examples in progress; next = publish 6.31.55 then P3"
-currentChunk: "P2 — executable installed-package examples"
-nextAction: "Land P2 examples and publish 6.31.55; leave PR 601 unmerged; start P3 retry identity; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+trainStatus: "Published 6.31.55; P3 retry identity in progress; next = publish then P4; Task D review-only"
+currentChunk: "P3 — review PR 602 and retry identity"
+nextAction: "Land P3 retry identity; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -46,6 +46,7 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | Share/strict markers | **6.31.53** | replace checksum-valid IBANs and private home paths on share/strict derived copies; #604 → #605 → Publish `51519451979` (18/18 npm) |
 | HTML sidecar identity | **6.31.54** | record custom HTML basenames in Evidence sidecars; #606 → #607 → Publish `51530069827` (18/18 npm) |
 | 0B public docs | docs | reconciled public roadmap and contributor guides to 6.31.54; PR #608; PR 601 left unmerged |
+| P2 executable examples | **6.31.55** | package README examples match published APIs; #609 → #610 → Publish `51628614380` (18/18 npm) |
 
 ## Residual queue
 
