@@ -26,8 +26,21 @@ npm install @agent-inspect/circuit
 ```ts
 import { runCircuits } from "@agent-inspect/circuit";
 
-const result = runCircuits({ events });
+const events = [1, 2, 3].map((index) => ({
+  eventId: `lookup-${index}`,
+  name: "tool:lookup",
+  kind: "tool",
+  attributes: { toolName: "lookup" },
+}));
+
+const result = runCircuits(events, {
+  rules: ["circuit.same-tool-repetition"],
+  sameToolRepetition: { maxRepeats: 3 },
+});
+if (!result.ok) process.exitCode = 1;
 ```
+
+The rule opens only when the count is **greater** than `maxRepeats`. Three lookups stay closed; four (`--over-threshold`) open `circuit.same-tool-repetition`. Runnable copies: [packages/circuit/examples/readme-example.mjs](https://github.com/rajudandigam/agent-inspect/blob/main/packages/circuit/examples/readme-example.mjs).
 
 ## Privacy
 

@@ -26,10 +26,12 @@
 17. **6.31.52** — OTLP JSON cache token counts (`gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_write.input_tokens` on `local`/`share`, omitted under `strict`; SemConv inventory + docs; #594 → #595 → #596 → Publish `50402754414`, 18/18 npm; MLflow 3.18.1 verified) — **published**
 18. **6.31.53** — Share/strict JSONL marker repair (checksum-valid IBANs and private home paths on derived copies; #604 → #605 → Publish `51519451979`, 18/18 npm) — **published**
 19. **6.31.54** — Custom HTML sidecar identity (`--format html --out review.html` records that basename; #606 → #607 → Publish `51530069827`, 18/18 npm) — **published**
-20. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs debt; Indu v3 **blocked**; F1–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
-21. **W22** — C10 Elastic / Collector Docker — credential/environment gated
-22. **6.32.0** — retargeted to opt-in strict contract validation; Changeset after product and release checks ([V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); [EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md) now governs claims, not implementation)
-23. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
+20. **0B** — public docs reconcile to 6.31.54 — **landed** (PR #608); PR 601 left unmerged; Vercel preview on 601 remains authorization-required
+21. **P2** — executable installed-package examples — **in progress**; next unused npm patch after registry check
+22. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs landed, leave open pending maintainer close; Indu v3 **blocked**; F1–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
+23. **W22** — C10 Elastic / Collector Docker — credential/environment gated
+24. **6.32.0** — retargeted to opt-in strict contract validation; Changeset after product and release checks ([V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); [EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md) now governs claims, not implementation)
+25. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
 
 ## Claim discipline
 
@@ -54,8 +56,8 @@
 ```text
 LAST_PUBLISHED_RELEASE: 6.31.54
 PENDING_PUBLISH: none
-ACTIVE: behavioral-testing sequence; 0B public docs in progress; next P2 executable examples; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-NEXT: 0B public docs; P2 examples; 6.32 opt-in strict validation after 6.31.x repairs; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); F1–F5 when selected
+ACTIVE: behavioral-testing sequence; 0B landed; P2 executable examples in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+NEXT: P2 examples; publish 6.31.55; P3 retry identity; 6.32 opt-in strict validation after 6.31.x repairs; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); F1–F5 when selected
 V7_IMPLEMENTATION: authorized
 V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
 EVIDENCE_GATE: not approved

@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.31.54; 0B public docs in progress; next = P2 executable examples"
-currentChunk: "0B — public docs, PR 601 review, website regeneration"
-nextAction: "Land 0B public docs; leave PR 601 unmerged pending overlap review; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+trainStatus: "Published 6.31.54; 0B landed; P2 executable examples in progress; next = publish 6.31.55 then P3"
+currentChunk: "P2 — executable installed-package examples"
+nextAction: "Land P2 examples and publish 6.31.55; leave PR 601 unmerged; start P3 retry identity; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -45,6 +45,7 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | OTLP cache tokens | **6.31.52** | preserve explicit `cached` / `cacheWrite` in OTLP JSON on `local`/`share` (omitted under `strict`), update SemConv inventory + docs; #594 → #595 → #596 → Publish `50402754414` (18/18 npm; MLflow 3.18.1 + post-publish npm verified) |
 | Share/strict markers | **6.31.53** | replace checksum-valid IBANs and private home paths on share/strict derived copies; #604 → #605 → Publish `51519451979` (18/18 npm) |
 | HTML sidecar identity | **6.31.54** | record custom HTML basenames in Evidence sidecars; #606 → #607 → Publish `51530069827` (18/18 npm) |
+| 0B public docs | docs | reconciled public roadmap and contributor guides to 6.31.54; PR #608; PR 601 left unmerged |
 
 ## Residual queue
 
@@ -54,6 +55,6 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | F1–F5 recipe verifier P2 limits | deferred — see KNOWN-ISSUES |
 | #496 / #506 | leave red while checks fail (grouped majors) |
 | #513 | draft parked (historical evidence URLs) |
-| #571 | 0B reconciles contributor guides; leave the issue open until the docs land |
+| #571 | 0B landed contributor-guide reconcile; leave the issue open pending maintainer close |
 | Partner #484 / #437 / #450 | open (#437 C/D/E fixtures landed; field decisions remain) |
 | 6.32 / v7 | implementation authorized — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |

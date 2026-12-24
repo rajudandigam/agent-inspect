@@ -22,6 +22,8 @@ describe("broken-agent-debugging same-output wrong-path", () => {
       expect(result.stdout).toContain("Final output equal: yes");
       expect(result.stdout).toContain("demo-good: PASS");
       expect(result.stdout).toContain("demo-regression: FAIL");
+      expect(result.stdout).toContain("S06 repeated-retrieve: pass");
+      expect(result.stdout).toContain("S07 skipped-retrieve: fail");
     }
   });
 });

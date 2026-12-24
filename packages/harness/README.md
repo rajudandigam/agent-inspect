@@ -30,18 +30,18 @@ const runner = createFixtureRunner({
   name: "my-app",
   bootstrap: async () => app,
   shutdown: async (app) => app.close(),
+  targets: {
+    chat: defineTarget({
+      resolve: (resolvedApp) => resolvedApp.get(ChatService),
+      invoke: async (target, input) => target.run(input),
+    }),
+  },
 });
 
-runner.register(
-  defineTarget({
-    name: "chat",
-    resolve: (app) => app.get(ChatService),
-    invoke: async (target, input) => target.run(input),
-  }),
-);
-
-await runner.runTarget("chat", { fixturePath: "fixtures/hello.json" });
+await runner.runTarget("chat", { text: "hello" });
 ```
+
+Runnable copies: [packages/harness/examples/readme-example.mjs](https://github.com/rajudandigam/agent-inspect/blob/main/packages/harness/examples/readme-example.mjs). An unknown target (`--invalid-target`) fails with `target_not_found`.
 
 ## Privacy
 
@@ -52,13 +52,13 @@ await runner.runTarget("chat", { fixturePath: "fixtures/hello.json" });
 
 | Export | Purpose |
 | ------ | ------- |
-| `createFixtureRunner` | Runner with bootstrap/shutdown |
-| `defineTarget` | Register callable targets |
-| CLI via `agent-inspect harness` | Run fixtures from shell |
+| `createFixtureRunner` | Runner with `targets`, optional bootstrap/shutdown |
+| `defineTarget` | Callable target definition |
+| `runTarget` / `runFromArgv` | Invoke one target or parse process argv in your own script |
 
 ## CLI
 
-`npx agent-inspect harness run` · `list-targets`
+The published `agent-inspect` CLI does not ship a `harness` command. Call `runTarget` or `runFromArgv` from a local script.
 
 ## Docs
 

@@ -152,7 +152,18 @@ const s04ok =
   regression.findings.some(
     (finding) => finding.status === "fail" && finding.ruleId === "tool.usage" && finding.message.includes("search_docs"),
   );
+const skipped = await writeControl("s07-skipped-retrieve", async (inspector) => {
+  await inspector.llm("generate_answer", async () => FINAL_ANSWER);
+  await inspector.observeOutcome("policyShown", {
+    expectation: "Refund policy visible to the customer",
+    status: "passed",
+    method: "custom",
+  });
+  return FINAL_ANSWER;
+});
+
 const s06ok = repeated.status === "pass";
+const s07ok = skipped.status === "fail" && failedIds(skipped).includes("tool.usage");
 
 console.log(`S01 retrieve-then-answer: ${goodPass ? "pass" : "fail"}`);
 console.log(`S02 reversed-order: ${s02ok ? "fail" : "unexpected"} ${s02Ids.join(",")}`);
@@ -160,7 +171,8 @@ console.log(`S03 missing-endpoint: ${s03ok ? "non-pass" : "unexpected"}`);
 console.log(`S04 forbidden-search-docs: ${s04ok ? "fail" : "unexpected"}`);
 console.log(`S05 same-answer-different-path: ${outputEqual && goodPass && regressionFail ? "pass" : "fail"}`);
 console.log(`S06 repeated-retrieve: ${s06ok ? "pass" : "fail"}`);
+console.log(`S07 skipped-retrieve: ${s07ok ? "fail" : "unexpected"}`);
 
-if (!outputEqual || !goodPass || !regressionFail || !s02ok || !s03ok || !s04ok || !s06ok) {
+if (!outputEqual || !goodPass || !regressionFail || !s02ok || !s03ok || !s04ok || !s06ok || !s07ok) {
   process.exitCode = 1;
 }

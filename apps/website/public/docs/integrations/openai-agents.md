@@ -6,17 +6,17 @@ How to use `@agent-inspect/openai-agents` without sending traces to OpenAI's def
 
 | Mode | API | OpenAI default export | AgentInspect traces |
 | ---- | --- | --------------------- | ------------------- |
-| **Additional processor** | `addTraceProcessor(agentInspect(...))` | May still run | Local JSONL via AgentInspect |
-| **Replacement list** | `setTraceProcessors([agentInspect(...)])` | Disabled when list is only AgentInspect | Local only |
+| **Additional processor** | `addTraceProcessor(agentInspectProcessor(...))` | May still run | Local JSONL via AgentInspect |
+| **Replacement list** | `setTraceProcessors([agentInspectProcessor(...)])` | Disabled when list is only AgentInspect | Local only |
 
 For **local-only** debugging, prefer **`setTraceProcessors`** with only the AgentInspect processor unless you explicitly need OpenAI's export.
 
 ```ts
 import { setTraceProcessors } from "@openai/agents";
-import { agentInspect } from "@agent-inspect/openai-agents";
+import { agentInspectProcessor } from "@agent-inspect/openai-agents";
 
 setTraceProcessors([
-  agentInspect({
+  agentInspectProcessor({
     traceDir: ".agent-inspect",
     capture: "metadata-only",
   }),
