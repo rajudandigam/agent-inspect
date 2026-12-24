@@ -16,4 +16,4 @@ Recommendations only — do not close/comment without maintainer authorization.
 - VS Code Marketplace: deferred / not publishing
 - Retained-use claims: `BLOCKED_ON_EXTERNAL_EVIDENCE`
 - Check pass ≠ every possible rule/effect evaluated
-- v7: assessment only / NO-GO
+- v7: implementation authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); external claims remain unapproved

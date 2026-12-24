@@ -20,7 +20,7 @@
 - Signed receipts / journaling do **not** create exactly-once side effects.
 - Salvor-style durable logs are **not** AgentInspect retry/attempt semantics.
 - Elastic C10 live, Docker Collector qualification, and external action-boundary acceptance remain **unmeasured** until actually run.
-- **6.32 / v7** stay blocked on their gates (`EVIDENCE_GATE`, `V7_DECISION: NO-GO`).
+- **6.32 / v7** implementation follows [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). External conformance claims remain gated.
 - Backlog unless separately selected: #489 effect-label provenance; #65 / #66 / #115.
 
 ## Shipped local illustrations (not the parked architectures)

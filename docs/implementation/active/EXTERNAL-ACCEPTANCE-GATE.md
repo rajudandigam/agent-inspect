@@ -1,8 +1,10 @@
-# 6.32.0 external acceptance gate
+# External acceptance gate
 
-**Train:** `stability-after-63111` → conditional `6.32.0`
+**Train:** `behavioral-testing-v7-sequence`
 **Worksheet date:** 2026-09-28 (retargeted from obsolete 6.18.0 gate text)
-**Rule:** Do not open a Changeset for `6.32.0` unless this gate is satisfied. Stability patches (`6.31.16+`) may ship without this gate.
+**Amendment:** 2026-12-23 — [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md) retargets 6.32.0 to opt-in contract validation. This worksheet no longer blocks 6.32 implementation or a 6.32 Changeset. It still governs external conformance claims.
+
+**Rule:** Do not assert partner acceptance, retained deployment, or external conformance unless this gate is satisfied. Stability patches and the retargeted 6.32 minor follow product and release checks.
 
 **Status:** **not approved** (`EVIDENCE_GATE: not approved`)
 
@@ -17,9 +19,9 @@
 
 ## Decision
 
-**Stop before any 6.32.0 Changeset.** Continue `6.31.x` reopen patches on `main`. Keep packages at the latest published `6.31.x` until an external acceptance worksheet exists.
+**Do not claim external acceptance.** Continue the authorized 6.31.x and later sequence on `main`. A missing worksheet does not freeze implementation and does not approve conformance claims.
 
-## What would unblock 6.32.0 publication
+## What would unblock external conformance claims
 
 A public-safe worksheet under `docs/adoption-evidence/` with:
 

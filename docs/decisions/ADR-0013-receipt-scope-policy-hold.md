@@ -22,4 +22,4 @@ Until then: keep proposed contract docs and Roy fixtures as conformance inputs o
 
 - `-003` partner acceptance and #437 field decisions stay on the residual queue.
 - Checker `scripts/check-roy-437-unprovable.mjs` evaluates positive controls but does not ship new core APIs.
-- EVIDENCE_GATE / 6.32 remain blocked on separate gates (including Indu v3 artifact availability).
+- EVIDENCE_GATE remains unapproved for external conformance claims (including Indu v3 artifact availability). 6.32 implementation follows [V7-SEQUENCE-DECISION.md](../implementation/active/V7-SEQUENCE-DECISION.md).

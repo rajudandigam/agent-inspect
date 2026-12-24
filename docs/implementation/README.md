@@ -11,8 +11,9 @@ Maintainer-facing docs. **Public docs:** [../README.md](../README.md).
 | [ROADMAP.md](./ROADMAP.md) | **Permanent** canonical product/implementation roadmap |
 | [active/NEXT-RELEASES.md](./active/NEXT-RELEASES.md) | Ordered release sequence and gates |
 | [active/EXECUTION-PLAN.md](./active/EXECUTION-PLAN.md) | Single active execution plan |
+| [active/V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md) | Current behavioral-testing sequence authority |
 
-**Published baseline:** `agent-inspect@6.29.4` (eighteen fixed-group packages). Schema **1.0**. **v7:** NO-GO.
+**Published baseline:** `agent-inspect@6.31.52` (eighteen fixed-group packages). Schema **1.0**. **v7 implementation:** authorized; see [active/V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md).
 
 ## Stable companions
 

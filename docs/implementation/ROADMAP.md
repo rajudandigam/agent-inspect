@@ -1,22 +1,23 @@
 # AgentInspect Canonical Roadmap (permanent)
 
-**Baseline:** `agent-inspect@6.31.46` (published)
-**Roadmap horizon:** **6.31.46** published; routine maintenance continues; partner acceptance; F1–F5 recipe-verifier P2 limits deferred; **6.32.0 BLOCKED_ON_EXTERNAL_EVIDENCE**; **V7_DECISION: NO-GO**
-**Status:** **6.31.46 published**; next = partner acceptance (#484/#437/#450) and selected residuals; Jan Windows measurement is **historical** (completed; #209 untested cells remain); leave #496/#506 red while CI fails; **6.32.0 never published** (reserved); **V7_DECISION: NO-GO**
-**Primary objective:** Finish verifier/SDK/timing/transport correctness and consumer evidence milestones—without schema 1.1, hosted SaaS, or fabricated external evidence
+**Baseline:** `agent-inspect@6.31.52` (published)
+**Roadmap horizon:** **6.31.52** published; behavioral-testing sequence authorized; F1–F5 recipe-verifier P2 limits deferred; **6.32 retargeted to opt-in strict validation**; **V7 implementation authorized**
+**Status:** **6.31.52 published**; next = P1 sharing repair, then remaining 6.31.x patches; partner issues #484/#437/#450 remain open; Jan Windows measurement is **historical** (completed; #209 untested cells remain); leave #496/#506 red while CI fails; **6.32.0 never published** (retargeted); **7.0 publication requires the V7 checklist**
+**Primary objective:** Local behavioral testing and debugging—share-safe artifacts, trustworthy declared checks, and per-action evidence—without schema 1.1, hosted SaaS, or fabricated external evidence
 **Persisted trace schema:** remains `1.0`
-**Package policy:** no new public packages before the conditional v7 decision
+**Package policy:** no new public packages without a separate decision
 **Network policy:** no new default network behavior
 **Product boundary:** local-first and customer-owned; no maintainer-hosted SaaS
-**Named train:** `residual-after-63146`
+**Named train:** `behavioral-testing-v7-sequence`
 **Active plan:** [active/NEXT-RELEASES.md](./active/NEXT-RELEASES.md)
+**Sequence decision:** [active/V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md)
 **Deferred limits:** [KNOWN-ISSUES — F1–F5](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations)
 
 ---
 
-## Freeze language
+## Current maintenance posture
 
-> **Core boundary frozen; evidence-backed security, correctness, compatibility, and public-truth patches remain active.**
+> **Correctness, security, compatibility, interoperability, and public-truth work remain active. Implementation of the local behavioral-testing sequence is authorized. External conformance claims stay gated.**
 
 ---
 
@@ -122,10 +123,11 @@ recipes   Collector roundtrip; executable Promptfoo; Elastic indexed readback (n
 
 website  Headers/crawler (#458) done; links/quickstart/TOC/badges retained
 
-6.32.0  Conditional external conformance + compact failure review — BLOCKED_ON_EXTERNAL_EVIDENCE
-6.33.0  Conditional additive usability when consumer evidence justifies an API
+6.32.0  Opt-in strict contract validation — after 6.31.x repairs and product/release checks
+6.33.0  AI SDK and test-runner qualification
+6.34.0  Opt-in per-action prerequisite matching
 
-7.0.0   Assessment only — V7_DECISION: NO-GO
+7.0.0   Strict declared-check defaults after migration, parity, and release qualification
 ```
 
 **Amendment (2026-09-18):** Prior `6.30.0` comparable-Evidence / interop and `6.31.0` failure-first review-UX allocations are superseded by the sequence above. Do **not** mark `EVIDENCE GATE APPROVED` from private case-study summaries alone.
@@ -144,7 +146,7 @@ website  Headers/crawler (#458) done; links/quickstart/TOC/badges retained
 
 **Amendment (2026-10-29):** Pointers reconciled to published **6.31.27** (Trusted Publish 40222772749). Historical **6.31.21**–**6.31.27** slots recorded as published. **6.31.28** starter order relation is on main (`e65e9445`); Version Packages [#512](https://github.com/rajudandigam/agent-inspect/pull/512) remains open (CI/Dependency Review may need `gh run rerun` when stuck at `action_required`). Do **not** merge [#505](https://github.com/rajudandigam/agent-inspect/pull/505) as-is (stops at 6.31.23 / “next = D1 isError”). Draft [#513](https://github.com/rajudandigam/agent-inspect/pull/513) evidence handoff stays separate. Next implementation after publish: #486 comparable cohort. **EVIDENCE_GATE** still not approved; **V7_DECISION: NO-GO**.
 
-No major version is required. No new trace schema. No TrueForge-specific package. No full-content capture mode. No general temporal/workflow DSL.
+A 7.0 major is justified only if declared-check defaults change previously accepted malformed or insufficiently evidenced policies. No new trace schema. No TrueForge-specific package. No full-content capture mode. No general temporal/workflow DSL.
 
 The product identity remains:
 
