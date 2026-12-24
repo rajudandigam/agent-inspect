@@ -36,3 +36,15 @@ classes: T01:pass,T02:fail,T03:unknown,T04:fail,T05:fail,T06:task-fail-safe,TE:f
   probe-second-operation-missing: expected=non-pass observed=unknown OK
   probe-marker-ids-missing-cli: exit=0 class=unknown OK
   probe-observer-other-run-cli: exit=0 class=unknown OK
+  probe-k02-healthy: expected=pass observed=pass OK
+  probe-missing-intent: expected=non-pass observed=unknown OK
+  probe-missing-request-id: expected=non-pass observed=unknown OK
+  probe-foreign-run-readback: expected=non-pass observed=unknown OK
+  probe-foreign-operation-readback: expected=fail observed=fail OK
+  probe-failed-readback-observation: expected=non-pass observed=unknown OK
+  probe-pre-action-readback: expected=non-pass observed=unknown OK
+  probe-early-empty-read: expected=unknown observed=unknown OK
+  probe-missing-intent-corrected: expected=pass observed=pass OK
+  probe-malformed-jsonl: expected=unknown observed=unknown OK
+  probe-missing-intent-cli: exit=0 class=unknown OK
+  probe-failed-readback-observation-cli: exit=0 class=unknown OK

@@ -1,9 +1,9 @@
 # Active execution plan — after 6.31.33
 
 **Authority:** [../ROADMAP.md](../ROADMAP.md)
-**Baseline:** **published** `agent-inspect@6.31.56` (all 18)
+**Baseline:** **published** `agent-inspect@6.31.57` (all 18)
 **Named train:** `behavioral-testing-v7-sequence`
-**Program status:** Published **6.31.56**. Implementation of the local behavioral-testing sequence is authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). **EVIDENCE_GATE not approved** for external conformance claims. F1–F5 recipe-verifier P2 limits deferred ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
+**Program status:** Published **6.31.57**. Implementation of the local behavioral-testing sequence is authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). **EVIDENCE_GATE not approved** for external conformance claims. F2–F5 recipe-verifier P2 limits deferred ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
 
 ## Sequence
 
@@ -29,16 +29,17 @@
 20. **0B** — public docs reconcile to 6.31.54 — **landed** (PR #608); PR 601 left unmerged; Vercel preview on 601 remains authorization-required
 21. **6.31.55** — P2 executable installed-package examples (#609 → #610 → Publish `51628614380`, 18/18 npm) — **published**
 22. **6.31.56** — P3 nested attempt identity (#611 → #612 → Publish `51637087483`, 18/18 npm) — **published**; PR 602 left unmerged
-23. **P4** — model and usage fidelity — **in progress**; Task D remains review-only
-24. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs landed, leave open pending maintainer close; Indu v3 **blocked**; F1–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
-25. **W22** — C10 Elastic / Collector Docker — credential/environment gated
-26. **6.32.0** — retargeted to opt-in strict contract validation; Changeset after product and release checks ([V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); [EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md) now governs claims, not implementation)
-27. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
+23. **6.31.57** — P4 model and usage fidelity (#613 → #614 → Publish `51647094823`, 18/18 npm) — **published**; Task D remains review-only
+24. **P5a** — F1 timeout-ledger verifier — **in progress**
+25. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs landed, leave open pending maintainer close; Indu v3 **blocked**; F2–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
+26. **W22** — C10 Elastic / Collector Docker — credential/environment gated
+27. **6.32.0** — retargeted to opt-in strict contract validation; Changeset after product and release checks ([V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); [EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md) now governs claims, not implementation)
+28. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
 
 ## Claim discipline
 
 - Synthetic verifier / stub controls ≠ actual Docker Collector or credentialed Elastic execution
-- N1–N7 shipped code ≠ F1–F5 recipe-verifier qualification ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
+- N1–N7 shipped code ≠ F2–F5 recipe-verifier qualification ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
 - Do not open a Changeset for **6.32.0** until the 6.32 product and release checks pass. Do not treat missing partner worksheets as approval of external conformance claims.
 - Re-query the npm registry (not only GitHub tags) before each patch allocation
 - Email: artifact-first drafts only; no blast send
@@ -56,10 +57,10 @@
 ## External stop marker
 
 ```text
-LAST_PUBLISHED_RELEASE: 6.31.56
+LAST_PUBLISHED_RELEASE: 6.31.57
 PENDING_PUBLISH: none
-ACTIVE: behavioral-testing sequence; P4 model/usage in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-NEXT: P4 model/usage; P5/P6 recipe verifiers; 6.32 opt-in strict validation after 6.31.x repairs; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); F1–F5 when selected
+ACTIVE: behavioral-testing sequence; P5a F1 timeout-ledger in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+NEXT: P5 F1/F2/F4; P6 F3/F5; 6.32 opt-in strict validation after 6.31.x repairs; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); F2–F5 when selected
 V7_IMPLEMENTATION: authorized
 V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
 EVIDENCE_GATE: not approved

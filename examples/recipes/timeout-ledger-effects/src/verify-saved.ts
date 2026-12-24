@@ -53,6 +53,7 @@ interface Row {
   status?: string;
   runId?: string;
   stepId?: string;
+  timestamp?: number;
   error?: { message?: string };
   evidence?: Record<string, unknown>;
   metadata?: Record<string, unknown>;
@@ -144,31 +145,62 @@ function markerIdsFor(attempts: Attempt[], operationId: string): Set<string> {
   );
 }
 
-function readbackAxes(rows: Row[]): {
+function timestampMs(row: Row): number | undefined {
+  return typeof row.timestamp === "number" && Number.isFinite(row.timestamp)
+    ? row.timestamp
+    : undefined;
+}
+
+function identityComplete(row: Row): boolean {
+  return (
+    text(row.evidence?.requestId) !== undefined &&
+    text(row.evidence?.idempotencyKey) !== undefined &&
+    text(row.evidence?.operationId) !== undefined
+  );
+}
+
+function matchingIntent(intents: Row[], readback: Row): Row | undefined {
+  const requestId = text(readback.evidence?.requestId);
+  const idempotencyKey = text(readback.evidence?.idempotencyKey);
+  const operationId = text(readback.evidence?.operationId);
+  if (!requestId || !idempotencyKey || !operationId) return undefined;
+  return intents.find(
+    (intent) =>
+      text(intent.evidence?.requestId) === requestId &&
+      text(intent.evidence?.idempotencyKey) === idempotencyKey &&
+      text(intent.evidence?.operationId) === operationId,
+  );
+}
+
+function lastAttemptTimestamp(attempts: Row[], operationId: string): number | undefined {
+  const stamps = attempts
+    .filter((row) => text(row.evidence?.operationId) === operationId)
+    .map(timestampMs)
+    .filter((value): value is number => value !== undefined);
+  if (stamps.length === 0) return undefined;
+  return Math.max(...stamps);
+}
+
+function readbackAxes(
+  rows: Row[],
+  sameRun: (row: Row) => boolean,
+): {
   readback: SavedVerdict["readback"];
   readbackObservation: SavedVerdict["readbackObservation"];
   readbackFail: boolean;
 } {
   const intents = rows.filter(
-    (row) => row.event === "outcome_observed" && row.name === "request-intent",
+    (row) => row.event === "outcome_observed" && row.name === "request-intent" && sameRun(row),
   );
   const readbacks = rows.filter(
-    (row) => row.event === "outcome_observed" && row.name === "effect-readback",
+    (row) => row.event === "outcome_observed" && row.name === "effect-readback" && sameRun(row),
+  );
+  const attempts = rows.filter(
+    (row) => row.event === "outcome_observed" && row.name === "ledger-attempt" && sameRun(row),
   );
   if (intents.length === 0 && readbacks.length === 0) {
     return { readback: "absent", readbackObservation: "absent", readbackFail: false };
   }
-
-  const knownRequestIds = new Set(
-    intents
-      .map((row) => text(row.evidence?.requestId))
-      .filter((id): id is string => id !== undefined),
-  );
-  const knownIdempotency = new Set(
-    intents
-      .map((row) => text(row.evidence?.idempotencyKey))
-      .filter((id): id is string => id !== undefined),
-  );
 
   if (readbacks.length === 0) {
     return { readback: "unknown", readbackObservation: "absent", readbackFail: false };
@@ -178,26 +210,48 @@ function readbackAxes(rows: Row[]): {
   if (readbacks.some((row) => row.status === "failed")) readbackObservation = "failed";
   else if (readbacks.some((row) => row.status !== "passed")) readbackObservation = "unknown";
 
+  // Landed/did-not-land requires same-run request identity and a post-action read.
+  if (intents.length === 0 || intents.some((row) => !identityComplete(row))) {
+    return { readback: "unknown", readbackObservation, readbackFail: false };
+  }
+  if (readbacks.some((row) => !identityComplete(row))) {
+    return { readback: "unknown", readbackObservation, readbackFail: false };
+  }
+
   const states = new Set<string>();
   let foreign = false;
   let stale = false;
+  let unresolvedOrder = false;
   for (const row of readbacks) {
     const evidence = row.evidence;
     const requestId = text(evidence?.requestId);
     const idempotencyKey = text(evidence?.idempotencyKey);
+    const operationId = text(evidence?.operationId);
     const externalState = text(evidence?.externalState);
-    if (requestId && knownRequestIds.size > 0 && !knownRequestIds.has(requestId)) {
+    const intent = matchingIntent(intents, row);
+    if (!intent) {
       foreign = true;
     }
     if (
-      idempotencyKey &&
-      knownIdempotency.size > 0 &&
-      !knownIdempotency.has(idempotencyKey)
+      operationId &&
+      !attempts.some((attempt) => text(attempt.evidence?.operationId) === operationId)
     ) {
       foreign = true;
     }
     if (evidence?.stale === true || externalState === "stale") stale = true;
     if (externalState) states.add(externalState);
+
+    const readTs = timestampMs(row);
+    const attemptTs = operationId ? lastAttemptTimestamp(attempts, operationId) : undefined;
+    const intentTs = intent ? timestampMs(intent) : undefined;
+    if (
+      readTs === undefined ||
+      attemptTs === undefined ||
+      readTs < attemptTs ||
+      (intentTs !== undefined && readTs < intentTs)
+    ) {
+      unresolvedOrder = true;
+    }
   }
 
   if (foreign) {
@@ -208,6 +262,9 @@ function readbackAxes(rows: Row[]): {
   }
   if (states.has("conflicting") || states.size > 1) {
     return { readback: "conflicting", readbackObservation, readbackFail: true };
+  }
+  if (readbackObservation !== "passed" || unresolvedOrder) {
+    return { readback: "unknown", readbackObservation, readbackFail: false };
   }
   if (states.has("landed")) {
     return { readback: "landed", readbackObservation, readbackFail: false };
@@ -220,23 +277,6 @@ function readbackAxes(rows: Row[]): {
 
 export function verifySaved(traceDir: string): SavedVerdict {
   const rows = readRows(traceDir);
-  const attempts = attemptsFrom(rows);
-  const operations = [...new Set(attempts.map((attempt) => attempt.operationId))];
-  const windows = rows.filter(
-    (row) => row.event === "outcome_observed" && row.name === "ledger-window",
-  );
-  const claims = rows.filter(
-    (row) => row.event === "outcome_observed" && row.name === "report-claim",
-  );
-  const policy = rows.find(
-    (row) => row.event === "outcome_observed" && row.name === "key-scope-policy",
-  );
-  const { readback, readbackObservation, readbackFail } = readbackAxes(rows);
-
-  const distinctMarkers = new Set(
-    attempts.map((attempt) => attempt.markerId).filter((id): id is string => id !== undefined),
-  ).size;
-
   const traceRunIds = new Set(
     rows
       .filter((row) => row.event === "run_started")
@@ -247,6 +287,23 @@ export function verifySaved(traceDir: string): SavedVerdict {
     const runId = text(row.runId);
     return runId !== undefined && traceRunIds.has(runId);
   };
+  const attempts = attemptsFrom(rows.filter(sameRun));
+  const operations = [...new Set(attempts.map((attempt) => attempt.operationId))];
+  const windows = rows.filter(
+    (row) => row.event === "outcome_observed" && row.name === "ledger-window",
+  );
+  const claims = rows.filter(
+    (row) => row.event === "outcome_observed" && row.name === "report-claim",
+  );
+  const policy = rows.find(
+    (row) => row.event === "outcome_observed" && row.name === "key-scope-policy",
+  );
+  const { readback, readbackObservation, readbackFail } = readbackAxes(rows, sameRun);
+
+  const distinctMarkers = new Set(
+    attempts.map((attempt) => attempt.markerId).filter((id): id is string => id !== undefined),
+  ).size;
+
   const sameWindows = windows.filter(sameRun);
   const sameClaims = claims.filter(sameRun);
 

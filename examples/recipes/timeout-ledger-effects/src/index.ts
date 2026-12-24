@@ -622,7 +622,7 @@ await runCase("K01-timeout-no-readback", "unknown", async () => {
   // Intentionally no effect-readback — timeout with missing external confirmation.
 });
 
-await runCase("K02-landed", "pass", async () => {
+const k02Dir = await runCase("K02-landed", "pass", async () => {
   const ledger = createLedger();
   const args = { amount: "10", dedupeKey: "k-kyle" };
   await recordRequestIntent({
@@ -1024,6 +1024,108 @@ const probes: Array<{
       rows.splice(0, rows.length, ...kept);
     },
   },
+  {
+    id: "probe-k02-healthy",
+    source: k02Dir,
+    expected: "pass",
+    accept: (verdict) => verdict.class === "pass" && verdict.readback === "landed",
+    mutate: () => undefined,
+  },
+  {
+    id: "probe-missing-intent",
+    source: k02Dir,
+    expected: "non-pass",
+    accept: (verdict) => verdict.class !== "pass" && verdict.readback !== "landed",
+    mutate: (rows) => {
+      const kept = rows.filter((row) => !(row.event === "outcome_observed" && row.name === "request-intent"));
+      rows.splice(0, rows.length, ...kept);
+    },
+  },
+  {
+    id: "probe-missing-request-id",
+    source: k02Dir,
+    expected: "non-pass",
+    accept: (verdict) => verdict.class !== "pass" && verdict.readback !== "landed",
+    mutate: (rows) => {
+      for (const row of outcomesNamed(rows, "request-intent")) {
+        const evidence = row.evidence as Record<string, unknown>;
+        delete evidence.requestId;
+        delete evidence.idempotencyKey;
+      }
+    },
+  },
+  {
+    id: "probe-foreign-run-readback",
+    source: k02Dir,
+    expected: "non-pass",
+    accept: (verdict) => verdict.class !== "pass" && verdict.readback !== "landed",
+    mutate: (rows) => {
+      for (const row of outcomesNamed(rows, "effect-readback")) row.runId = "foreign-run";
+    },
+  },
+  {
+    id: "probe-foreign-operation-readback",
+    source: k02Dir,
+    expected: "fail",
+    accept: (verdict) => verdict.class === "fail" && verdict.readback === "foreign",
+    mutate: (rows) => {
+      for (const row of outcomesNamed(rows, "effect-readback")) {
+        (row.evidence as Record<string, unknown>).operationId = "op-OTHER";
+      }
+    },
+  },
+  {
+    id: "probe-failed-readback-observation",
+    source: k02Dir,
+    expected: "non-pass",
+    accept: (verdict) =>
+      verdict.class !== "pass" && verdict.readback !== "landed" && verdict.readbackObservation === "failed",
+    mutate: (rows) => {
+      for (const row of outcomesNamed(rows, "effect-readback")) row.status = "failed";
+    },
+  },
+  {
+    id: "probe-pre-action-readback",
+    source: k02Dir,
+    expected: "non-pass",
+    accept: (verdict) => verdict.class !== "pass" && verdict.readback !== "landed",
+    mutate: (rows) => {
+      const attempts = outcomesNamed(rows, "ledger-attempt");
+      const firstAttemptTs = Math.min(
+        ...attempts.map((row) => (typeof row.timestamp === "number" ? row.timestamp : 0)),
+      );
+      const readbacks = outcomesNamed(rows, "effect-readback");
+      for (const row of readbacks) row.timestamp = firstAttemptTs - 1000;
+      const rest = rows.filter((row) => !(row.event === "outcome_observed" && row.name === "effect-readback"));
+      rows.splice(0, rows.length, ...readbacks, ...rest);
+    },
+  },
+  {
+    id: "probe-early-empty-read",
+    source: k02Dir,
+    expected: "unknown",
+    accept: (verdict) => verdict.class === "unknown" && verdict.readback === "unknown",
+    mutate: (rows) => {
+      const attempts = outcomesNamed(rows, "ledger-attempt");
+      const firstAttemptTs = Math.min(
+        ...attempts.map((row) => (typeof row.timestamp === "number" ? row.timestamp : 0)),
+      );
+      const readbacks = outcomesNamed(rows, "effect-readback");
+      for (const row of readbacks) {
+        row.timestamp = firstAttemptTs - 1000;
+        (row.evidence as Record<string, unknown>).externalState = "unknown";
+      }
+      const rest = rows.filter((row) => !(row.event === "outcome_observed" && row.name === "effect-readback"));
+      rows.splice(0, rows.length, ...readbacks, ...rest);
+    },
+  },
+  {
+    id: "probe-missing-intent-corrected",
+    source: k02Dir,
+    expected: "pass",
+    accept: (verdict) => verdict.class === "pass" && verdict.readback === "landed",
+    mutate: () => undefined,
+  },
 ];
 
 for (const probe of probes) {
@@ -1035,7 +1137,25 @@ for (const probe of probes) {
   if (!ok) process.exitCode = 1;
 }
 
-for (const id of ["probe-marker-ids-missing", "probe-observer-other-run"]) {
+{
+  const malformedDir = path.join(baseDir, "probe-malformed-jsonl");
+  rmSync(malformedDir, { recursive: true, force: true });
+  mkdirSync(malformedDir, { recursive: true });
+  writeFileSync(path.join(malformedDir, "trace.jsonl"), "{not-json\n");
+  let malformedClass = "";
+  try {
+    malformedClass = verifySaved(malformedDir).class;
+  } catch {
+    malformedClass = "threw";
+  }
+  const malformedOk = malformedClass === "unknown";
+  console.log(
+    `  probe-malformed-jsonl: expected=unknown observed=${malformedClass} ${malformedOk ? "OK" : "ACCEPTANCE GAP"}`,
+  );
+  if (!malformedOk) process.exitCode = 1;
+}
+
+for (const id of ["probe-marker-ids-missing", "probe-observer-other-run", "probe-missing-intent", "probe-failed-readback-observation"]) {
   const cli = spawnSync(
     process.execPath,
     ["--import", "tsx", path.join(here, "verify-cli.ts"), path.join(baseDir, id)],
