@@ -68,7 +68,7 @@ For user-facing clean install verification, follow [docs/INSTALL-SMOKE-TEST.md](
 
 ## Package boundaries
 
-AgentInspect **6.7.2** ships **eighteen linked public packages** (versions move together via the Changesets fixed group):
+AgentInspect ships **eighteen linked public packages** (see [ROADMAP.md](ROADMAP.md) for the current release line; versions move together via the Changesets fixed group):
 
 | Group | Packages |
 | ----- | -------- |

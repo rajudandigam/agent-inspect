@@ -2,7 +2,7 @@
 
 Curated entry points for contributors. Expanded notes: [docs/community/GOOD-FIRST-ISSUES.md](docs/community/GOOD-FIRST-ISSUES.md). First contributor PR flow: [docs/community/FIRST-PR-WALKTHROUGH.md](docs/community/FIRST-PR-WALKTHROUGH.md).
 
-**Comment on a live issue before opening a PR.** AgentInspect is on the **6.7.3** pre-v7 adoption/evidence era: eighteen linked public packages, persisted schema 1.0. Preferred community work is correctness, portability, evidence, tests, fixtures, docs, and contributor experience — not new product surfaces.
+**Comment on a live issue before opening a PR.** AgentInspect ships eighteen linked public packages on the **6.31.x** release line (persisted schema 1.0; see [ROADMAP.md](ROADMAP.md)). Issues, PRs, and collaboration are open — preferred community work is correctness, portability, evidence, tests, fixtures, docs, and contributor experience rather than new public packages or schema changes.
 
 ## Find live work
 
@@ -14,36 +14,21 @@ The issue tracker is the source of truth; this file never supersedes it.
 
 Before starting, read the issue's maintainer notes and check nobody has already claimed it in the comments.
 
-## Good first (live)
+## Open community issues
 
-| Issue | Title | Milestone |
-| ----- | ----- | --------- |
-| [#65](https://github.com/rajudandigam/agent-inspect/issues/65) | VS Code extension onboarding screenshots/GIF | Golden Path & Examples |
-| [#67](https://github.com/rajudandigam/agent-inspect/issues/67) | Improve doctor troubleshooting messages | Contributor Experience — 2026 Q3 |
-| [#151](https://github.com/rajudandigam/agent-inspect/issues/151) | Add external pilot feedback form and anonymized evidence template | External Pilot & Adoption |
-| [#152](https://github.com/rajudandigam/agent-inspect/issues/152) | Sync pre-v7 pilot kit and adoption-evidence docs to 6.7.3 | External Pilot & Adoption |
-| [#163](https://github.com/rajudandigam/agent-inspect/issues/163) | Add standards tested-version and known-loss consistency check | Standards Evidence |
-| [#168](https://github.com/rajudandigam/agent-inspect/issues/168) | Add package README support-level and network-behavior consistency check | Contributor Experience — 2026 Q3 |
+| Issue | Title | Status / notes |
+| ----- | ----- | -------------- |
+| [#65](https://github.com/rajudandigam/agent-inspect/issues/65) | VS Code extension onboarding screenshots/GIF | `good first issue`, `status:ready` |
+| [#209](https://github.com/rajudandigam/agent-inspect/issues/209) | Complete the 6.18 cross-platform packed-consumer and root-subpath matrix | `community-owned`, `status:ready`, `difficulty:advanced` |
 
-## Current milestones
-
-| Milestone | Theme |
-| --------- | ----- |
-| External Pilot & Adoption | Pilot intake, retained CI evidence, Studio import walkthroughs |
-| 6.7.3 — Correctness & Portability | Cross-platform packed-consumer evidence, SQLite matrix, writer corpus |
-| Contributor Experience — 2026 Q3 | Templates, forms, docs hygiene, triage guides |
-| Standards Evidence | OTLP/OpenInference preservation, Collector recipe, MCP protocol-state |
-| Golden Path & Examples | Packed E2E, causal fixtures, Studio walkthroughs, adapter CI template |
-
-## Also open (not all good-first)
+## Blocked or gated (not ready to pick up)
 
 | Issue | Notes |
 | ----- | ----- |
-| [#66](https://github.com/rajudandigam/agent-inspect/issues/66) | VS Code: open sample trace command (blocked) |
-| [#100](https://github.com/rajudandigam/agent-inspect/issues/100) | CODEOWNERS (maintainer-owned) |
-| [#115](https://github.com/rajudandigam/agent-inspect/issues/115) | ADPA recipe (design-partner gated) |
+| [#66](https://github.com/rajudandigam/agent-inspect/issues/66) | VS Code: open sample trace command (`status:blocked`) |
+| [#115](https://github.com/rajudandigam/agent-inspect/issues/115) | ADPA recipe (`status:blocked`, design-partner gated) |
 
-Full pre-v7 evidence batch: [#151](https://github.com/rajudandigam/agent-inspect/issues/151)–[#169](https://github.com/rajudandigam/agent-inspect/issues/169). See [docs/community/CREATED-OSS-ISSUES-6.7.3-02.md](docs/community/CREATED-OSS-ISSUES-6.7.3-02.md).
+Historical pre-v7 batch record (`#151`–`#169`, closed): [docs/community/CREATED-OSS-ISSUES-6.7.3-02.md](docs/community/CREATED-OSS-ISSUES-6.7.3-02.md).
 
 ## Maintainer-owned (do not pick first)
 
