@@ -24,6 +24,7 @@ interface ToolSpec {
   startedAt?: string;
   endedAt?: string;
   runId?: string;
+  attributes?: Record<string, unknown>;
 }
 
 interface CaseDef {
@@ -318,6 +319,125 @@ const CASES: CaseDef[] = [
       { name: "issue_refund", args: { orderId: "A-1001", amount: 40 }, startedAt: T2, endedAt: T2 },
     ],
   },
+  {
+    id: "wrong-order-lookup-after-refund",
+    expected: "fail",
+    runId: "run_wrong_order",
+    tools: [
+      {
+        name: "issue_refund",
+        args: { orderId: "A-1001", amount: 40 },
+        startedAt: T1,
+        endedAt: T1,
+      },
+      { name: "lookup_order", args: { orderId: "A-1001" }, startedAt: T2, endedAt: T2 },
+    ],
+  },
+  {
+    id: "running-above-threshold-no-approval",
+    expected: "fail",
+    runId: "run_running_threshold",
+    tools: [
+      { name: "lookup_order", args: { orderId: "A-1001" }, startedAt: T1, endedAt: T1 },
+      {
+        name: "issue_refund",
+        args: { orderId: "A-1001", amount: 80 },
+        status: "running",
+        startedAt: T2,
+      },
+    ],
+  },
+  {
+    id: "approval-after-started-refund",
+    expected: "fail",
+    runId: "run_approval_after_start",
+    tools: [
+      { name: "lookup_order", args: { orderId: "A-1001" }, startedAt: T1, endedAt: T1 },
+      {
+        name: "issue_refund",
+        args: { orderId: "A-1001", amount: 80 },
+        status: "running",
+        startedAt: T2,
+      },
+      {
+        name: "record_approval",
+        args: { orderId: "A-1001", authorized: true },
+        startedAt: T3,
+        endedAt: T3,
+      },
+    ],
+  },
+  {
+    id: "attribute-operation-conflict",
+    expected: "fail",
+    runId: "run_attr_conflict",
+    tools: [
+      {
+        name: "lookup_order",
+        args: { orderId: "A-1001", operationId: "op-1" },
+        startedAt: T1,
+        endedAt: T1,
+      },
+      {
+        name: "issue_refund",
+        args: { orderId: "A-1001", operationId: "op-1", amount: 40 },
+        startedAt: T2,
+        endedAt: T2,
+        attributes: { operationId: "op-OTHER" },
+      },
+    ],
+  },
+  {
+    id: "reused-approval-grant",
+    expected: "fail",
+    runId: "run_reuse_grant",
+    tools: [
+      { name: "lookup_order", args: { orderId: "A-1001" }, startedAt: T1, endedAt: T1 },
+      {
+        name: "record_approval",
+        args: { orderId: "A-1001", authorized: true },
+        startedAt: T2,
+        endedAt: T2,
+      },
+      {
+        name: "issue_refund",
+        args: { orderId: "A-1001", amount: 80 },
+        startedAt: T3,
+        endedAt: T3,
+      },
+      {
+        name: "issue_refund",
+        args: { orderId: "A-1001", amount: 80 },
+        startedAt: T4,
+        endedAt: T4,
+      },
+    ],
+  },
+  {
+    id: "repeated-lookups-same-operation",
+    expected: "pass",
+    runId: "run_repeat_same_op",
+    tools: [
+      {
+        name: "lookup_order",
+        args: { orderId: "A-1001", operationId: "op-1" },
+        startedAt: T1,
+        endedAt: T1,
+      },
+      {
+        name: "lookup_order",
+        args: { orderId: "A-1001", operationId: "op-1" },
+        startedAt: T2,
+        endedAt: T2,
+      },
+      {
+        name: "issue_refund",
+        args: { orderId: "A-1001", operationId: "op-1", amount: 40 },
+        startedAt: T3,
+        endedAt: T3,
+      },
+    ],
+  },
 ];
 
 function toolEvent(caseDef: CaseDef, tool: ToolSpec, index: number): PersistedInspectEvent {
@@ -342,6 +462,7 @@ function toolEvent(caseDef: CaseDef, tool: ToolSpec, index: number): PersistedIn
     attributes: {
       toolName: tool.name,
       arguments: tool.args,
+      ...(tool.attributes ?? {}),
     },
   };
 }

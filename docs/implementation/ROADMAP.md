@@ -1,8 +1,8 @@
 # AgentInspect Canonical Roadmap (permanent)
 
-**Baseline:** `agent-inspect@6.31.57` (published)
-**Roadmap horizon:** **6.31.57** published; behavioral-testing sequence authorized; F2–F5 recipe-verifier P2 limits deferred; **6.32 retargeted to opt-in strict validation**; **V7 implementation authorized**
-**Status:** **6.31.57 published**; P5a F1 timeout-ledger in progress; partner issues #484/#437/#450 remain open; Jan Windows measurement is **historical** (completed; #209 untested cells remain); leave #496/#506 red while CI fails; **6.32.0 never published** (retargeted); **7.0 publication requires the V7 checklist**
+**Baseline:** `agent-inspect@6.31.58` (published)
+**Roadmap horizon:** **6.31.58** published; behavioral-testing sequence authorized; F3–F5 recipe-verifier P2 limits deferred; **6.32 retargeted to opt-in strict validation**; **V7 implementation authorized**
+**Status:** **6.31.58 published**; P5b F2 refund verifier in progress; partner issues #484/#437/#450 remain open; Jan Windows measurement is **historical** (completed; #209 untested cells remain); leave #496/#506 red while CI fails; **6.32.0 never published** (retargeted); **7.0 publication requires the V7 checklist**
 **Primary objective:** Local behavioral testing and debugging—share-safe artifacts, trustworthy declared checks, and per-action evidence—without schema 1.1, hosted SaaS, or fabricated external evidence
 **Persisted trace schema:** remains `1.0`
 **Package policy:** no new public packages without a separate decision
@@ -11,7 +11,7 @@
 **Named train:** `behavioral-testing-v7-sequence`
 **Active plan:** [active/NEXT-RELEASES.md](./active/NEXT-RELEASES.md)
 **Sequence decision:** [active/V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md)
-**Deferred limits:** [KNOWN-ISSUES — F2–F5](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations)
+**Deferred limits:** [KNOWN-ISSUES — F3–F5](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations)
 
 ---
 
