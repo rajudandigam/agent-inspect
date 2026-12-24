@@ -1,5 +1,5 @@
 # V7 readiness assessment
 
-**Status:** Not scheduled. Placeholder for the conditional major assessment described in [ROADMAP.md](./ROADMAP.md).
+**Status:** Superseded for implementation sequencing by [active/V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md) (2026-12-23).
 
-Do not start v7 implementation from this file. Fill only when maintainer readiness criteria in the permanent roadmap are actually evaluated.
+7.0 publication still requires the V7 migration, parity, and release checklist. Do not treat this placeholder as a current NO-GO.

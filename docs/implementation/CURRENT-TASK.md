@@ -2,15 +2,16 @@
 
 ```yaml
 executionMode: maintainer-reviewed
-namedTrain: residual-after-63146
-currentTrain: residual-after-63146
-trainStatus: "Published 6.31.52 (preserve explicit cache read/write token counts in OTLP JSON export; #594/#595/#596; 18/18 npm); #496/#506 left red"
-currentChunk: "none — post-6.31.52 residual"
-nextAction: "Track Task D review (@rodrigogaraujo follow-up PR + policy choice); partner acceptance (#484/#437/#450); leave #496/#506 red; #571 docs debt; no 6.32 without EVIDENCE_GATE."
+namedTrain: behavioral-testing-v7-sequence
+currentTrain: behavioral-testing-v7-sequence
+trainStatus: "Published 6.31.52; 0A sequence decision recorded; next = P1 sharing repair"
+currentChunk: "0A — sequence decision"
+nextAction: "P1 share/strict JSONL marker repair; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red; #571 docs debt remains for 0B."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
+sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
 deferredLimitations: docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations
-pendingManualGate: "EVIDENCE_GATE not approved — blocks 6.32.0; Indu v3; partner #484/#437; Frank PROPOSED-527 API decisions before a public acceptance surface"
+pendingManualGate: "EVIDENCE_GATE not approved — external conformance claims only; 7.0 publication requires the V7 checklist; partner #484/#437; Frank PROPOSED-527 API decisions before a public acceptance surface"
 worktreeIgnoreOnly:
   - .redstamp/
   - redstamp-proposal-issue-body.md
@@ -53,4 +54,4 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | #513 | draft parked (historical evidence URLs) |
 | #571 | open docs debt (contributor guides vs post-6.31.46) |
 | Partner #484 / #437 / #450 | open (#437 C/D/E fixtures landed; field decisions remain) |
-| 6.32 / v7 | blocked on EVIDENCE_GATE / NO-GO |
+| 6.32 / v7 | implementation authorized — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |

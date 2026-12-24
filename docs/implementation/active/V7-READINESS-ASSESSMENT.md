@@ -1,10 +1,12 @@
 # v7 readiness assessment (post-6.25)
 
-**Mode:** assessment only — do **not** implement v7 from this document alone.
+**Mode:** historical assessment. Current implementation authority is [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md) (2026-12-23).
 
-## Gates that must pass before any v7 implementation
+The post-6.25 gates below are retained as a dated record. They no longer block implementation of the behavioral-testing sequence. External retained-use claims remain unapproved.
 
-| Gate | Status |
+## Gates recorded at the post-6.25 assessment
+
+| Gate | Status at that assessment |
 | --- | --- |
 | `6.25.0` published; `6.25.x` maintenance posture clear | **met** — npm `6.25.0` (Trusted Publish 34698294028, 2026-09-12) |
 | Retained external-use evidence (maintainer pilots) | `BLOCKED_ON_EXTERNAL_EVIDENCE` |
@@ -18,5 +20,3 @@
 - No schema change proposal as a default.
 - No package removals in 6.x.
 - No fabricated adoption metrics.
-
-When the maintainer authorizes `ASSESS V7`, update this file with dated evidence links and a go/no-go recommendation.

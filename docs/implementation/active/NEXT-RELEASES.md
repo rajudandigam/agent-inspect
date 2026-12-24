@@ -2,8 +2,8 @@
 
 **Authority:** [../ROADMAP.md](../ROADMAP.md)
 **Baseline:** **published** `agent-inspect@6.31.52` (all 18)
-**Named train:** `residual-after-63146`
-**Program status:** Residuals **published** through **6.31.51** (6.31.49 Apurv MCP V2; 6.31.50 evidence CI HTML outcomes; 6.31.51 stability patch A–C + #592); partner acceptance open; **EVIDENCE_GATE not approved**; **V7_DECISION: NO-GO**; F1–F5 recipe-verifier P2 limits deferred ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
+**Named train:** `behavioral-testing-v7-sequence`
+**Program status:** Published **6.31.52**. Implementation of the local behavioral-testing sequence is authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). **EVIDENCE_GATE not approved** for external conformance claims. F1–F5 recipe-verifier P2 limits deferred ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
 
 ## Sequence
 
@@ -26,14 +26,14 @@
 17. **6.31.52** — OTLP JSON cache token counts (`gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_write.input_tokens` on `local`/`share`, omitted under `strict`; SemConv inventory + docs; #594 → #595 → #596 → Publish `50402754414`, 18/18 npm; MLflow 3.18.1 verified) — **published**
 18. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs debt; Indu v3 **blocked**; F1–F5 recipe-verifier qualification when selected; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
 19. **W22** — C10 Elastic / Collector Docker — credential/environment gated
-20. **6.32.0** — **BLOCKED_ON_EXTERNAL_EVIDENCE** ([EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md))
-21. **v7** — NO-GO
+20. **6.32.0** — retargeted to opt-in strict contract validation; Changeset after product and release checks ([V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); [EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md) now governs claims, not implementation)
+21. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
 
 ## Claim discipline
 
 - Synthetic verifier / stub controls ≠ actual Docker Collector or credentialed Elastic execution
 - N1–N7 shipped code ≠ F1–F5 recipe-verifier qualification ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
-- Do not open a Changeset for **6.32.0** without an approved worksheet
+- Do not open a Changeset for **6.32.0** until the 6.32 product and release checks pass. Do not treat missing partner worksheets as approval of external conformance claims.
 - Re-query the npm registry (not only GitHub tags) before each patch allocation
 - Email: artifact-first drafts only; no blast send
 - Issues, PRs, and collaboration remain open as usual
@@ -52,9 +52,10 @@
 ```text
 LAST_PUBLISHED_RELEASE: 6.31.52
 PENDING_PUBLISH: none
-ACTIVE: residual maintenance + partner acceptance; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-NEXT: no 6.32 without EVIDENCE_GATE; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); #571 docs debt; Jan Windows historical (completed); F1–F5 when selected
-V7_DECISION: NO-GO
+ACTIVE: behavioral-testing sequence; next P1 sharing repair; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+NEXT: 6.31.53 sharing; 6.32 opt-in strict validation after 6.31.x repairs; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); #571 docs debt; F1–F5 when selected
+V7_IMPLEMENTATION: authorized
+V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
 EVIDENCE_GATE: not approved
 ADOPTION_FREEZE: excluded
 ```
