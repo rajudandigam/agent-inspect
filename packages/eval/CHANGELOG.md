@@ -1,5 +1,15 @@
 # @agent-inspect/eval
 
+## 6.31.56
+
+### Patch Changes
+
+- d71c72c: Recover nested attempt identity for relationship facts, prefer valid direct fields, and report conflicting attempt numbers without inventing an edge.
+- Updated dependencies [d71c72c]
+  - agent-inspect@6.31.56
+  - @agent-inspect/guardrails@6.31.56
+  - @agent-inspect/circuit@6.31.56
+
 ## 6.31.55
 
 ### Patch Changes
