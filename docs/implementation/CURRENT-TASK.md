@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.31.52; P1 share/strict marker repair implemented; next = P1b HTML sidecar"
-currentChunk: "P1 — share/strict JSONL marker repair"
-nextAction: "Land P1, then P1b custom HTML sidecar identity; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red; #571 docs debt remains for 0B."
+trainStatus: "Published 6.31.53; P1b custom HTML sidecar identity implemented; next = 0B public docs"
+currentChunk: "P1b — custom HTML sidecar identity"
+nextAction: "Land and publish P1b, then 0B public docs / PR 601; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red; #571 docs debt remains for 0B."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -43,6 +43,7 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | Evidence HTML | **6.31.50** | evidence CI HTML outcomes (#587 → #588 → Publish 49172030297); post-release #589/#590/#592/#500/#532/#563 |
 | Stability A–C + E | **6.31.51** | repeated gate flags (`473dd521`), per-run gate thresholds (`77e24224`), truthful view `unknown` status (`3ce8702a`), #592 LangChain 1.x (`889cd617`); #593 → Publish `50390234901` (18/18 npm) |
 | OTLP cache tokens | **6.31.52** | preserve explicit `cached` / `cacheWrite` in OTLP JSON on `local`/`share` (omitted under `strict`), update SemConv inventory + docs; #594 → #595 → #596 → Publish `50402754414` (18/18 npm; MLflow 3.18.1 + post-publish npm verified) |
+| Share/strict markers | **6.31.53** | replace checksum-valid IBANs and private home paths on share/strict derived copies; #604 → #605 → Publish `51519451979` (18/18 npm) |
 
 ## Residual queue
 

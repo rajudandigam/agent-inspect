@@ -20,6 +20,7 @@ npx agent-inspect bundle <runId> --out ./my-bundle --json
 # Formats
 npx agent-inspect bundle <runId> --format directory --out ./my-bundle
 npx agent-inspect bundle <runId> --format html --out ./evidence-html
+npx agent-inspect bundle <runId> --format html --out ./review-copy.html
 npx agent-inspect bundle <runId> --format zip --out ./my-bundle.zip
 
 # Integrity check (Evidence v2 directory)
@@ -31,7 +32,7 @@ When a workspace exists, default output goes under `.agent-inspect/bundles/`.
 ## Bundle layout
 
 ```text
-evidence.html              # offline Evidence v2 report (primary review surface)
+evidence.html              # default offline Evidence v2 report (custom --out *.html keeps that basename)
 evidence.json              # Evidence v2 manifest + SHA-256 file hashes
 trace.html                 # offline HTML (index for multi-run)
 trace.jsonl                # redacted JSONL copy

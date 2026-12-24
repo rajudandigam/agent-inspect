@@ -946,8 +946,8 @@ Options:
 - `--session <session-id>` — bundle all runs in a session
 - `--since <duration>` — bundle runs with activity since a window (e.g. `24h`, `7d`)
 - `--profile <profile>` — `local`, `share` (default), or `strict` redaction for exported copies (`--redaction-profile` is the canonical alias)
-- `--format <format>` — `directory` (default), `html` (evidence.html + evidence.json sidecar), or `zip` (local archive)
-- `--out <path>` — output directory, `.html` path, or `.zip` path; directory mode still strips a bare `.zip` suffix to a folder (`--output` is the canonical alias)
+- `--format <format>` — `directory` (default), `html` (evidence.html + evidence.json sidecar, or a custom `.html` basename recorded in that sidecar), or `zip` (local archive)
+- `--out <path>` — output directory, `.html` path, or `.zip` path; directory mode still strips a bare `.zip` suffix to a folder (`--output` is the canonical alias). Custom HTML names must be a safe `.html` basename, and the command refuses to overwrite an existing sidecar.
 - `--allow-unsafe` — write bundle even when verify-safe reports UNSAFE
 - `--json` — print deterministic JSON manifest
 
@@ -965,7 +965,7 @@ Open a verified local Evidence HTML file in the platform browser (no network):
 agent-inspect bundle open <path> [--skip-verify] [--json]
 ```
 
-`<path>` may be an Evidence directory or an `evidence.html` file. Verify runs first unless `--skip-verify` is set. If the OS cannot open a browser, the command prints the local file path as a fallback and does not upload anything.
+`<path>` may be an Evidence directory or an Evidence `.html` file, including a custom HTML basename recorded in the sidecar. Verify runs first unless `--skip-verify` is set. If the OS cannot open a browser, the command prints the local file path as a fallback and does not upload anything.
 
 Output includes `trace.html`, `trace.jsonl`, `summary.md`, `metadata.json`, `check-results.json`, `redaction-report.json`, and `assets/runs/` mirrors for multi-run bundles.
 

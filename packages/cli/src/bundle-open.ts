@@ -1,10 +1,12 @@
-import { access, readFile, stat } from "node:fs/promises";
+import { access, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { verifyEvidenceDirectory } from "@agent-inspect/core/advanced";
 
 import { openInDefaultBrowser } from "./browser-open.js";
+
+const EVIDENCE_HTML_FILENAME = "evidence.html";
 
 export interface BundleOpenCommandOptions {
   json?: boolean;
@@ -15,21 +17,48 @@ function writeJson(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
+async function isRegularFile(target: string): Promise<boolean> {
+  try {
+    return (await stat(target)).isFile();
+  } catch {
+    return false;
+  }
+}
+
 async function resolveHtmlPath(root: string): Promise<string> {
-  const candidates = [
-    path.join(root, "evidence.html"),
-    root.toLowerCase().endsWith(".html") ? root : "",
-  ].filter(Boolean);
-  for (const candidate of candidates) {
-    try {
-      const info = await stat(candidate);
-      if (info.isFile()) return candidate;
-    } catch {
-      // try next
+  if (root.toLowerCase().endsWith(".html") && (await isRegularFile(root))) {
+    return root;
+  }
+
+  const defaultHtml = path.join(root, EVIDENCE_HTML_FILENAME);
+  if (await isRegularFile(defaultHtml)) {
+    return defaultHtml;
+  }
+
+  const htmlFiles: string[] = [];
+  try {
+    const names = await readdir(root);
+    for (const name of names.sort((a, b) => a.localeCompare(b))) {
+      if (!name.toLowerCase().endsWith(".html")) continue;
+      const candidate = path.join(root, name);
+      if (await isRegularFile(candidate)) {
+        htmlFiles.push(candidate);
+      }
     }
+  } catch {
+    // Directory listing failure is reported as a missing HTML file below.
+  }
+
+  if (htmlFiles.length === 1 && htmlFiles[0] !== undefined) {
+    return htmlFiles[0];
+  }
+  if (htmlFiles.length > 1) {
+    throw new Error(
+      `Multiple HTML files found under ${root}. Pass the specific .html path.`,
+    );
   }
   throw new Error(
-    `No evidence.html found under ${root}. Pass a bundle directory or .html path.`,
+    `No Evidence HTML found under ${root}. Pass a bundle directory or .html path.`,
   );
 }
 
@@ -55,10 +84,12 @@ export async function bundleOpenCommand(
   }
 
   let verifyRoot = root;
+  let explicitHtmlPath: string | undefined;
   try {
     const info = await stat(root);
     if (info.isFile() && root.toLowerCase().endsWith(".html")) {
       verifyRoot = path.dirname(root);
+      explicitHtmlPath = root;
     }
   } catch {
     // handled above
@@ -92,12 +123,7 @@ export async function bundleOpenCommand(
 
   let htmlPath: string;
   try {
-    htmlPath = await resolveHtmlPath(
-      root.toLowerCase().endsWith(".html") ? path.dirname(root) : root,
-    );
-    if (root.toLowerCase().endsWith(".html")) {
-      htmlPath = root;
-    }
+    htmlPath = explicitHtmlPath ?? (await resolveHtmlPath(root));
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (options.json) {

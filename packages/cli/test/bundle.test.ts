@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -271,6 +271,88 @@ describe("bundle command", () => {
     expect(existsSync(path.join(outputDir, "evidence.html"))).toBe(true);
     expect(existsSync(path.join(outputDir, "evidence.json"))).toBe(true);
     expect(existsSync(path.join(outputDir, "metadata.json"))).toBe(false);
+    await bundleVerifyCommand(outputDir, { json: true });
+    expect(process.exitCode ?? 0).toBe(0);
+  });
+
+  it("records a custom HTML filename in the sidecar manifest and verifies the containing directory", async () => {
+    await writeTrace(tmp, "run-bundle-html-custom.jsonl", [
+      event("event-a", { runId: "run-bundle-html-custom" }),
+    ]);
+    const htmlDir = path.join(tmp, "html-custom");
+    await mkdir(htmlDir, { recursive: true });
+    const htmlPath = path.join(htmlDir, "review copy.html");
+    await bundleCommand("run-bundle-html-custom", {
+      dir: tmp,
+      out: htmlPath,
+      format: "html",
+      json: true,
+    });
+    expect(process.exitCode ?? 0).toBe(0);
+    expect(existsSync(htmlPath)).toBe(true);
+    expect(existsSync(path.join(htmlDir, "evidence.html"))).toBe(false);
+    const manifest = JSON.parse(await readFile(path.join(htmlDir, "evidence.json"), "utf-8")) as {
+      files: { path: string }[];
+    };
+    expect(manifest.files.map((file) => file.path)).toEqual(["review copy.html"]);
+
+    await bundleVerifyCommand(htmlDir, { json: true });
+    expect(process.exitCode ?? 0).toBe(0);
+
+    process.exitCode = 0;
+    await bundleCommand("run-bundle-html-custom", {
+      dir: tmp,
+      out: htmlPath,
+      format: "html",
+      json: true,
+    });
+    expect(process.exitCode).toBe(1);
+    expect(await readFile(path.join(htmlDir, "evidence.json"), "utf-8")).toContain("review copy.html");
+
+    const originalHtml = await readFile(htmlPath, "utf-8");
+    process.exitCode = 0;
+    await rm(htmlPath);
+    await bundleVerifyCommand(htmlDir, { json: true });
+    expect(process.exitCode).toBe(1);
+    const missing = JSON.parse(String(logSpy.mock.calls.at(-1)?.[0])) as {
+      ok: boolean;
+      issues: { code: string }[];
+    };
+    expect(missing.ok).toBe(false);
+    expect(missing.issues.some((issue) => issue.code === "file_missing")).toBe(true);
+    await writeFile(htmlPath, originalHtml, "utf-8");
+
+    process.exitCode = 0;
+    await writeFile(htmlPath, `${originalHtml}\n`, "utf-8");
+    await bundleVerifyCommand(htmlDir);
+    expect(process.exitCode).toBe(1);
+
+    process.exitCode = 0;
+    await writeFile(path.join(htmlDir, "extra.txt"), "unexpected\n", "utf-8");
+    await bundleVerifyCommand(htmlDir, { json: true });
+    const unexpected = JSON.parse(String(logSpy.mock.calls.at(-1)?.[0])) as {
+      ok: boolean;
+      issues: { code: string }[];
+    };
+    expect(unexpected.ok).toBe(false);
+    expect(unexpected.issues.some((issue) => issue.code === "file_unexpected")).toBe(true);
+  });
+
+  it("refuses unsupported custom HTML names before writing a sidecar", async () => {
+    await writeTrace(tmp, "run-bundle-html-bad.jsonl", [
+      event("event-a", { runId: "run-bundle-html-bad" }),
+    ]);
+    const badDir = path.join(tmp, "html-bad");
+    await mkdir(badDir, { recursive: true });
+    await bundleCommand("run-bundle-html-bad", {
+      dir: tmp,
+      out: path.join(badDir, ".html"),
+      format: "html",
+      json: true,
+    });
+    expect(process.exitCode).toBe(1);
+    expect(existsSync(path.join(badDir, "evidence.json"))).toBe(false);
+    expect(existsSync(path.join(badDir, ".html"))).toBe(false);
   });
 
   it.each(["share", "strict"] as const)(
@@ -451,6 +533,56 @@ describe.skipIf(!builtCliHasBundleCommand)("built bundle CLI", () => {
       expect(derived).not.toContain(iban);
       expect(derived).not.toContain("ExampleQA");
       expect(derived).toContain("PUBLIC-FIXTURE");
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("writes a custom HTML basename that the built CLI can verify", async () => {
+    const tmp = await mkdtemp(path.join(os.tmpdir(), "agent-inspect-bundle-built-html-"));
+    try {
+      const runId = "run-bundle-built-html";
+      await writeFile(
+        path.join(tmp, `${runId}.jsonl`),
+        jsonl(event("event-a", { runId })),
+        "utf-8",
+      );
+      const htmlDir = path.join(tmp, "html-out");
+      await mkdir(htmlDir, { recursive: true });
+      const htmlPath = path.join(htmlDir, "review copy.html");
+      const write = spawnSync(
+        process.execPath,
+        [
+          cliDist,
+          "bundle",
+          runId,
+          "--dir",
+          tmp,
+          "--out",
+          htmlPath,
+          "--format",
+          "html",
+          "--json",
+        ],
+        { encoding: "utf-8", env: { ...process.env, NODE_OPTIONS: "" } },
+      );
+      expect(write.error, write.stderr).toBeUndefined();
+      expect(write.status, `${write.stdout}\n${write.stderr}`).toBe(0);
+      expect(existsSync(htmlPath)).toBe(true);
+      const manifest = JSON.parse(readFileSync(path.join(htmlDir, "evidence.json"), "utf-8")) as {
+        files: { path: string }[];
+      };
+      expect(manifest.files.map((file) => file.path)).toEqual(["review copy.html"]);
+
+      const verify = spawnSync(
+        process.execPath,
+        [cliDist, "bundle", "verify", htmlDir, "--json"],
+        { encoding: "utf-8", env: { ...process.env, NODE_OPTIONS: "" } },
+      );
+      expect(verify.error, verify.stderr).toBeUndefined();
+      expect(verify.status, `${verify.stdout}\n${verify.stderr}`).toBe(0);
+      const payload = JSON.parse(verify.stdout) as { ok: boolean };
+      expect(payload.ok).toBe(true);
     } finally {
       await rm(tmp, { recursive: true, force: true });
     }
