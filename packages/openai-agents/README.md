@@ -27,17 +27,17 @@ npm install agent-inspect @agent-inspect/openai-agents @openai/agents
 
 ```ts
 import { Agent, run, setTraceProcessors } from "@openai/agents";
-import { agentInspectOpenAiAgents } from "@agent-inspect/openai-agents";
+import { agentInspectProcessor } from "@agent-inspect/openai-agents";
 
 setTraceProcessors([
-  agentInspectOpenAiAgents({ traceDir: ".agent-inspect" }),
+  agentInspectProcessor({ traceDir: ".agent-inspect" }),
 ]);
 
 const agent = new Agent({ name: "demo", tools: [] });
 await run(agent, "hello");
 ```
 
-Use **`setTraceProcessors` replacement** for local-only mode. Avoid `addTraceProcessor()` if you need to disable default exporters.
+Use **`setTraceProcessors` replacement** for local-only mode. Avoid `addTraceProcessor()` if you need to disable default exporters. Importing `agentInspectProcessor()` does not register it and does not make a remote request. Runnable local callback copy: [packages/openai-agents/examples/readme-example.mjs](https://github.com/rajudandigam/agent-inspect/blob/main/packages/openai-agents/examples/readme-example.mjs).
 
 ## Privacy
 
@@ -51,7 +51,7 @@ Use **`setTraceProcessors` replacement** for local-only mode. Avoid `addTracePro
 
 | Export | Purpose |
 | ------ | ------- |
-| `agentInspectOpenAiAgents(options)` | `TracingProcessor` for local persistence |
+| `agentInspectProcessor(options)` | `TracingProcessor` for local persistence |
 | `getDiagnostics()` | Warnings for misconfiguration plus resolved capture mode and preview counters |
 
 ## CLI

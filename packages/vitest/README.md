@@ -29,14 +29,29 @@ npm install agent-inspect @agent-inspect/vitest vitest
 ```ts
 // vitest.config.ts
 import { defineConfig } from "vitest/config";
-import agentInspectReporter from "@agent-inspect/vitest";
+import { createAgentInspectVitestReporter } from "@agent-inspect/vitest";
 
 export default defineConfig({
   test: {
-    reporters: ["default", agentInspectReporter({ traceDir: ".agent-inspect" })],
+    reporters: [
+      "default",
+      createAgentInspectVitestReporter({
+        artifactDir: ".agent-inspect/vitest-artifacts",
+        resolveTrace: (test) => {
+          const name = typeof test === "object" && test !== null && "name" in test
+            ? String(test.name)
+            : "";
+          return name === "missing lookup"
+            ? { runId: "run-lookup", tracePath: ".agent-inspect/run.jsonl" }
+            : undefined;
+        },
+      }),
+    ],
   },
 });
 ```
+
+The reporter associates traces only through `resolveTrace` or explicit task metadata. A failing test named `missing lookup` owns that artifact.
 
 ## Experimental matchers
 
@@ -46,9 +61,11 @@ import { agentInspectVitestMatchers } from "@agent-inspect/vitest";
 
 expect.extend(agentInspectVitestMatchers);
 
-expect(read).toPassTraceContract(contract);
-expect(read).toHaveRequiredTool("lookup_orders");
+expect({ read }).toPassTraceContract(contract);
+expect({ read }).toHaveRequiredTool("lookup");
 ```
+
+Runnable copies: [packages/vitest/examples/readme-example.mjs](https://github.com/rajudandigam/agent-inspect/blob/main/packages/vitest/examples/readme-example.mjs).
 
 There is no `expectTrace(...).toSatisfyTraceContract` helper — use the matchers above.
 
@@ -59,7 +76,7 @@ There is no `expectTrace(...).toSatisfyTraceContract` helper — use the matcher
 
 ## API
 
-- Default export: Vitest reporter factory
+- `createAgentInspectVitestReporter` — named reporter factory
 - `agentInspectVitestMatchers` — Experimental
 
 ## CLI
@@ -79,7 +96,7 @@ After failure: `npx agent-inspect report <run-id>`
 
 ## Troubleshooting
 
-- **No artifact:** Ensure trace was written during test and reporter `traceDir` matches
+- **No artifact:** Ensure `resolveTrace` returns the failing test's local trace path and `artifactDir` is writable
 - **Original errors preserved:** Reporter does not swallow Vitest failures
 
 ## Version

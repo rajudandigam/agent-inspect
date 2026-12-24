@@ -26,8 +26,17 @@ npm install @agent-inspect/guardrails
 ```ts
 import { runGuardrails } from "@agent-inspect/guardrails";
 
-const result = runGuardrails(traceEvents, { rules: [/* ... */] });
+const result = runGuardrails(
+  { text: "Refunds are available within 30 days." },
+  {
+    rules: ["guardrail.banned-phrase"],
+    bannedPhrase: { phrases: ["delete all data"] },
+  },
+);
+if (!result.ok) process.exitCode = 1;
 ```
+
+Runnable copies: [packages/guardrails/examples/readme-example.mjs](https://github.com/rajudandigam/agent-inspect/blob/main/packages/guardrails/examples/readme-example.mjs). Change the text to include `delete all data` (`--banned`) and expect `guardrail.banned-phrase` with exit `1`.
 
 ## Privacy
 

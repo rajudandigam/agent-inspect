@@ -9,14 +9,14 @@ baselineVersion: "6.31.54"
 publishedVersion: "6.31.54"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.31.54; 0B public docs in progress; next = P2 executable examples; Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.31.54; 0B landed; P2 executable examples in progress; next = publish 6.31.55 then P3; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
-branch: "docs/v7-0b-public-docs"
-currentChunk: "0B — public docs, PR 601 review, website regeneration"
-lastConfirmedCommit: "222d674ef9810a02c6353cb88db60d97ed6aef79"
-lastValidationLevel: "PR #606 CI 51526806716 + PR #607 CI 51529101246 + Publish 51530069827 success; 18/18 npm at 6.31.54 with provenance"
-nextAction: "Land 0B public docs; leave PR 601 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
+branch: "fix/p2-executable-examples"
+currentChunk: "P2 — executable installed-package examples"
+lastConfirmedCommit: "6b20e89727315cd8b199f8dbe2f4a15e9c25958e"
+lastValidationLevel: "P2 local: focused 13 tests; serial 329/2662; docs:check; website:check 42/3134; recipes 66; packed candidate examples; pack:smoke OK. 0B PR #608 CI 51535412611 success; Publish 51530069827 18/18 npm at 6.31.54"
+nextAction: "Land P2 examples; publish 6.31.55; leave PR 601 unmerged; start P3; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -36,7 +36,7 @@ githubIssues:
   "492": "closed — timeout-ledger recipe + saved probes shipped 6.31.27–6.31.29"
   "450": "open — W09 permission granted; partner Revera pending"
   "437": "open — W20A receipt/idempotency; C/D/E conformance fixtures landed via #579; field decisions remain"
-  "571": "open — contributor guides still cite 6.7.x / freeze language; docs debt after 6.31.48"
+  "571": "open — 0B landed contributor-guide reconcile; leave open pending maintainer close"
 canonicalRoadmap: "docs/implementation/ROADMAP.md"
 activePlan: "docs/implementation/active/NEXT-RELEASES.md"
 completedChunks:
@@ -89,8 +89,8 @@ completedChunks:
   - "6.31.52 OTLP JSON cache token counts (#594 → #595 → #596 → Publish 50402754414; 18/18 npm; MLflow 3.18.1 verified)"
   - "6.31.53 share/strict IBAN and private home-path repair (#604 → #605 → Publish 51519451979; 18/18 npm)"
   - "6.31.54 custom HTML sidecar identity (#606 → #607 → Publish 51530069827; 18/18 npm)"
+  - "0B public docs and #601 review (PR #608; PR 601 left unmerged)"
 queuedChunks:
-  - "0B public docs and #601 review"
   - "P2 executable installed-package examples"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
@@ -118,15 +118,16 @@ amendments:
   - "2026-12-23 0A sequence decision: implement local behavioral-testing sequence; 6.32 retargeted to opt-in contract validation; EVIDENCE_GATE remains unapproved for external claims"
   - "2026-12-23 6.31.53 published (Trusted Publish 51519451979, PR #604, Version Packages PR #605, SHA f02126760a83ee383cc9dcdda4e41e6d71a512f5; 18/18 npm verified); share/strict IBAN and private home-path repair"
   - "2026-12-24 6.31.54 published (Trusted Publish 51530069827, PR #606, Version Packages PR #607, SHA 222d674ef9810a02c6353cb88db60d97ed6aef79; 18/18 npm verified); custom HTML sidecar identity"
-  - "2026-12-24 0B public docs reconcile in progress; PR 601 left unmerged; Vercel preview on 601 remains authorization-required"
+  - "2026-12-24 0B public docs reconcile landed (PR #608); PR 601 left unmerged; Vercel preview on 601 remains authorization-required"
+  - "2026-12-24 P2 executable package examples in progress on fix/p2-executable-examples"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
   LAST_PUBLISHED_RELEASE: 6.31.54
   PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence; 0B public docs in progress; next P2 executable examples; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: 0B public docs; P2 examples; 6.32 opt-in strict validation after 6.31.x repairs; F1–F5 when selected
+  ACTIVE: behavioral-testing sequence; 0B landed; P2 executable examples in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: P2 examples; publish 6.31.55; P3 retry identity; 6.32 opt-in strict validation after 6.31.x repairs; F1–F5 when selected
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved

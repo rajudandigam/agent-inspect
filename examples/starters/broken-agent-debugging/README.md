@@ -40,9 +40,14 @@ S03 missing-endpoint: non-pass
 S04 forbidden-search-docs: fail
 S05 same-answer-different-path: pass
 S06 repeated-retrieve: pass
+S07 skipped-retrieve: fail
 ```
 
 S06 passes on purpose: a second `retrieve_policy` after the first is still retrieve-before-answer. Duplicate retrieval is **not** the wrong path by itself; the regression fails on generate-before-retrieve, forbidden `search_docs`, and the recorded failed outcome.
+
+S07 is a separate skipped-retrieval control: the same final answer with no `retrieve_policy` call fails `tool.usage`. It is not the repeated-retrieval case.
+
+The in-repo `package.json` keeps `"agent-inspect": "workspace:*"`. The `6.31.54` pin below is only for a copied standalone install.
 
 ## Run
 
