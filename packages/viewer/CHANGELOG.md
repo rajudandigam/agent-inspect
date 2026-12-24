@@ -1,5 +1,13 @@
 # @agent-inspect/viewer
 
+## 6.31.58
+
+### Patch Changes
+
+- 3945ef9: Require same-run request identity and a successful post-action observation before timeout-ledger `pass`/`landed`.
+- Updated dependencies [3945ef9]
+  - agent-inspect@6.31.58
+
 ## 6.31.57
 
 ### Patch Changes
