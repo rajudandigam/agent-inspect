@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.31.52; 0A sequence decision recorded; next = P1 sharing repair"
-currentChunk: "0A — sequence decision"
-nextAction: "P1 share/strict JSONL marker repair; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red; #571 docs debt remains for 0B."
+trainStatus: "Published 6.31.52; P1 share/strict marker repair implemented; next = P1b HTML sidecar"
+currentChunk: "P1 — share/strict JSONL marker repair"
+nextAction: "Land P1, then P1b custom HTML sidecar identity; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red; #571 docs debt remains for 0B."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
