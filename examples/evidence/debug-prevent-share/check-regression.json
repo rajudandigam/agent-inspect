@@ -11,7 +11,7 @@
       ],
       "evidence": [
         {
-          "eventId": "step_umQ3bhClrT",
+          "eventId": "step_2DlC_M8c9t",
           "kind": "OUTCOME",
           "name": "policyShown",
           "path": "outcome.policyShown",
@@ -33,7 +33,7 @@
       "actual": "search_docs",
       "evidence": [
         {
-          "eventId": "step_59qh1YUoEb_started",
+          "eventId": "step_icffgThy7l_started",
           "kind": "TOOL",
           "name": "tool:search_docs",
           "runId": "demo-regression",
