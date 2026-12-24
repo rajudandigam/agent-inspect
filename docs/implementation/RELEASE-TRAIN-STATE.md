@@ -5,8 +5,8 @@
 > **Canonical roadmap:** [ROADMAP.md](./ROADMAP.md)
 
 ```yaml
-baselineVersion: "6.31.53"
-publishedVersion: "6.31.53"
+baselineVersion: "6.31.54"
+publishedVersion: "6.31.54"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
 trainStatus: "Published 6.31.53; P1b custom HTML sidecar identity implemented; next = 0B public docs; Task D review-only; #496/#506 left red"

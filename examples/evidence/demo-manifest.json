@@ -1,7 +1,7 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "generator": "scripts/demo-generate.mjs",
-  "packageVersion": "6.31.53",
+  "packageVersion": "6.31.54",
   "samples": [
     {
       "id": "moderate-agent",

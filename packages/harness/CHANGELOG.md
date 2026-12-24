@@ -1,5 +1,12 @@
 # @agent-inspect/harness
 
+## 6.31.54
+
+### Patch Changes
+
+- Updated dependencies [41f58a2]
+  - agent-inspect@6.31.54
+
 ## 6.31.53
 
 ### Patch Changes
