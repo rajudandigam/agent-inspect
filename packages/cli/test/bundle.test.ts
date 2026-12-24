@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
@@ -11,6 +12,7 @@ import { resolveRedactionProfile } from "@agent-inspect/core/advanced";
 import { createRedactionProfile } from "@agent-inspect/redact";
 
 import { bundleCommand } from "../src/bundle.js";
+import { bundleVerifyCommand } from "../src/bundle-verify.js";
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testDir, "../../..");
@@ -271,6 +273,130 @@ describe("bundle command", () => {
     expect(existsSync(path.join(outputDir, "metadata.json"))).toBe(false);
   });
 
+  it.each(["share", "strict"] as const)(
+    "removes IBAN and private home-path markers from %s directory, zip, and html bundles",
+    async (profile) => {
+      const iban = "IT60X0542811101000000123456";
+      const windowsPath = "C:\\Users\\ExampleQA\\test-docs\\sample.txt";
+      const unixPath = "/Users/ExampleQA/test-docs/sample.txt";
+      const homePath = "/home/ExampleQA/docs/note.txt";
+      const label = "PUBLIC-FIXTURE";
+      const runId = `run-bundle-markers-${profile}`;
+      const tracePath = path.join(tmp, `${runId}.jsonl`);
+      const source = jsonl(
+        event("event-lookup", {
+          runId,
+          name: "lookup",
+          attributes: {
+            beneficiaryIban: iban,
+            sourcePath: windowsPath,
+            apiKey: "TEST_ONLY_DO_NOT_KEEP",
+            label,
+          },
+        }),
+        event("event-emit", {
+          runId,
+          name: "emit",
+          error: { message: `wrote ${homePath}`, name: "Error" },
+          attributes: {
+            unixPath,
+            label,
+          },
+        }),
+      );
+      await writeFile(tracePath, source, "utf-8");
+      const before = createHash("sha256").update(source).digest("hex");
+
+      const outputDir = path.join(tmp, `bundle-markers-${profile}`);
+      await bundleCommand(runId, {
+        dir: tmp,
+        out: outputDir,
+        profile,
+        json: true,
+      });
+      expect(process.exitCode ?? 0).toBe(0);
+      const payload = JSON.parse(String(logSpy.mock.calls.at(-1)?.[0])) as {
+        ok: boolean;
+        checks?: { aggregateStatus?: string };
+      };
+      expect(payload.ok).toBe(true);
+      expect(["SAFE", "SAFE WITH WARNINGS"]).toContain(payload.checks?.aggregateStatus);
+
+      const after = createHash("sha256")
+        .update(await readFile(tracePath, "utf-8"))
+        .digest("hex");
+      expect(after).toBe(before);
+      expect(await readFile(tracePath, "utf-8")).toContain(iban);
+      expect(await readFile(tracePath, "utf-8")).toContain("ExampleQA");
+
+      const derived = await readTreeText(outputDir);
+      expect(derived).not.toContain(iban);
+      expect(derived).not.toContain("ExampleQA");
+      expect(derived).not.toContain("TEST_ONLY_DO_NOT_KEEP");
+      expect(derived).toContain(label);
+      expect(derived).toContain("event-lookup");
+      expect(derived).toContain("event-emit");
+      const packedJsonl = await readFile(path.join(outputDir, "trace.jsonl"), "utf-8");
+      const assetJsonl = await readFile(
+        path.join(outputDir, "assets", "runs", `${runId}.jsonl`),
+        "utf-8",
+      );
+      expect(packedJsonl).toContain(label);
+      expect(assetJsonl).toContain(label);
+      expect(packedJsonl).toContain("event-lookup");
+      expect(assetJsonl).toContain("event-emit");
+      expect(existsSync(path.join(outputDir, "evidence.json"))).toBe(true);
+      expect(await readFile(path.join(outputDir, "trace.html"), "utf-8")).not.toContain(iban);
+
+      await bundleVerifyCommand(outputDir, { json: true });
+      expect(process.exitCode ?? 0).toBe(0);
+      const verified = JSON.parse(String(logSpy.mock.calls.at(-1)?.[0])) as {
+        ok: boolean;
+        status: string;
+      };
+      expect(verified.ok).toBe(true);
+      expect(verified.status).toBe("pass");
+
+      await writeFile(path.join(outputDir, "trace.jsonl"), `${packedJsonl}\n`, "utf-8");
+      await bundleVerifyCommand(outputDir);
+      expect(process.exitCode).toBe(1);
+
+      process.exitCode = 0;
+      const zipPath = path.join(tmp, `bundle-markers-${profile}.zip`);
+      await bundleCommand(runId, {
+        dir: tmp,
+        out: zipPath,
+        profile,
+        format: "zip",
+        json: true,
+      });
+      expect(process.exitCode ?? 0).toBe(0);
+      const zipText = readFileSync(zipPath).toString("utf8");
+      expect(zipText).not.toContain(iban);
+      expect(zipText).not.toContain("ExampleQA");
+      expect(zipText).toContain(label);
+      expect(zipText).toContain("event-lookup");
+
+      process.exitCode = 0;
+      const htmlDir = path.join(tmp, `bundle-markers-html-${profile}`);
+      await bundleCommand(runId, {
+        dir: tmp,
+        out: htmlDir,
+        profile,
+        format: "html",
+        json: true,
+      });
+      expect(process.exitCode ?? 0).toBe(0);
+      const htmlTree = await readTreeText(htmlDir);
+      expect(htmlTree).not.toContain(iban);
+      expect(htmlTree).not.toContain("ExampleQA");
+      expect(existsSync(path.join(htmlDir, "evidence.html"))).toBe(true);
+      expect(existsSync(path.join(htmlDir, "evidence.json"))).toBe(true);
+      await bundleVerifyCommand(htmlDir, { json: true });
+      expect(process.exitCode ?? 0).toBe(0);
+    },
+  );
+
   it("writes zip format archive", async () => {
     await writeTrace(tmp, "run-bundle-zipfmt.jsonl", [
       event("event-a", { runId: "run-bundle-zipfmt" }),
@@ -292,5 +418,41 @@ describe("bundle command", () => {
 describe.skipIf(!builtCliHasBundleCommand)("built bundle CLI", () => {
   it("includes bundle command in dist", () => {
     expect(builtCliHasBundleCommand).toBe(true);
+  });
+
+  it("removes share markers from a built directory bundle", async () => {
+    const tmp = await mkdtemp(path.join(os.tmpdir(), "agent-inspect-bundle-built-"));
+    try {
+      const iban = "IT60X0542811101000000123456";
+      const runId = "run-bundle-built-markers";
+      await writeFile(
+        path.join(tmp, `${runId}.jsonl`),
+        jsonl(
+          event("event-lookup", {
+            runId,
+            attributes: {
+              beneficiaryIban: iban,
+              sourcePath: "C:\\Users\\ExampleQA\\test-docs\\sample.txt",
+              label: "PUBLIC-FIXTURE",
+            },
+          }),
+        ),
+        "utf-8",
+      );
+      const out = path.join(tmp, "out");
+      const child = spawnSync(
+        process.execPath,
+        [cliDist, "bundle", runId, "--dir", tmp, "--out", out, "--profile", "share", "--json"],
+        { encoding: "utf-8", env: { ...process.env, NODE_OPTIONS: "" } },
+      );
+      expect(child.error, child.stderr).toBeUndefined();
+      expect(child.status, `${child.stdout}\n${child.stderr}`).toBe(0);
+      const derived = await readFile(path.join(out, "trace.jsonl"), "utf-8");
+      expect(derived).not.toContain(iban);
+      expect(derived).not.toContain("ExampleQA");
+      expect(derived).toContain("PUBLIC-FIXTURE");
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
   });
 });

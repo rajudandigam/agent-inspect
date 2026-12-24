@@ -52,8 +52,8 @@
 ```text
 LAST_PUBLISHED_RELEASE: 6.31.52
 PENDING_PUBLISH: none
-ACTIVE: behavioral-testing sequence; next P1 sharing repair; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-NEXT: 6.31.53 sharing; 6.32 opt-in strict validation after 6.31.x repairs; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); #571 docs debt; F1–F5 when selected
+ACTIVE: behavioral-testing sequence; P1 sharing repair implemented; next P1b HTML sidecar; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+NEXT: 6.31.53 sharing publication after P1 lands; P1b HTML sidecar; 6.32 opt-in strict validation after 6.31.x repairs; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527); #571 docs debt; F1–F5 when selected
 V7_IMPLEMENTATION: authorized
 V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
 EVIDENCE_GATE: not approved

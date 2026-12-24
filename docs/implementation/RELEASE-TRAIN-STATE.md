@@ -9,14 +9,14 @@ baselineVersion: "6.31.52"
 publishedVersion: "6.31.52"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.31.52; 0A sequence decision recorded; next = P1 sharing repair; Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.31.52; P1 share/strict marker repair implemented; next = P1b HTML sidecar; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
-branch: "docs/v7-0a-sequence-decision"
-currentChunk: "0A — sequence decision"
+branch: "fix/p1-share-strict-markers"
+currentChunk: "P1 — share/strict JSONL marker repair"
 lastConfirmedCommit: "c5353fd53a87e212508c9b9de43a8195e8d7b7ed"
 lastValidationLevel: "PR #595 CI 50399727596 + PR #596 CI 50400892602 + Publish 50402754414 success; 18/18 npm at 6.31.52; MLflow 3.18.1 packed-tarball replay passed (60 exports, 10 traces, 3-step 27/9/36); clean npm 6.31.52 replay passed (pos 3/2, zero 0/0, strict empty)"
-nextAction: "P1 share/strict JSONL marker repair; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513; #571 docs debt for 0B"
+nextAction: "Land P1, then P1b custom HTML sidecar identity; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513; #571 docs debt for 0B"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -88,7 +88,6 @@ completedChunks:
   - "6.31.51 stability fixes A–C + #592 (473dd521, 77e24224, 3ce8702a; #592 at 889cd617; #593 → Publish 50390234901; 18/18 npm)"
   - "6.31.52 OTLP JSON cache token counts (#594 → #595 → #596 → Publish 50402754414; 18/18 npm; MLflow 3.18.1 verified)"
 queuedChunks:
-  - "P1 sharing / JSONL marker repair"
   - "P1b custom HTML manifest identity"
   - "0B public docs and #601"
   - "W04/#484 partner acceptance of -003 packet"
@@ -115,14 +114,15 @@ amendments:
   - "2026-12-18 6.31.51 published (Trusted Publish 50390234901, PR #593, SHA 6b91e36bc3a7cab84aa73f0458815a35a0be19d7; 18/18 npm verified + clean npm replay green); Tasks A–C + #592; Task D kept review-only for @rodrigogaraujo; leave #496/#506 red"
   - "2026-12-18 6.31.52 published (Trusted Publish 50402754414, issue #594, PR #595, Version Packages PR #596, SHA c5353fd53a87e212508c9b9de43a8195e8d7b7ed; 18/18 npm verified + MLflow 3.18.1 + post-publish npm replay green); OTLP JSON cache token counts on local/share (omitted under strict); reader re-import unchanged"
   - "2026-12-23 0A sequence decision: implement local behavioral-testing sequence; 6.32 retargeted to opt-in contract validation; EVIDENCE_GATE remains unapproved for external claims"
+  - "2026-12-23 P1 share/strict IBAN and private home-path repair implemented; publication pending Changesets"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
   LAST_PUBLISHED_RELEASE: 6.31.52
   PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence; next P1 sharing repair; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: 6.31.53 sharing; 6.32 opt-in strict validation after 6.31.x repairs; F1–F5 when selected; #571 docs debt
+  ACTIVE: behavioral-testing sequence; P1 sharing repair implemented; next P1b HTML sidecar; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: 6.31.53 sharing publication after P1 lands; P1b HTML sidecar; 6.32 opt-in strict validation after 6.31.x repairs; F1–F5 when selected; #571 docs debt
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved

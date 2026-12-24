@@ -209,7 +209,7 @@ describe("scan and verify-safe commands", () => {
     expect(JSON.stringify(verified.findings ?? [])).not.toContain(
       "synthetic-house-secret-123456",
     );
-    // Path findings may remain verifier-only; credential KV must not remain on artifact.
+    // Private home paths are redacted on share/strict artifacts; credential KV must not remain.
     const kvStillPresent = (verified.findings ?? []).some(
       (f) =>
         f.ruleId === "safety.secretPattern" &&
@@ -218,6 +218,37 @@ describe("scan and verify-safe commands", () => {
     // After share redaction, verify-safe findings are from the artifact assessment path.
     expect(verified.redactionSummary?.findings).toBeGreaterThan(0);
     expect(kvStillPresent).toBe(false);
+  });
+
+  it("redacts IBAN and private home-path markers so artifact verify-safe is share-safe", async () => {
+    const file = await writeTrace(
+      tmp,
+      "account-path.jsonl",
+      jsonl(
+        event("event-a", {
+          attributes: {
+            beneficiaryIban: "IT60X0542811101000000123456",
+            sourcePath: "C:\\Users\\ExampleQA\\test-docs\\sample.txt",
+            label: "PUBLIC-FIXTURE",
+          },
+        }),
+      ),
+    );
+
+    const verified = await runSafety(verifySafeCommand, file);
+    expect(verified.sourceAssessment?.status).not.toBe("SAFE");
+    expect(["SAFE", "SAFE WITH WARNINGS", "SAFE_WITH_WARNINGS"]).toContain(
+      verified.artifactAssessment?.status ?? verified.status,
+    );
+    expect(JSON.stringify(verified)).not.toContain("IT60X0542811101000000123456");
+    expect(JSON.stringify(verified)).not.toContain("ExampleQA");
+
+    const output = path.join(tmp, "account-path.share.jsonl");
+    await redactCommand(file, { json: true, profile: "share", output });
+    const redacted = await readFile(output, "utf-8");
+    expect(redacted).not.toContain("IT60X0542811101000000123456");
+    expect(redacted).not.toContain("ExampleQA");
+    expect(redacted).toContain("PUBLIC-FIXTURE");
   });
 
   it("explains findings without leaking matched values", async () => {

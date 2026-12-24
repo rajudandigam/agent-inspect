@@ -207,6 +207,8 @@ describe("@agent-inspect/redact", () => {
     ["value.creditCard", "4242 4242 4242 4242", "local"],
     ["value.ipv4", "192.168.1.10", "share"],
     ["value.ipv6", "2001:0db8:85a3:0000:0000:8a2e:0370:7334", "share"],
+    ["value.iban", "IT60X0542811101000000123456", "share"],
+    ["value.privateHomePath", "C:\\Users\\ExampleQA\\test-docs\\sample.txt", "share"],
   ] as const)("detects %s", (detector, value, profile) => {
     const result = redact({ value }, { profile });
 
@@ -294,10 +296,47 @@ describe("@agent-inspect/redact", () => {
     );
     expect(result.findings.filter((finding) => finding.detector === "value.email")).toEqual([]);
     expect(result.value).toMatchObject({
-      filePath: "/Users/demo/Library/Caches/@agent-inspect/cache/tmp.json",
+      filePath: "[REDACTED]",
       packageName: "@agent-inspect/langchain",
       sourceMap: "webpack:///@agent-inspect/core/dist/index.js",
-      homeMail: "/home/pilot.user@example.test/project",
+      homeMail: "[REDACTED]",
+    });
+    expect(
+      result.findings.filter((finding) => finding.detector === "value.privateHomePath"),
+    ).toHaveLength(2);
+  });
+
+  it("keeps local home paths and IBANs, and ignores invalid account-shaped tokens", () => {
+    const local = redact(
+      {
+        beneficiaryIban: "IT60X0542811101000000123456",
+        sourcePath: "C:\\Users\\ExampleQA\\test-docs\\sample.txt",
+      },
+      { profile: "local" },
+    );
+    expect(local.value).toEqual({
+      beneficiaryIban: "IT60X0542811101000000123456",
+      sourcePath: "C:\\Users\\ExampleQA\\test-docs\\sample.txt",
+    });
+
+    const share = redact(
+      {
+        spacedIban: "pay IT60 X054 2811 1010 0000 0123 456 today",
+        invalidIban: "IT00X0542811101000000123456",
+        relativePath: "docs/implementation/ROADMAP.md",
+        packageName: "@agent-inspect/redact",
+        label: "PUBLIC-FIXTURE",
+        nested: { sourcePath: "/home/demo/@local/workdir" },
+      },
+      { profile: "strict" },
+    );
+    expect(share.value).toMatchObject({
+      spacedIban: "[REDACTED]",
+      invalidIban: "IT00X0542811101000000123456",
+      relativePath: "docs/implementation/ROADMAP.md",
+      packageName: "@agent-inspect/redact",
+      label: "PUBLIC-FIXTURE",
+      nested: { sourcePath: "[REDACTED]" },
     });
   });
 

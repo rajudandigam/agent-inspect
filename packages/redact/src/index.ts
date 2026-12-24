@@ -2,6 +2,10 @@ import crypto from "node:crypto";
 import { isCredentialSensitiveKey } from "./sensitive-key.js";
 import { valueContainsKeyValueSecret } from "./key-value-secret.js";
 import { looksLikeUrlForRedaction, redactUrlString } from "./url-redaction.js";
+import {
+  valueContainsIban,
+  valueContainsPrivateHomePath,
+} from "./account-path.js";
 
 export type RedactionProfile = "local" | "share" | "strict";
 
@@ -412,6 +416,28 @@ const identifierDetectors: readonly RedactionDetector[] = [
     id: "value.ipv6",
     pattern: /\b(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{1,4}\b/i,
   }),
+  {
+    id: "value.iban",
+    severity: "error",
+    matchKind: "value",
+    detect(input) {
+      if (typeof input.value !== "string") return [];
+      return valueContainsIban(input.value)
+        ? [{ action: "replace", severity: "error", matchKind: "value" }]
+        : [];
+    },
+  },
+  {
+    id: "value.privateHomePath",
+    severity: "error",
+    matchKind: "value",
+    detect(input) {
+      if (typeof input.value !== "string") return [];
+      return valueContainsPrivateHomePath(input.value)
+        ? [{ action: "replace", severity: "error", matchKind: "value" }]
+        : [];
+    },
+  },
 ];
 
 function builtInDetectorsForProfile(profile: RedactionProfile): readonly RedactionDetector[] {
@@ -751,4 +777,5 @@ export {
   KEY_VALUE_SECRET_PATTERN_SOURCE,
   valueContainsKeyValueSecret,
 } from "./key-value-secret.js";
+export { valueContainsIban, valueContainsPrivateHomePath } from "./account-path.js";
 

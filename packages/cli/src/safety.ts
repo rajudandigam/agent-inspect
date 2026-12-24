@@ -365,9 +365,13 @@ function classifyRedactionDetector(detector: string): {
   if (
     detector === "value.creditCard" ||
     detector === "value.email" ||
-    detector === "value.phone"
+    detector === "value.phone" ||
+    detector === "value.iban"
   ) {
     return { category: "personal-data", confidence: "high" };
+  }
+  if (detector === "value.privateHomePath") {
+    return { category: "path", confidence: "high" };
   }
   if (detector === "value.ipv4" || detector === "value.ipv6") {
     return { category: "identifier", confidence: "medium" };
