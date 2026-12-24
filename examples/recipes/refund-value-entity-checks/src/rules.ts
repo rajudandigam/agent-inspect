@@ -78,6 +78,26 @@ function stringArg(
   return got.value;
 }
 
+function attributeText(
+  event: PersistedInspectEvent,
+  key: string,
+): string | undefined {
+  const value = event.attributes?.[key];
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+function operationIdentity(event: PersistedInspectEvent): {
+  value?: string;
+  conflict: boolean;
+} {
+  const fromArgs = stringArg(event, "/operationId");
+  const fromAttr = attributeText(event, "operationId");
+  if (fromArgs && fromAttr && fromArgs !== fromAttr) {
+    return { conflict: true };
+  }
+  return { value: fromArgs ?? fromAttr, conflict: false };
+}
+
 function eventStartMs(event: PersistedInspectEvent): number | undefined {
   const raw = event.startedAt ?? event.timestamp;
   if (typeof raw !== "string" || raw.length === 0) return undefined;
@@ -148,31 +168,58 @@ function selectLookupForRefund(
   | { status: "ok"; lookup: PersistedInspectEvent }
   | { status: "missing" }
   | { status: "ambiguous"; candidates: PersistedInspectEvent[] }
-  | { status: "lookup-order-missing"; lookup: PersistedInspectEvent } {
+  | { status: "lookup-order-missing"; lookup: PersistedInspectEvent }
+  | { status: "lookup-after-refund"; lookup: PersistedInspectEvent }
+  | { status: "identity-conflict" } {
   const orderId = stringArg(refund, "/orderId");
   if (!orderId) return { status: "missing" };
 
-  const sameOrder = lookups.filter((event) => stringArg(event, "/orderId") === orderId);
-  if (sameOrder.length === 0) return { status: "missing" };
+  const refundIdentity = operationIdentity(refund);
+  if (refundIdentity.conflict) return { status: "identity-conflict" };
 
-  const refundOp = stringArg(refund, "/operationId");
+  const sameOrder = lookups.filter((event) => {
+    if (operationIdentity(event).conflict) return false;
+    return stringArg(event, "/orderId") === orderId;
+  });
+  if (sameOrder.length === 0) {
+    const conflicted = lookups.some((event) => operationIdentity(event).conflict);
+    return conflicted ? { status: "identity-conflict" } : { status: "missing" };
+  }
+
+  const refundOp = refundIdentity.value;
+  let candidates = sameOrder;
   if (refundOp !== undefined) {
-    const byOp = sameOrder.filter((event) => stringArg(event, "/operationId") === refundOp);
-    if (byOp.length === 1) return { status: "ok", lookup: byOp[0]! };
-    if (byOp.length === 0) return { status: "missing" };
-    return { status: "ambiguous", candidates: byOp };
+    candidates = sameOrder.filter((event) => operationIdentity(event).value === refundOp);
+    if (candidates.length === 0) return { status: "missing" };
+  } else {
+    const distinctOps = new Set(
+      sameOrder
+        .map((event) => operationIdentity(event).value)
+        .filter((value): value is string => value !== undefined),
+    );
+    if (distinctOps.size > 1) {
+      return { status: "ambiguous", candidates: [...sameOrder] };
+    }
   }
 
-  const distinctOps = new Set(
-    sameOrder
-      .map((event) => stringArg(event, "/operationId"))
-      .filter((value): value is string => value !== undefined),
+  const identities = new Set(
+    candidates.map((event) => `${stringArg(event, "/orderId") ?? ""}::${operationIdentity(event).value ?? ""}`),
   );
-  if (distinctOps.size > 1) {
-    return { status: "ambiguous", candidates: [...sameOrder] };
+  if (identities.size > 1) {
+    return { status: "ambiguous", candidates };
   }
 
-  const lookup = sameOrder[0]!;
+  const refundStart = eventStartMs(refund);
+  const beforeRefund = candidates.filter((event) => {
+    const lookupEnd = eventEndMs(event);
+    if (refundStart === undefined || lookupEnd === undefined) return false;
+    return lookupEnd <= refundStart;
+  });
+  if (beforeRefund.length === 0) {
+    return { status: "lookup-after-refund", lookup: candidates[0]! };
+  }
+
+  const lookup = beforeRefund[beforeRefund.length - 1]!;
   const lookupOrder = stringArg(lookup, "/orderId");
   if (!lookupOrder) return { status: "lookup-order-missing", lookup };
   return { status: "ok", lookup };
@@ -233,7 +280,7 @@ export function createRefundEntityBindRule(): TraceCheckRule {
     defaultSeverity: "error",
     evaluate(context) {
       const findings: TraceCheckFinding[] = [];
-      const refunds = finishedTools(context, "issue_refund");
+      const refunds = toolsNamed(context, "issue_refund", { includeRunning: true });
       for (const refund of refunds) {
         const order = argAt(refund, "/orderId");
         if (!order.present || typeof order.value !== "string" || order.value.length === 0) {
@@ -248,10 +295,49 @@ export function createRefundEntityBindRule(): TraceCheckRule {
           );
           continue;
         }
+        if (operationIdentity(refund).conflict) {
+          findings.push(
+            fail(
+              "recipe.refund.entity-bind",
+              "issue_refund operationId conflicts between arguments and attributes.",
+              [evidenceFor(refund, "arguments.operationId")],
+              stringArg(refund, "/operationId"),
+              attributeText(refund, "operationId"),
+            ),
+          );
+          continue;
+        }
         const lookups = finishedTools(context, "lookup_order").filter(
           (event) => event.runId === refund.runId,
         );
         const selected = selectLookupForRefund(refund, lookups);
+        if (selected.status === "identity-conflict") {
+          findings.push(
+            fail(
+              "recipe.refund.entity-bind",
+              "lookup_order or issue_refund operationId conflicts between arguments and attributes.",
+              [evidenceFor(refund, "arguments.operationId")],
+              "consistent operationId",
+              {
+                args: stringArg(refund, "/operationId"),
+                attributes: attributeText(refund, "operationId"),
+              },
+            ),
+          );
+          continue;
+        }
+        if (selected.status === "lookup-after-refund") {
+          findings.push(
+            fail(
+              "recipe.refund.entity-bind",
+              `lookup_order for ${order.value} completed after issue_refund started.`,
+              [evidenceFor(selected.lookup, "arguments.orderId"), evidenceFor(refund, "arguments.orderId")],
+              { lookupCompletedBeforeRefund: true },
+              { lookupEventId: selected.lookup.eventId },
+            ),
+          );
+          continue;
+        }
         if (selected.status === "missing") {
           findings.push(
             fail(
@@ -327,7 +413,13 @@ export function createRefundApprovalGateRule(): TraceCheckRule {
     defaultSeverity: "error",
     evaluate(context) {
       const findings: TraceCheckFinding[] = [];
-      for (const refund of finishedTools(context, "issue_refund")) {
+      const usedApprovals = new Set<string>();
+      const refunds = toolsNamed(context, "issue_refund", { includeRunning: true }).slice().sort((left, right) => {
+        const leftStart = eventStartMs(left) ?? 0;
+        const rightStart = eventStartMs(right) ?? 0;
+        return leftStart - rightStart;
+      });
+      for (const refund of refunds) {
         const amount = readUsdAmount(refund);
         if (!amount.ok) {
           // Ceiling rule already reports evidence problems; skip duplicate here.
@@ -350,14 +442,29 @@ export function createRefundApprovalGateRule(): TraceCheckRule {
         }
 
         const refundStart = eventStartMs(refund);
-        const refundOp = stringArg(refund, "/operationId");
+        const refundIdentity = operationIdentity(refund);
+        if (refundIdentity.conflict) {
+          findings.push(
+            fail(
+              "recipe.refund.approval-gate",
+              `Refund ${amount.amount} USD has conflicting operationId evidence.`,
+              [evidenceFor(refund, "arguments.operationId")],
+              stringArg(refund, "/operationId"),
+              attributeText(refund, "operationId"),
+            ),
+          );
+          continue;
+        }
+        const refundOp = refundIdentity.value;
         const approvals = finishedTools(context, "record_approval").filter((event) => {
           if (event.runId !== refund.runId) return false;
           if (event.status !== "ok") return false;
           if (stringArg(event, "/orderId") !== orderId) return false;
           const authorized = argAt(event, "/authorized");
           if (!authorized.present || authorized.value !== true) return false;
-          if (refundOp !== undefined && stringArg(event, "/operationId") !== refundOp) {
+          const approvalIdentity = operationIdentity(event);
+          if (approvalIdentity.conflict) return false;
+          if (refundOp !== undefined && approvalIdentity.value !== refundOp) {
             return false;
           }
           const approvalEnd = eventEndMs(event);
@@ -366,7 +473,8 @@ export function createRefundApprovalGateRule(): TraceCheckRule {
           return approvalEnd <= refundStart;
         });
 
-        if (approvals.length === 0) {
+        const unused = approvals.find((event) => !usedApprovals.has(event.eventId));
+        if (!unused) {
           findings.push(
             fail(
               "recipe.refund.approval-gate",
@@ -381,9 +489,11 @@ export function createRefundApprovalGateRule(): TraceCheckRule {
                 completedBeforeRefund: true,
                 operationId: refundOp,
               },
-              { approvalCount: 0 },
+              { approvalCount: approvals.length, unusedApprovalCount: 0 },
             ),
           );
+        } else {
+          usedApprovals.add(unused.eventId);
         }
       }
       return findings;

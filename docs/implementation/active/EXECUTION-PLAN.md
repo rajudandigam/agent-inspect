@@ -2,12 +2,12 @@
 
 **Train:** `behavioral-testing-v7-sequence`
 **Authority:** [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md) · [../ROADMAP.md](../ROADMAP.md) · [NEXT-RELEASES.md](./NEXT-RELEASES.md)
-**Baseline:** published `agent-inspect@6.31.57` (all 18) · **6.32 retargeted to opt-in strict validation** · **V7 implementation authorized**
+**Baseline:** published `agent-inspect@6.31.58` (all 18) · **6.32 retargeted to opt-in strict validation** · **V7 implementation authorized**
 
 ## Scope
 
 1. Partner acceptance follow-through (#484 path-scrubbed `-003`, #437 fields) without fabricating results. Jan Windows measurement is **historical** (completed); #209 untested cells remain open.
-2. Skip empty patches unless a public defect reproduces; select remaining F2–F5 recipe-verifier work when ready ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
+2. Skip empty patches unless a public defect reproduces; select remaining F3–F5 recipe-verifier work when ready ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
 3. **6.32.0** opt-in strict contract validation after 6.31.x repairs and product/release checks
 4. Implement the authorized behavioral-testing sequence; 7.0 publication still requires the V7 checklist
 5. Routine maintainer patches, docs, and collaboration continue as usual
