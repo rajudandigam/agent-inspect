@@ -1,6 +1,6 @@
 # Contributor lanes
 
-AgentInspect is a local-first, CLI-first trace workbench for TypeScript AI agents. Contributor work focuses on **correctness, evidence, and contributor experience** around the shipped 6.7.2 system during the adoption freeze ([public sequencing](../../ROADMAP.md)).
+AgentInspect is a local-first, CLI-first trace workbench for TypeScript AI agents. Contributor work focuses on **correctness, compatibility, evidence, docs, and contributor experience** on the active **6.31.x** release line ([public sequencing](../../ROADMAP.md)).
 
 Pick a lane that matches your interest. Each lane lists what it covers, good starting points, and what stays maintainer-owned.
 

@@ -64,7 +64,7 @@ cd examples/starters/broken-agent-debugging
 
 ```json
 "dependencies": {
-  "agent-inspect": "6.31.44"
+  "agent-inspect": "6.31.54"
 }
 ```
 
@@ -77,10 +77,10 @@ npm install
 Equivalent one-liner if you prefer not to hand-edit first:
 
 ```bash
-npm install agent-inspect@6.31.44
+npm install agent-inspect@6.31.54
 ```
 
-(`npm install agent-inspect@6.31.44` installs that release and rewrites the dependency, typically to `^6.31.44`.)
+(`npm install agent-inspect@6.31.54` installs that release and rewrites the dependency, typically to `^6.31.54`.)
 
 ### Demo
 

@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.31.53; P1b custom HTML sidecar identity implemented; next = 0B public docs"
-currentChunk: "P1b — custom HTML sidecar identity"
-nextAction: "Land and publish P1b, then 0B public docs / PR 601; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red; #571 docs debt remains for 0B."
+trainStatus: "Published 6.31.54; 0B public docs in progress; next = P2 executable examples"
+currentChunk: "0B — public docs, PR 601 review, website regeneration"
+nextAction: "Land 0B public docs; leave PR 601 unmerged pending overlap review; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -44,6 +44,7 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | Stability A–C + E | **6.31.51** | repeated gate flags (`473dd521`), per-run gate thresholds (`77e24224`), truthful view `unknown` status (`3ce8702a`), #592 LangChain 1.x (`889cd617`); #593 → Publish `50390234901` (18/18 npm) |
 | OTLP cache tokens | **6.31.52** | preserve explicit `cached` / `cacheWrite` in OTLP JSON on `local`/`share` (omitted under `strict`), update SemConv inventory + docs; #594 → #595 → #596 → Publish `50402754414` (18/18 npm; MLflow 3.18.1 + post-publish npm verified) |
 | Share/strict markers | **6.31.53** | replace checksum-valid IBANs and private home paths on share/strict derived copies; #604 → #605 → Publish `51519451979` (18/18 npm) |
+| HTML sidecar identity | **6.31.54** | record custom HTML basenames in Evidence sidecars; #606 → #607 → Publish `51530069827` (18/18 npm) |
 
 ## Residual queue
 
@@ -53,6 +54,6 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | F1–F5 recipe verifier P2 limits | deferred — see KNOWN-ISSUES |
 | #496 / #506 | leave red while checks fail (grouped majors) |
 | #513 | draft parked (historical evidence URLs) |
-| #571 | open docs debt (contributor guides vs post-6.31.46) |
+| #571 | 0B reconciles contributor guides; leave the issue open until the docs land |
 | Partner #484 / #437 / #450 | open (#437 C/D/E fixtures landed; field decisions remain) |
 | 6.32 / v7 | implementation authorized — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |

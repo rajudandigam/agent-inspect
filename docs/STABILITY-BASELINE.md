@@ -17,7 +17,7 @@
 | Retained 21-day production pilots / “adoption release” metrics | `BLOCKED_ON_EXTERNAL_EVIDENCE` |
 | Full OS × Node GitHub Actions matrix (#209 complete) | Not claimed; PARTIAL manual evidence only |
 | VS Code Marketplace publish | Deferred — [VSCODE.md](./VSCODE.md) |
-| v7 package consolidation / schema 1.1 | Assessment only; **NO-GO** until all gates pass |
+| v7 package consolidation / schema 1.1 | Implementation of the local behavioral-testing sequence is authorized; **7.0 publication** requires the V7 checklist; schema remains **1.0** |
 
 ## Property-style coverage (additive)
 
@@ -25,4 +25,4 @@ Deterministic seeded property checks for TraceContract tool-argument JSON Pointe
 
 ## After 6.25.0
 
-Continue the post-6.25 reliability program (`6.25.1` → conditional `6.30.0`) per [../ROADMAP.md](../ROADMAP.md) and [implementation/active/NEXT-RELEASES.md](./implementation/active/NEXT-RELEASES.md). Produce a **v7 readiness assessment only** when asked; do not implement v7 automatically.
+Continue the post-6.25 reliability program and the authorized behavioral-testing sequence per [../ROADMAP.md](../ROADMAP.md), [implementation/active/NEXT-RELEASES.md](./implementation/active/NEXT-RELEASES.md), and [implementation/active/V7-SEQUENCE-DECISION.md](./implementation/active/V7-SEQUENCE-DECISION.md). Keep 7.0 publication gated on the V7 checklist.

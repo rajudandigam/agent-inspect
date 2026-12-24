@@ -29,7 +29,9 @@ The fixture's top-level `version` is an **AgentInspect reference fixture revisio
 npx agent-inspect export <run-id> --format otlp-json --profile share
 ```
 
-GenAI attribute mapping follows `OTEL_GEN_AI_SEMCONV_PIN` (see exporters API). The pin lists only attributes the exporter may emit (operation name, request model, usage tokens). AgentInspect does **not** export `gen_ai.prompt` / `gen_ai.completion` bodies. No gRPC collector included.
+GenAI attribute mapping follows `OTEL_GEN_AI_SEMCONV_PIN` (see exporters API). The base reference remains OpenTelemetry semantic conventions 1.36.0. The inventory covers operation, model, provider and usage attributes. AgentInspect omits `gen_ai.prompt` and `gen_ai.completion` bodies. No gRPC collector included.
+
+The [OpenTelemetry GenAI v0.1.0 registry](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/registry/attributes/gen-ai.md) supplies three additional keys beyond the base reference. These are `gen_ai.provider.name`, `gen_ai.usage.cache_read.input_tokens` and `gen_ai.usage.cache_write.input_tokens`. See [cache counts in OTLP JSON](./EXPORTS.md#cache-counts-in-otlp-json).
 
 Fixture: [fixtures/standards/otlp-basic.json](../fixtures/standards/otlp-basic.json)
 

@@ -230,6 +230,8 @@ Important: `tail` is a local developer tool, not a production monitor.
 
 Export a manual trace run to local formats. **No upload.** Export redaction operates on a **copy** of the run tree — original JSONL files are not modified. Review every export before sharing, even with `--redaction-profile strict`.
 
+With `local` or `share`, OTLP JSON includes [explicit cache read and write counts](./EXPORTS.md#cache-counts-in-otlp-json) when available, even without `--include-attributes`. The `strict` profile omits them.
+
 ```bash
 agent-inspect export <run-id> --format <markdown|html|openinference|otlp-json> [options]
 ```
@@ -332,6 +334,7 @@ Options:
 - `--max-duration-ms <number>`: add `run.duration`
 - `--required-tool <name>` / `--forbidden-tool <name>` / `--forbid-tool <name>` (alias): add `tool.usage`
 - `--allowed-model <model>` / `--max-total-tokens <number>`: add `llm.usage`
+  - Token budgets are **per key**. `maxTotalTokens` / `maxInputTokens` / `maxOutputTokens` require a measurable value for that key on every finished LLM call (including `status: "error"`). Missing measurement fails as unverifiable (distinct from exceeded). `total` may be synthesized from finite `input`+`output` only. Partial usage such as `{ cached: 5 }` or `{ reasoning: 5 }` alone does not clear other budgets. `maxCachedTokens` treats absent `cached` as optional (counts as 0).
 - `--session <id>`: check all runs in a workflow session (uses `--dir`; target may be `.`)
 - `--group <id>`: check all runs sharing a `groupId` metadata value
 - `--correlate-group`: when using `--session`, also match synthetic `group:` session keys
@@ -348,6 +351,8 @@ Options:
 - `--evidence-dir <path>`: Evidence output directory or base path
 - `--evidence-profile <local|share|strict>`: redaction profile for Evidence (default `share`)
 - `--evidence-format <directory|html|zip>`: Evidence layout (default `directory`)
+
+Evidence `assessment.status` is residual `verify-safe` of the redacted artifact (same sense as `bundle`), not the trajectory check pass/fail. Check results stay in `check-results.json` / the summary text.
 
 By default, `check` runs `run.status`. Additional built-in rules can be selected with `--rule` or config when their options are available. Prefer `--preset trajectory` in CI, then `verify-safe` before sharing.
 
@@ -382,11 +387,36 @@ Rich TraceContract JSON (6.30+):
 }
 ```
 
-Supported `contract` fields: `run`, `tools` (including `arguments`, `orderRules`),
+Supported `contract` fields: `run`, `tools` (including `arguments`, `orderRules`,
+`requiredOrder`, `requiredOrderMode`), `steps` (including `orderRelations`),
 `llm`, `observations` (including `requireProvenance`), `scope`, `alternatives.anyOf`,
 `controls`, and `retry`. Unknown keys fail closed (exit 2). With `--evidence-on`,
 contract mode writes `contract.resolved.json` and binds digests into check-results.
 YAML is not supported. TypeScript config files (`.ts`, `.mts`, `.cts`) fail clearly unless a future explicit loader strategy is added; use precompiled JavaScript config instead.
+
+`steps.orderRelations` (6.31+) declares typed cross-kind ordering (for example TOOL
+before LLM). Each relation has `before` / `after` step refs (`kind` + `name`), optional
+`mode` (`first-occurrence` | `happens-before` | `all-occurrences`; default
+`first-occurrence`), and optional `requireEndpoints` (default `true`). This is separate
+from TOOL-only `tools.requiredOrder` / `orderRules`. Invalid shapes and unknown keys
+fail closed.
+
+```json
+{
+  "contract": {
+    "tools": { "required": ["retrieve_policy"] },
+    "steps": {
+      "orderRelations": [
+        {
+          "before": { "kind": "TOOL", "name": "retrieve_policy" },
+          "after": { "kind": "LLM", "name": "answer" },
+          "mode": "first-occurrence"
+        }
+      ]
+    }
+  }
+}
+```
 
 Examples:
 
@@ -438,6 +468,7 @@ Options:
 - `--required-tool <name>`: require a tool name (repeatable)
 - `--forbid-tool <name>` / `--forbidden-tool <name>`: forbid a tool name (repeatable)
 - `--max-duration-ms <number>`, `--max-depth <number>`, `--max-retries <number>`, `--max-total-tokens <number>`
+  - `eval --max-total-tokens` is fail-closed: LLM calls without measurable total usage (or synthesizable `input`+`output`) do not silently pass as under budget. Missing measurement is unverifiable; measured totals still pass/fail against the limit.
 - `--require-retrieval-before-generation`
 - `--required-decision-metadata <key>`: require decision metadata (repeatable)
 - `--context-overlap`, `--min-context-overlap <number>`, `--min-shared-terms <number>`
@@ -1072,7 +1103,7 @@ Options:
 - `--format <format>` — `markdown`, `json`, `json-compact`, `html`, `junit`, `github`, or `github-annotations` (default: `markdown`)
 - `-o, --output <dir>` — write `gate-results.json`, `gate-summary.md`, `gate-report.html`, `junit.xml`, `github-step-summary.md`, `github-annotations.txt`
 - `--json` — print deterministic JSON result (pretty); use `--format json-compact` for CI logs
-- `--evidence-on <fail|always|never>` — write local Evidence v2 (no upload); omitted = never
+- `--evidence-on <fail|always|never>` — write local Evidence v2 (no upload); omitted = never. `assessment.status` is residual verify-safe of the redacted artifact, not gate pass/fail.
 - `--evidence-dir <path>` — Evidence output directory or base path
 - `--evidence-profile <local|share|strict>` — redaction profile (default `share`)
 - `--evidence-format <directory|html|zip>` — Evidence layout (default `directory`)

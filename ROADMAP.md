@@ -14,27 +14,30 @@ This public roadmap describes direction — not a delivery guarantee. See [docs/
 
 **Current release line:** **6.31.54** (eighteen fixed-group public packages). Persisted schema **1.0**. Node.js **≥ 20**. **MIT**. Actively maintained.
 
-Core boundary frozen; evidence-backed **security, correctness, compatibility, interoperability, and public-truth patches** remain active. Retained-use / conformance claims stay gated on accepted external evidence. **v7 is NO-GO**.
+Core boundary frozen; evidence-backed **security, correctness, compatibility, interoperability, and public-truth patches** remain active. Implementation of the local behavioral-testing sequence is authorized. Retained-use / conformance claims stay gated on accepted external evidence. **7.0 publication requires the V7 migration, parity, and release checklist**.
 
 | Release | Theme | Status |
 | ------- | ----- | ------ |
-| **6.19.0**–**6.31.15** | Adoption through matrix/docs consolidation | Published |
-| **6.32.0** | Conditional external conformance + compact review | **BLOCKED_ON_EXTERNAL_EVIDENCE** |
-| **6.33.0** | Runnable integrations when additive | Conditional minor |
-| **7.0.0** | Major | Assessment only / **NO-GO** |
+| **6.19.0**–**6.31.54** | Stability, sharing, Evidence, and local trajectory patches | Published |
+| **6.32.0** | Opt-in strict contract validation | Implementation authorized; Changeset after product and release checks |
+| **6.33.0** | AI SDK and Vitest qualification | Conditional minor after 6.32 preview |
+| **6.34.0** | Opt-in per-action prerequisite matching | Conditional minor after 6.33 |
+| **7.0.0** | Strict declared-check defaults | Publication gated on the V7 checklist |
 
 ```text
 LAST_PUBLISHED_RELEASE: 6.31.54
-ACTIVE: stability-after-63111
-V7_DECISION: NO-GO
+ACTIVE: behavioral-testing-v7-sequence
+V7_IMPLEMENTATION: authorized
+V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
 EVIDENCE_GATE: not approved
 ```
 
-Train state: [docs/implementation/RELEASE-TRAIN-STATE.md](docs/implementation/RELEASE-TRAIN-STATE.md).  
+Train state: [docs/implementation/RELEASE-TRAIN-STATE.md](docs/implementation/RELEASE-TRAIN-STATE.md).
 Canonical maintainer roadmap: [docs/implementation/ROADMAP.md](docs/implementation/ROADMAP.md).
+Sequence decision: [docs/implementation/active/V7-SEQUENCE-DECISION.md](docs/implementation/active/V7-SEQUENCE-DECISION.md).
 
 ---
 
-## Later — conditional major
+## Later — gated major
 
-A major `v7` is **not scheduled**. Scheduling requires maintainer readiness criteria in the canonical roadmap and [docs/implementation/active/V7-READINESS-ASSESSMENT.md](docs/implementation/active/V7-READINESS-ASSESSMENT.md).
+A major `7.0` is **not published**. Publication requires the V7 migration, parity, rollback, and release-qualification checklist. External conformance claims remain unapproved until [docs/implementation/active/EXTERNAL-ACCEPTANCE-GATE.md](docs/implementation/active/EXTERNAL-ACCEPTANCE-GATE.md) is satisfied.

@@ -36,7 +36,7 @@ body:
     attributes:
       label: AgentInspect version
       description: Package version or commit SHA from main.
-      placeholder: agent-inspect@6.7.2
+      placeholder: agent-inspect@6.31.54
     validations:
       required: true
   - type: textarea
