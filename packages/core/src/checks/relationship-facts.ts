@@ -54,6 +54,93 @@ function stringAttr(record: Record<string, unknown>, key: string): string | unde
   return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 }
 
+function nestedMetadataBag(
+  bag: Record<string, unknown>,
+): Record<string, unknown> | undefined {
+  return bag.metadata && typeof bag.metadata === "object" && !Array.isArray(bag.metadata)
+    ? (bag.metadata as Record<string, unknown>)
+    : undefined;
+}
+
+function positiveAttempt(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 1) {
+    return undefined;
+  }
+  if (!Number.isInteger(value)) {
+    return undefined;
+  }
+  return value;
+}
+
+interface ResolvedIdentityField {
+  value: string;
+  basis: string;
+}
+
+interface ResolvedAttemptField {
+  value: number;
+  basis: string;
+}
+
+function resolveAttemptIdentity(
+  bag: Record<string, unknown>,
+  nested: Record<string, unknown> | undefined,
+): {
+  identity?: ResolvedIdentityField;
+  attempt?: ResolvedAttemptField;
+  identityConflict: boolean;
+  attemptConflict: boolean;
+} {
+  const identityCandidates: ResolvedIdentityField[] = [];
+  const pushIdentity = (
+    record: Record<string, unknown> | undefined,
+    key: "attemptOf" | "operationId",
+    prefix: string,
+  ): void => {
+    if (!record) return;
+    const value = stringAttr(record, key);
+    if (value !== undefined) {
+      identityCandidates.push({ value, basis: `${prefix}${key}` });
+    }
+  };
+  pushIdentity(bag, "attemptOf", "attributes.");
+  pushIdentity(bag, "operationId", "attributes.");
+  pushIdentity(nested, "attemptOf", "attributes.metadata.");
+  pushIdentity(nested, "operationId", "attributes.metadata.");
+
+  const attemptCandidates: ResolvedAttemptField[] = [];
+  const pushAttempt = (
+    record: Record<string, unknown> | undefined,
+    key: "attempt" | "attemptNumber",
+    prefix: string,
+  ): void => {
+    if (!record) return;
+    const value = positiveAttempt(record[key]);
+    if (value !== undefined) {
+      attemptCandidates.push({ value, basis: `${prefix}${key}` });
+    }
+  };
+  pushAttempt(bag, "attempt", "attributes.");
+  pushAttempt(bag, "attemptNumber", "attributes.");
+  pushAttempt(nested, "attempt", "attributes.metadata.");
+  pushAttempt(nested, "attemptNumber", "attributes.metadata.");
+
+  const identity = identityCandidates[0];
+  const attempt = attemptCandidates[0];
+  const identityConflict = identityCandidates.some(
+    (candidate) => identity !== undefined && candidate.value !== identity.value,
+  );
+  const attemptConflict = attemptCandidates.some(
+    (candidate) => attempt !== undefined && candidate.value !== attempt.value,
+  );
+  return {
+    ...(identity !== undefined ? { identity } : {}),
+    ...(attempt !== undefined ? { attempt } : {}),
+    identityConflict,
+    attemptConflict,
+  };
+}
+
 /**
  * Derive typed relationship facts from persisted events without mutating hierarchy.
  */
@@ -94,12 +181,10 @@ export function deriveRelationshipFacts(
     }
 
     const bag = attrs(event);
+    const nestedBag = nestedMetadataBag(bag);
     const meta = extractSessionWorkflowMetadata(bag) ?? {};
-    const nested =
-      bag.metadata && typeof bag.metadata === "object"
-        ? extractSessionWorkflowMetadata(bag.metadata as Record<string, unknown>)
-        : undefined;
-    const workflow = { ...meta, ...nested };
+    const nested = nestedBag ? extractSessionWorkflowMetadata(nestedBag) : undefined;
+    const workflow = { ...nested, ...meta };
 
     if (workflow.retryOf) {
       const target = events.find((candidate) => candidate.runId === workflow.retryOf);
@@ -113,14 +198,25 @@ export function deriveRelationshipFacts(
       });
     }
 
-    const attemptOf = stringAttr(bag, "attemptOf") ?? stringAttr(bag, "operationId");
-    if (attemptOf && workflow.attempt !== undefined) {
+    const resolvedAttempt = resolveAttemptIdentity(bag, nestedBag);
+    if (resolvedAttempt.identityConflict || resolvedAttempt.attemptConflict) {
+      diagnostics.push({
+        code: "AI_RELATIONSHIP_IDENTITY_CONFLICT",
+        message: `Event ${event.eventId} has conflicting attempt identity fields.`,
+        eventId: event.eventId,
+      });
+    }
+    if (
+      resolvedAttempt.identity !== undefined &&
+      resolvedAttempt.attempt !== undefined &&
+      !resolvedAttempt.attemptConflict
+    ) {
       push({
         type: "attempt-of",
         fromEventId: event.eventId,
-        externalRef: attemptOf,
+        externalRef: resolvedAttempt.identity.value,
         confidence: "explicit",
-        basis: workflow.attempt !== undefined ? ["attributes.attempt", "attributes.operationId"] : ["attributes.operationId"],
+        basis: [resolvedAttempt.attempt.basis, resolvedAttempt.identity.basis],
       });
     }
 

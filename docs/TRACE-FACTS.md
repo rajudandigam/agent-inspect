@@ -32,6 +32,15 @@ Confidence is `explicit`, `correlated`, or `unknown`. No LLM and no timestamp-on
 
 Additive fields: `failureFacts`, `failuresByRole`, and bounded `summary.failureRoleCounts` (also mirrored on Evidence semantics and MCP `get_trace_facts`).
 
+## Relationship facts
+
+`deriveRelationshipFacts` / `buildTraceFacts(...).relationships` read explicit identity only. Attempt edges use this precedence:
+
+1. Direct `attributes.attemptOf`, then direct `attributes.operationId`
+2. Nested `attributes.metadata.attemptOf`, then nested `attributes.metadata.operationId`
+
+A valid attempt number is required (`attempt` or `attemptNumber`, direct before nested). Empty strings, arrays, zero, and non-integer attempts do not create an edge. Name, timestamp, or attempt number alone never invent an operation identity. When direct and nested identity disagree, the direct value wins and `AI_RELATIONSHIP_IDENTITY_CONFLICT` is reported. Conflicting attempt numbers leave the attempt unresolved.
+
 ## Compatibility
 
 - Raw `TraceCheckFacts.events` remain raw persisted rows.
