@@ -1,5 +1,11 @@
 # @agent-inspect/circuit
 
+## 6.31.55
+
+### Patch Changes
+
+- 28a9d5f: Correct package README examples so eval, guardrails, circuit, Vitest, OpenAI Agents, and harness snippets match the published APIs.
+
 ## 6.31.54
 
 ## 6.31.53

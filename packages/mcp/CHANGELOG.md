@@ -1,5 +1,13 @@
 # @agent-inspect/mcp
 
+## 6.31.55
+
+### Patch Changes
+
+- 28a9d5f: Correct package README examples so eval, guardrails, circuit, Vitest, OpenAI Agents, and harness snippets match the published APIs.
+- Updated dependencies [28a9d5f]
+  - agent-inspect@6.31.55
+
 ## 6.31.54
 
 ### Patch Changes
