@@ -1,5 +1,13 @@
 # @agent-inspect/mcp
 
+## 6.31.59
+
+### Patch Changes
+
+- c366758: Fail refund checks for lookup-after-refund, running above-threshold attempts, reused approval grants, and operation identity conflicts.
+- Updated dependencies [c366758]
+  - agent-inspect@6.31.59
+
 ## 6.31.58
 
 ### Patch Changes
