@@ -1,0 +1,7 @@
+{
+  "contract": {
+    "tools": {
+      "forbiden": ["write_refund"]
+    }
+  }
+}

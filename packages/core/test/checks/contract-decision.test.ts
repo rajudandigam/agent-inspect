@@ -236,5 +236,41 @@ describe("trace contract decisions", () => {
     });
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
     expect(html).not.toContain("<script>alert(1)</script>");
+    expect(html).toContain('href="#first-mismatch"');
+    expect(html).toContain('id="first-mismatch"');
+    expect(html).toContain('id="failed-call"');
+    expect(html).toContain("<main");
+    expect(html).toContain('tabindex="-1"');
+    expect(html).toContain("color:#111;background:#fff");
+    expect(html).not.toMatch(/https?:\/\//);
+  });
+
+  it("escapes source event ids and reports a stale binding without prompts", () => {
+    const html = formatTraceContractDecisionReport({
+      schemaVersion: "1.0",
+      status: "not_evaluated",
+      mode: "strict",
+      runId: "run-a",
+      sourceEventIds: ['evt-<script>alert(1)</script>'],
+      activeRuleIds: [],
+      selectors: [],
+      requiredFields: [],
+      selectionCount: 0,
+      coverage: "unknown",
+      missingFields: [],
+      execution: { status: "not_evaluated" },
+      policy: { status: "omitted" },
+      observedEffect: { status: "unassessed" },
+      sharing: { status: "not_evaluated" },
+      integrity: { status: "not_evaluated" },
+      remediation:
+        "Recompute the decision against the exact run, policy revision, and fixture revision.",
+    });
+    expect(html).toContain("evt-&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(html).not.toContain("<script>alert(1)</script>");
+    expect(html).toContain('id="binding-status"');
+    expect(html).toContain("not bound to the requested run");
+    expect(html).not.toMatch(/raw document text|customer document/i);
+    expect(html).toContain("does not include a prompt or raw document");
   });
 });

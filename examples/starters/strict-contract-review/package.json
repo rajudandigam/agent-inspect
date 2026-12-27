@@ -1,0 +1,20 @@
+{
+  "name": "agent-inspect-starter-strict-contract-review",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node run.mjs good",
+    "good": "node run.mjs good",
+    "wrong-path": "node run.mjs wrong-path",
+    "wrong-tag": "node run.mjs wrong-tag",
+    "late-tag": "node run.mjs late-tag",
+    "omitted-argument": "node run.mjs omitted-argument",
+    "denied": "node run.mjs denied",
+    "preview-only": "node run.mjs preview-only",
+    "prove": "node prove.mjs"
+  },
+  "dependencies": {
+    "@agent-inspect/mcp": "workspace:*",
+    "agent-inspect": "workspace:*"
+  }
+}

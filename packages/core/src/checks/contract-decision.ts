@@ -480,18 +480,58 @@ export function formatTraceContractDecisionReport(
   const mismatch = decision.firstMismatch
     ? `${decision.firstMismatch.ruleId} ${decision.firstMismatch.path ?? ""} ${decision.firstMismatch.message}`.trim()
     : "none";
+  const eventIds =
+    decision.sourceEventIds.length > 0
+      ? decision.sourceEventIds.map((id) => `<li><code>${escapeHtml(id)}</code></li>`).join("")
+      : "<li>none recorded</li>";
+  const stale =
+    decision.status === "not_evaluated"
+      ? [
+          '<p id="binding-status" role="status">',
+          "This result is not bound to the requested run, policy revision, or fixture revision.",
+          "</p>",
+        ].join("")
+      : "";
   return [
     "<!doctype html>",
-    "<html lang=\"en\"><head><meta charset=\"utf-8\"><title>TraceContract decision</title></head>",
+    '<html lang="en">',
+    "<head>",
+    '<meta charset="utf-8">',
+    "<title>TraceContract decision</title>",
+    "<style>",
+    "html{color-scheme:light}",
+    "body{font-family:sans-serif;line-height:1.4;margin:1.5rem;max-width:48rem;color:#111;background:#fff}",
+    "a{color:#0645ad}",
+    "a:focus,main:focus,[tabindex]:focus{outline:2px solid #111;outline-offset:2px}",
+    "code{font-family:ui-monospace,monospace}",
+    "</style>",
+    "</head>",
     "<body>",
+    '<a href="#first-mismatch">Skip to first mismatch</a>',
+    '<nav aria-label="Decision report">',
+    '<a href="#decision">Decision</a> · ',
+    '<a href="#failed-call">Failed call</a> · ',
+    '<a href="#first-mismatch">First mismatch</a>',
+    "</nav>",
+    '<main id="decision" tabindex="-1">',
     `<h1>Decision: ${escapeHtml(decision.status)}</h1>`,
+    stale,
     `<p>Schema ${escapeHtml(decision.schemaVersion)}; mode ${escapeHtml(decision.mode)}; coverage ${escapeHtml(decision.coverage)}.</p>`,
     `<p>Run: ${escapeHtml(decision.runId ?? "unbound")}</p>`,
     `<p>Policy: ${escapeHtml(decision.policy.status)}${decision.policy.invalidPath ? ` (${escapeHtml(decision.policy.invalidPath)})` : ""}</p>`,
     `<p>Execution: ${escapeHtml(decision.execution.status)}; observed effect: ${escapeHtml(decision.observedEffect.status)}; sharing: ${escapeHtml(decision.sharing.status)}; integrity: ${escapeHtml(decision.integrity.status)}.</p>`,
     `<p>Active rules: ${escapeHtml(decision.activeRuleIds.join(", ") || "none")}</p>`,
-    `<p>First mismatch: ${escapeHtml(mismatch)}</p>`,
+    '<section id="failed-call" tabindex="-1">',
+    "<h2>Failed call</h2>",
+    "<p>Locate the call from these source event IDs. This report does not include a prompt or raw document.</p>",
+    `<ul>${eventIds}</ul>`,
+    "</section>",
+    '<section id="first-mismatch" tabindex="-1">',
+    "<h2>First mismatch</h2>",
+    `<p>${escapeHtml(mismatch)}</p>`,
+    "</section>",
     `<p>${escapeHtml(decision.remediation ?? "No remediation recorded.")}</p>`,
+    "</main>",
     "</body></html>",
     "",
   ].join("\n");
