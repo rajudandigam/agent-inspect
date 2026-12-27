@@ -9,14 +9,14 @@ baselineVersion: "6.31.62"
 publishedVersion: "6.31.62"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.31.61; P6b F5 browser-mcp verifier in progress; Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.31.62; M1a raw contract validation in progress; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
-branch: "fix/p6b-browser-f5"
-currentChunk: "P6b — F5 browser-mcp-observed-outcomes verifier"
-lastConfirmedCommit: "497f91584cdf754aeb831e6bff24814853a90417"
-lastValidationLevel: "P6a Publish 52056394919 success; 18/18 npm at 6.31.61 with provenance; post-publish cohort, nestjs, refund, timeout-ledger, and browser-mcp recipes OK"
-nextAction: "Land P6b F5 saved-attempt identity/timing probes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
+branch: "feat/m1a-contract-validate"
+currentChunk: "M1a — extract pure TraceContract declaration validation"
+lastConfirmedCommit: "6ac05126"
+lastValidationLevel: "P6b Publish 52062454134 success; 18/18 npm at 6.31.62 with provenance; post-publish F5/F3/F4/F2/F1 recipes OK"
+nextAction: "Land shared core validation and CLI reuse; keep 6.x JS defaults; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -97,8 +97,9 @@ completedChunks:
   - "6.31.59 P5b F2 refund-value verifier (#617 → #618 → Publish 52023634049; 18/18 npm)"
   - "6.31.60 P5c F4 nestjs tenant-commitment verifier (#620 → #621 → Publish 52048127750; 18/18 npm)"
   - "6.31.61 P6a F3 comparable-cohort verifier (#622 → #623 → Publish 52056394919; 18/18 npm)"
+  - "6.31.62 P6b F5 browser-mcp-observed-outcomes verifier (#624 → #625 → Publish 52062454134; 18/18 npm)"
 queuedChunks:
-  - "P6b F5 browser-mcp-observed-outcomes verifier; Task D remains review-only"
+  - "M1a extract pure TraceContract declaration validation; Task D remains review-only"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
   - "W22 C10 Elastic / Collector Docker when credentials"
@@ -133,14 +134,15 @@ amendments:
   - "2026-12-26 6.31.59 published (Trusted Publish 52023634049, PR #617, Version Packages PR #618, SHA 865130db2954c732a0d3bb3f9e1775fe4c58cae8; 18/18 npm verified); F2 refund-value verifier"
   - "2026-12-27 6.31.60 published (Trusted Publish 52048127750, PR #620, Version Packages PR #621, SHA d826c4fe329ec05c2a97e7531110623bf7ee80a6; 18/18 npm verified); F4 nestjs tenant-commitment verifier"
   - "2026-12-27 6.31.61 published (Trusted Publish 52056394919, PR #622, Version Packages PR #623, SHA 497f91584cdf754aeb831e6bff24814853a90417; 18/18 npm verified); F3 comparable-cohort verifier"
+  - "2026-12-27 6.31.62 published (Trusted Publish 52062454134, PR #624, Version Packages PR #625, SHA 6ac05126; 18/18 npm verified); F5 browser-mcp-observed-outcomes verifier"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.31.61
+  LAST_PUBLISHED_RELEASE: 6.31.62
   PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence; P6b F5 browser-mcp verifier in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: 6.32 opt-in strict validation after 6.31.x repairs
+  ACTIVE: behavioral-testing sequence; M1a raw contract validation in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: 6.32 opt-in strict validation after M1 product and release checks
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved
