@@ -1,5 +1,11 @@
 # @agent-inspect/redact
 
+## 6.31.62
+
+### Patch Changes
+
+- 608bbd4: Reject wrong-run, mistimed, and summary-only browser-mcp saved attempt evidence.
+
 ## 6.31.61
 
 ### Patch Changes

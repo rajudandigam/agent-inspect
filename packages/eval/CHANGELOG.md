@@ -1,5 +1,15 @@
 # @agent-inspect/eval
 
+## 6.31.62
+
+### Patch Changes
+
+- 608bbd4: Reject wrong-run, mistimed, and summary-only browser-mcp saved attempt evidence.
+- Updated dependencies [608bbd4]
+  - agent-inspect@6.31.62
+  - @agent-inspect/circuit@6.31.62
+  - @agent-inspect/guardrails@6.31.62
+
 ## 6.31.61
 
 ### Patch Changes
