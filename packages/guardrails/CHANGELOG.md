@@ -1,5 +1,16 @@
 # @agent-inspect/guardrails
 
+## 6.32.0
+
+### Minor Changes
+
+- d3b2869: Add opt-in strict TraceContract validation, a versioned decision object, and legacy/strict comparison while keeping 6.x JavaScript defaults unchanged.
+
+### Patch Changes
+
+- Updated dependencies [d3b2869]
+  - @agent-inspect/redact@6.32.0
+
 ## 6.31.62
 
 ### Patch Changes
