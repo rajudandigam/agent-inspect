@@ -44,20 +44,88 @@ function text(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() !== "" ? value : undefined;
 }
 
-function readRows(traceDirOrFile: string): Row[] {
+function isRedacted(value: string | undefined): boolean {
+  if (!value) return false;
+  return value === "[REDACTED]" || value.includes("…");
+}
+
+type CommitmentParse =
+  | { status: "ok"; tenant: string }
+  | { status: "missing" }
+  | { status: "redacted" }
+  | { status: "malformed" };
+
+function parseCommitment(raw: string | undefined): CommitmentParse {
+  if (!raw) return { status: "missing" };
+  if (isRedacted(raw)) return { status: "redacted" };
+  try {
+    const parsed = JSON.parse(raw) as {
+      tenantRef?: unknown;
+      policyTenantRef?: unknown;
+    };
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { status: "malformed" };
+    }
+    const tenant =
+      typeof parsed.tenantRef === "string"
+        ? parsed.tenantRef
+        : typeof parsed.policyTenantRef === "string"
+          ? parsed.policyTenantRef
+          : undefined;
+    if (!tenant || tenant.trim() === "") return { status: "malformed" };
+    if (isRedacted(tenant)) return { status: "redacted" };
+    return { status: "ok", tenant };
+  } catch {
+    return { status: "malformed" };
+  }
+}
+
+function unknownVerdict(
+  partial: Omit<ConsumptionVerdict, "class" | "contractNote" | "join"> & {
+    join?: ConsumptionVerdict["join"];
+  },
+): ConsumptionVerdict {
+  return {
+    class: "unknown",
+    contractNote: CONTRACT_NOTE,
+    join: partial.join ?? "unknown",
+    ...partial,
+  };
+}
+
+function readRows(traceDirOrFile: string): { rows: Row[]; unreadable: boolean } {
   const rows: Row[] = [];
-  const files = traceDirOrFile.endsWith(".jsonl")
-    ? [traceDirOrFile]
-    : readdirSync(traceDirOrFile)
-        .filter((f) => f.endsWith(".jsonl"))
-        .map((f) => path.join(traceDirOrFile, f));
+  let files: string[];
+  try {
+    files = traceDirOrFile.endsWith(".jsonl")
+      ? [traceDirOrFile]
+      : readdirSync(traceDirOrFile)
+          .filter((f) => f.endsWith(".jsonl"))
+          .map((f) => path.join(traceDirOrFile, f));
+  } catch {
+    return { rows, unreadable: true };
+  }
   for (const file of files) {
-    for (const line of readFileSync(file, "utf8").split("\n")) {
+    let textBody: string;
+    try {
+      textBody = readFileSync(file, "utf8");
+    } catch {
+      return { rows, unreadable: true };
+    }
+    for (const line of textBody.split("\n")) {
       if (line.trim() === "") continue;
-      rows.push(JSON.parse(line) as Row);
+      try {
+        const parsed = JSON.parse(line) as unknown;
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          return { rows, unreadable: true };
+        }
+        rows.push(parsed as Row);
+      } catch {
+        return { rows, unreadable: true };
+      }
     }
   }
-  return rows;
+  return { rows, unreadable: false };
 }
 
 function outcomesNamed(rows: Row[], name: string): Row[] {
@@ -96,7 +164,15 @@ function fail(
  * retrieval status, retrieval-before-consumption order, and commitment join.
  */
 export function verifyConsumption(traceDirOrFile: string): ConsumptionVerdict {
-  const rows = readRows(traceDirOrFile);
+  const { rows, unreadable } = readRows(traceDirOrFile);
+  if (unreadable) {
+    return unknownVerdict({
+      retrievalPresent: false,
+      consumptionPresent: false,
+      commitmentMatch: "unknown",
+      detail: "saved JSONL is malformed or unreadable",
+    });
+  }
   const declaredRows = outcomesNamed(rows, "declared-tenant-context");
   const retrievedRows = outcomesNamed(rows, "policy-retrieval");
   const consumedRows = outcomesNamed(rows, "policy-consumption");
@@ -293,48 +369,67 @@ export function verifyConsumption(traceDirOrFile: string): ConsumptionVerdict {
     });
   }
 
-  // Commitment body must carry the actual policy tenant (label alone is not enough).
-  const parseCommitmentTenant = (raw: string | undefined): string | undefined => {
-    if (!raw) return undefined;
-    try {
-      const parsed = JSON.parse(raw) as { tenantRef?: unknown; policyTenantRef?: unknown };
-      const tenant =
-        typeof parsed.tenantRef === "string"
-          ? parsed.tenantRef
-          : typeof parsed.policyTenantRef === "string"
-            ? parsed.policyTenantRef
-            : undefined;
-      return tenant && tenant.trim() !== "" ? tenant : undefined;
-    } catch {
-      return undefined;
-    }
-  };
-  const retrievedBodyTenant = parseCommitmentTenant(retrievedCommitment);
-  const consumedBodyTenant = parseCommitmentTenant(consumedCommitment);
   if (
-    retrievedBodyTenant !== undefined &&
-    declaredTenantRef !== undefined &&
-    retrievedBodyTenant !== declaredTenantRef
+    isRedacted(declaredTenantRef) ||
+    isRedacted(retrievedTenantRef) ||
+    isRedacted(consumedTenantRef)
   ) {
+    return unknownVerdict({
+      ...base,
+      runId,
+      operationId: declaredOp,
+      detail: "redacted tenant binding is unavailable",
+    });
+  }
+
+  // Commitment body must carry the actual policy tenant (label alone is not enough).
+  const retrievedParsed = parseCommitment(retrievedCommitment);
+  const consumedParsed = parseCommitment(consumedCommitment);
+  if (retrievedParsed.status === "redacted" || consumedParsed.status === "redacted") {
+    return unknownVerdict({
+      ...base,
+      runId,
+      operationId: declaredOp,
+      detail: "redacted policy commitment is unavailable",
+    });
+  }
+  if (retrievedParsed.status === "malformed" || consumedParsed.status === "malformed") {
+    return unknownVerdict({
+      ...base,
+      runId,
+      operationId: declaredOp,
+      detail: "policy commitment content is malformed or missing a tenant",
+    });
+  }
+  if (retrievedParsed.status === "ok" && retrievedParsed.tenant !== declaredTenantRef) {
     return fail({
       ...base,
       runId,
       operationId: declaredOp,
       join: "mismatch",
-      detail: `retrieved policy commitment tenant ${retrievedBodyTenant} contradicts declared ${declaredTenantRef}`,
+      detail: `retrieved policy commitment tenant ${retrievedParsed.tenant} contradicts declared ${declaredTenantRef}`,
+    });
+  }
+  if (consumedParsed.status === "ok" && consumedParsed.tenant !== declaredTenantRef) {
+    return fail({
+      ...base,
+      runId,
+      operationId: declaredOp,
+      join: "mismatch",
+      detail: `consumed policy commitment tenant ${consumedParsed.tenant} contradicts declared ${declaredTenantRef}`,
     });
   }
   if (
-    consumedBodyTenant !== undefined &&
-    declaredTenantRef !== undefined &&
-    consumedBodyTenant !== declaredTenantRef
+    retrievedParsed.status === "ok" &&
+    consumedParsed.status === "ok" &&
+    retrievedParsed.tenant !== consumedParsed.tenant
   ) {
     return fail({
       ...base,
       runId,
       operationId: declaredOp,
       join: "mismatch",
-      detail: `consumed policy commitment tenant ${consumedBodyTenant} contradicts declared ${declaredTenantRef}`,
+      detail: "retrieved and consumed policy commitment tenants disagree",
     });
   }
 
@@ -372,7 +467,12 @@ export function verifyConsumption(traceDirOrFile: string): ConsumptionVerdict {
     policyTenantRef: consumedTenantRef!,
   });
 
-  if (join === "match" && commitmentMatch === true) {
+  if (
+    join === "match" &&
+    commitmentMatch === true &&
+    retrievedParsed.status === "ok" &&
+    consumedParsed.status === "ok"
+  ) {
     return {
       class: "pass",
       contractNote: CONTRACT_NOTE,

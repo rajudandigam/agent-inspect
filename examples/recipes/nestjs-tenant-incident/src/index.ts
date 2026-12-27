@@ -5,6 +5,7 @@
  */
 import "reflect-metadata";
 
+import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
   mkdirSync,
@@ -14,6 +15,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { Test } from "@nestjs/testing";
 import { inspectRun, observeOutcome, step } from "agent-inspect";
@@ -44,6 +46,7 @@ import { verifyConsumption, type ConsumptionClass } from "./verify-saved.js";
 
 const silent = process.env.AGENT_INSPECT_SILENT === "true";
 const baseDir = path.join(process.cwd(), ".agent-inspect-runs");
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 type Class = "pass" | "fail";
 type CaseResult = {
@@ -537,7 +540,12 @@ function rewriteOutcomes(
     throw new Error("N09 baseline must pass");
   }
 
-  const cases: Array<{ id: string; path: string; expectDetail?: RegExp }> = [
+  const cases: Array<{
+    id: string;
+    path: string;
+    expectDetail?: RegExp;
+    expectClass?: ConsumptionClass;
+  }> = [
     {
       id: "N09a-foreign-run",
       path: rewriteOutcomes(good.tracePath, "N09a-foreign-run", (rows) => {
@@ -679,12 +687,91 @@ function rewriteOutcomes(
       }),
       expectDetail: /commitment tenant .* contradicts declared/,
     },
+    {
+      id: "N09k-malformed-commitment",
+      path: rewriteOutcomes(good.tracePath, "N09k-malformed-commitment", (rows) => {
+        for (const row of rows) {
+          if (row.event === "outcome_observed" && row.name === "policy-retrieval" && row.evidence) {
+            (row.evidence as Record<string, unknown>).policyCommitment = "{not-json";
+          }
+          if (row.event === "outcome_observed" && row.name === "policy-consumption" && row.evidence) {
+            (row.evidence as Record<string, unknown>).consumedPolicyCommitment = "{not-json";
+          }
+        }
+      }),
+      expectClass: "unknown" as const,
+      expectDetail: /commitment.*(malformed|unusable|unverifiable)/i,
+    },
+    {
+      id: "N09l-commitment-without-tenant",
+      path: rewriteOutcomes(good.tracePath, "N09l-commitment-without-tenant", (rows) => {
+        const body = JSON.stringify({
+          policyId: "pol-alpha",
+          text: "Refund window is 30 days.",
+        });
+        for (const row of rows) {
+          if (row.event === "outcome_observed" && row.name === "policy-retrieval" && row.evidence) {
+            (row.evidence as Record<string, unknown>).policyCommitment = body;
+          }
+          if (row.event === "outcome_observed" && row.name === "policy-consumption" && row.evidence) {
+            (row.evidence as Record<string, unknown>).consumedPolicyCommitment = body;
+          }
+        }
+      }),
+      expectClass: "unknown" as const,
+      expectDetail: /commitment.*(tenant|unusable|unverifiable)/i,
+    },
+    {
+      id: "N09m-redacted-commitment",
+      path: rewriteOutcomes(good.tracePath, "N09m-redacted-commitment", (rows) => {
+        for (const row of rows) {
+          if (row.event === "outcome_observed" && row.name === "policy-retrieval" && row.evidence) {
+            (row.evidence as Record<string, unknown>).policyCommitment = "[REDACTED]";
+          }
+          if (row.event === "outcome_observed" && row.name === "policy-consumption" && row.evidence) {
+            (row.evidence as Record<string, unknown>).consumedPolicyCommitment = "[REDACTED]";
+          }
+        }
+      }),
+      expectClass: "unknown" as const,
+      expectDetail: /redact|unavailable|unusable|unverifiable/i,
+    },
+    {
+      id: "N09n-redacted-tenant-labels",
+      path: rewriteOutcomes(good.tracePath, "N09n-redacted-tenant-labels", (rows) => {
+        for (const row of rows) {
+          if (row.event !== "outcome_observed" || !row.evidence) continue;
+          const evidence = row.evidence as Record<string, unknown>;
+          if (row.name === "declared-tenant-context") evidence.requestedTenantRef = "[REDACTED]";
+          if (row.name === "policy-retrieval") evidence.policyTenantRef = "[REDACTED]";
+          if (row.name === "policy-consumption") evidence.policyTenantRef = "[REDACTED]";
+        }
+      }),
+      expectClass: "unknown" as const,
+      expectDetail: /redact|unavailable|unknown/i,
+    },
+    {
+      id: "N09o-empty-commitment",
+      path: rewriteOutcomes(good.tracePath, "N09o-empty-commitment", (rows) => {
+        for (const row of rows) {
+          if (row.event === "outcome_observed" && row.name === "policy-retrieval" && row.evidence) {
+            (row.evidence as Record<string, unknown>).policyCommitment = "";
+          }
+          if (row.event === "outcome_observed" && row.name === "policy-consumption" && row.evidence) {
+            (row.evidence as Record<string, unknown>).consumedPolicyCommitment = "";
+          }
+        }
+      }),
+      expectClass: "unknown" as const,
+      expectDetail: /commitment|unverifiable/i,
+    },
   ];
 
   for (const c of cases) {
     const v = verifyConsumption(c.path);
+    const expectClass = "expectClass" in c && c.expectClass ? c.expectClass : "fail";
     const detailOk = c.expectDetail ? c.expectDetail.test(v.detail) : true;
-    const ok = v.class === "fail" && detailOk;
+    const ok = v.class === expectClass && detailOk;
     results.push({
       id: c.id,
       expected: "pass",
@@ -695,6 +782,111 @@ function rewriteOutcomes(
       `  ${c.id}: expected=pass observed=${ok ? "pass" : "fail"} consumption=${v.class}`,
     );
     console.log(`    note: ${v.detail}`);
+  }
+
+  {
+    const malformedDir = path.join(baseDir, "N09p-malformed-jsonl");
+    rmSync(malformedDir, { recursive: true, force: true });
+    mkdirSync(malformedDir, { recursive: true });
+    writeFileSync(path.join(malformedDir, "trace.jsonl"), "{not-json\n");
+    let malformedClass: ConsumptionClass | "threw" = "threw";
+    let malformedDetail = "";
+    try {
+      const v = verifyConsumption(malformedDir);
+      malformedClass = v.class;
+      malformedDetail = v.detail;
+    } catch {
+      malformedClass = "threw";
+    }
+    const malformedOk = malformedClass === "unknown";
+    results.push({
+      id: "N09p-malformed-jsonl",
+      expected: "pass",
+      observed: malformedOk ? "pass" : "fail",
+      consumption: malformedClass === "threw" ? "unknown" : malformedClass,
+    });
+    console.log(
+      `  N09p-malformed-jsonl: expected=pass observed=${malformedOk ? "pass" : "fail"} consumption=${malformedClass}`,
+    );
+    console.log(`    note: ${malformedDetail || "verifier threw on malformed JSONL"}`);
+  }
+
+  {
+    const corrected = rewriteOutcomes(good.tracePath, "N09q-malformed-commitment-corrected", (rows) => {
+      for (const row of rows) {
+        if (row.event === "outcome_observed" && row.name === "policy-retrieval" && row.evidence) {
+          (row.evidence as Record<string, unknown>).policyCommitment = "{not-json";
+        }
+        if (row.event === "outcome_observed" && row.name === "policy-consumption" && row.evidence) {
+          (row.evidence as Record<string, unknown>).consumedPolicyCommitment = "{not-json";
+        }
+      }
+    });
+    const before = verifyConsumption(corrected);
+    const restored = rewriteOutcomes(good.tracePath, "N09q-malformed-commitment-corrected", () => {
+      /* identity rewrite of the original healthy capture */
+    });
+    const after = verifyConsumption(restored);
+    const correctedOk = before.class === "unknown" && after.class === "pass";
+    results.push({
+      id: "N09q-malformed-commitment-corrected",
+      expected: "pass",
+      observed: correctedOk ? "pass" : "fail",
+      consumption: after.class,
+    });
+    console.log(
+      `  N09q-malformed-commitment-corrected: expected=pass observed=${correctedOk ? "pass" : "fail"} before=${before.class} after=${after.class}`,
+    );
+  }
+
+  {
+    const goodCli = spawnSync(
+      process.execPath,
+      ["--import", "tsx", path.join(here, "verify-cli.ts"), good.tracePath],
+      { encoding: "utf8" },
+    );
+    let goodCliClass = "";
+    try {
+      goodCliClass = JSON.parse(goodCli.stdout.trim()).class as string;
+    } catch {
+      goodCliClass = "unreadable";
+    }
+    const goodCliOk = goodCli.status === 0 && goodCliClass === "pass";
+    results.push({
+      id: "N09r-healthy-cli",
+      expected: "pass",
+      observed: goodCliOk ? "pass" : "fail",
+    });
+    console.log(
+      `  N09r-healthy-cli: expected=pass observed=${goodCliOk ? "pass" : "fail"} exit=${goodCli.status} class=${goodCliClass}`,
+    );
+
+    const malformedCli = spawnSync(
+      process.execPath,
+      [
+        "--import",
+        "tsx",
+        path.join(here, "verify-cli.ts"),
+        path.join(baseDir, "N09p-malformed-jsonl"),
+      ],
+      { encoding: "utf8" },
+    );
+    let malformedCliClass = "";
+    try {
+      malformedCliClass = JSON.parse(malformedCli.stdout.trim()).class as string;
+    } catch {
+      malformedCliClass = "unreadable";
+    }
+    const malformedCliOk =
+      malformedCli.status === 1 && malformedCliClass === "unknown";
+    results.push({
+      id: "N09s-malformed-jsonl-cli",
+      expected: "pass",
+      observed: malformedCliOk ? "pass" : "fail",
+    });
+    console.log(
+      `  N09s-malformed-jsonl-cli: expected=pass observed=${malformedCliOk ? "pass" : "fail"} exit=${malformedCli.status} class=${malformedCliClass}`,
+    );
   }
 }
 
