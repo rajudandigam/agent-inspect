@@ -21,6 +21,7 @@ import {
   createStepId,
   getDefaultTraceDir,
   truncateName,
+  warn,
 } from "./utils.js";
 
 const INSPECTOR_PERSISTED_SCHEMA_VERSION =
@@ -269,6 +270,17 @@ export function createInspector(
     writer: options.writer,
     traceSafety,
   });
+
+  if (
+    options.enabled !== false &&
+    options.writer === undefined &&
+    typeof options.traceDir === "string" &&
+    options.traceDir.trim() !== ""
+  ) {
+    warn(
+      `createInspector: traceDir "${options.traceDir}" is context metadata only and no writer was passed, so no trace files will be written. Pass writer: fileWriter({ dir: "${options.traceDir}" }) from "agent-inspect/writers" to persist traces.`,
+    );
+  }
 
   async function write(event: PersistedInspectEvent): Promise<void> {
     const safe = preparePersistedInspectEventForWrite(event, traceSafety);
