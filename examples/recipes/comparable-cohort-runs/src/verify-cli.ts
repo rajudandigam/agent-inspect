@@ -9,7 +9,18 @@ if (!evidenceDir) {
   process.exit(2);
 }
 
-const verdict = verifySaved(evidenceDir);
+let verdict;
+try {
+  verdict = verifySaved(evidenceDir);
+} catch (error) {
+  verdict = {
+    ok: false,
+    pairs: [],
+    failures: [
+      `unverifiable: ${error instanceof Error ? error.message : String(error)}`,
+    ],
+  };
+}
 process.stdout.write(
   `${JSON.stringify({
     ok: verdict.ok,

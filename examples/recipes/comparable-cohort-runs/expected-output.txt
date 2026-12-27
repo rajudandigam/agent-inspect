@@ -19,4 +19,25 @@ tamper-control: declared-digest rejected as expected
 tamper-control: run-link rejected as expected
 tamper-control: cohort-link rejected as expected
 tamper-control: missing-right rejected as expected
+tamper-control: missing-trace-ref rejected as expected
+tamper-control: execution-link rejected as expected
+tamper-control: testcase-link rejected as expected
+tamper-control: empty-table rejected as expected
+tamper-control: missing-manifest rejected as expected
+tamper-control: array-object-row rejected as expected
+tamper-control: corrupt-jsonl rejected as expected
+tamper-control: substring-run rejected as expected
+tamper-control: header-only rejected as expected
+tamper-control: absolute-trace rejected as expected
+tamper-control: foreign-sidecar rejected as expected
+tamper-control: rehashed rejected as expected
+tamper-control: malformed-side rejected as expected
+tamper-control: null-row rejected as expected
+tamper-control: unknown-class-row rejected as expected
+tamper-control: incomplete-trace-row rejected as expected
+tamper-control: unknown-event-row rejected as expected
+tamper-control: symlink-outside rejected as expected
+tamper-control: ambiguous-run-started rejected as expected
+tamper-control: null-row-cli rejected as expected
+tamper-control: missing-member rejected as expected
 tamper-control: digest mismatch detected as expected
