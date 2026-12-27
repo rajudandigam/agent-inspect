@@ -1,8 +1,10 @@
 import { fileURLToPath } from "node:url";
 
 import {
+  decideTraceContract,
   evaluateTraceContractDecision,
   projectLogicalEvents,
+  type TraceCheckResult,
   type TraceContractDecision,
   type TraceContractInput,
 } from "agent-inspect/checks";
@@ -329,6 +331,34 @@ function defaultRules(): EvalRule[] {
   return [checks.requireSuccess()];
 }
 
+function unreadableTraceCheckResult(message: string): TraceCheckResult {
+  return {
+    ok: false,
+    status: "error",
+    format: "unknown",
+    summary: {
+      passed: 0,
+      failed: 0,
+      warnings: 0,
+      errors: 1,
+      rulesEvaluated: 0,
+      rulesPassed: 0,
+      rulesWarning: 0,
+      rulesFailed: 0,
+      rulesError: 0,
+    },
+    findings: [],
+    diagnostics: [
+      {
+        code: "AI_CHECK_TRACE_UNREADABLE",
+        message,
+        severity: "error",
+      },
+    ],
+    ruleExecutions: [],
+  };
+}
+
 export interface EvalTraceContractOptions {
   strict?: boolean;
   runId?: string;
@@ -352,51 +382,26 @@ export async function evalTraceContract(
 ): Promise<EvalTraceContractResult> {
   const resolved = await resolveRead(input, options);
   if (resolved.read === undefined) {
-    const decision = evaluateTraceContractDecision(
-      {
-        read: {
-          format: "unknown",
-          events: [],
-          runs: [],
-          warnings: [],
-          unsupportedFields: [],
-          sourceFiles: [],
-        },
-      },
-      contract,
-      { strict: options.strict === true },
-    ).decision;
+    const result = unreadableTraceCheckResult(
+      resolved.diagnostics[0]?.message ?? "Trace could not be read.",
+    );
+    const mode = options.strict === true ? "strict" : "legacy";
+    if (mode === "strict") {
+      const policyDecision = decideTraceContract({
+        contract,
+        mode,
+      });
+      if (policyDecision.status === "invalid_policy") {
+        return { result, decision: policyDecision };
+      }
+    }
     return {
-      result: {
-        ok: false,
-        status: "error",
-        format: "unknown",
-        summary: {
-          passed: 0,
-          failed: 0,
-          warnings: 0,
-          errors: 1,
-          rulesEvaluated: 0,
-          rulesPassed: 0,
-          rulesWarning: 0,
-          rulesFailed: 0,
-          rulesError: 0,
-        },
-        findings: [],
-        diagnostics: [
-          {
-            code: "AI_CHECK_TRACE_UNREADABLE",
-            message: resolved.diagnostics[0]?.message ?? "Trace could not be read.",
-            severity: "error",
-          },
-        ],
-        ruleExecutions: [],
-      },
-      decision: {
-        ...decision,
-        status: "unreadable_input",
-        execution: { status: "error" },
-      },
+      result,
+      decision: decideTraceContract({
+        contract,
+        result,
+        mode,
+      }),
     };
   }
   return evaluateTraceContractDecision(

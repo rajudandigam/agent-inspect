@@ -565,10 +565,11 @@ Recipes: [deterministic-ci-checks](../examples/recipes/deterministic-ci-checks/R
 Import from `@agent-inspect/eval`:
 
 ```ts
-import { checks, evalRun, renderEvalMarkdown } from "@agent-inspect/eval";
+import { checks, evalRun, evalTraceContract, renderEvalMarkdown } from "@agent-inspect/eval";
 ```
 
-- **`evalRun(input, options?)`**: runs selected eval rules over a local trace path or `TraceReadResult`.
+- **`evalRun(input, options?)`**: runs selected eval rules over a local trace path or `TraceReadResult`. Eval rule lists stay separate from TraceContract JSON.
+- **`evalTraceContract(input, contract, options?)`**: evaluates a TraceContract on a saved trace and returns `{ result, decision }`. Pass `{ strict: true }` to reject unknown keys before evaluation.
 - **`checks`**: built-in deterministic rule factories for run status, tool usage, duration, depth, retries, token totals, failed steps, retrieval-before-generation, decision metadata, context overlap, quote overlap, citation presence, required source IDs, answer length bounds, and banned unsupported phrases.
 - **`renderEvalMarkdown(result)`**: renders a deterministic Markdown summary suitable for local CI logs, PR text, or artifact files after review.
 - Result types include **`EvalRunResult`**, **`EvalFinding`**, **`EvalDiagnostic`**, and **`EvalRule`**.

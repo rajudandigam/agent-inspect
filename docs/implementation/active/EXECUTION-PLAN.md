@@ -7,8 +7,8 @@
 ## Scope
 
 1. Partner acceptance follow-through (#484 path-scrubbed `-003`, #437 fields) without fabricating results. Jan Windows measurement is **historical** (completed); #209 untested cells remain open.
-2. Finish remaining F5 recipe-verifier work, then continue the authorized 6.32/v7 sequence ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
-3. **6.32.0** opt-in strict contract validation after 6.31.x repairs and product/release checks
+2. F1–F5 recipe-verifier holds are closed; continue the authorized 6.32/v7 sequence ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
+3. **6.32.0** opt-in strict contract validation after M1 product and release checks
 4. Implement the authorized behavioral-testing sequence; 7.0 publication still requires the V7 checklist
 5. Routine maintainer patches, docs, and collaboration continue as usual
 

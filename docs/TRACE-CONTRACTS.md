@@ -4,6 +4,8 @@
 
 Typed trajectory expectations over local AgentInspect traces via `defineTraceContract` / `evaluateTraceContract` (`agent-inspect/checks`). Pass `{ strict: true }` to reject unknown keys such as `tools.forbiden` before evaluation. The 6.x default still ignores unknown keys.
 
+`evaluateTraceContractDecision` returns a versioned decision (`schemaVersion: "1.0"`, independent of the trace schema) with separate execution, policy, observed-effect, sharing, and integrity fields. `compareTraceContractModes` reports legacy and strict outcomes on the same saved input without rerunning the agent. A finished run does not prove complete coverage; decision coverage defaults to `unknown`. `agent-inspect check --config` already rejects unknown keys with exit 2 and attaches the decision in JSON output.
+
 ## What is shipped
 
 Contracts compile to deterministic check rules for common cases:
