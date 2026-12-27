@@ -6,6 +6,7 @@
 
 import {
   buildTraceFacts,
+  decideTraceContract,
   defineTraceContract,
   evaluateTraceContract,
   type TraceCheckInput,
@@ -57,8 +58,14 @@ export const agentInspectVitestMatchers = {
     try {
       const defined = defineTraceContract(contract, { strict });
       const result = evaluateTraceContract(input, defined, { strict });
+      const decision = decideTraceContract({
+        contract,
+        result,
+        mode: strict ? "strict" : "legacy",
+      });
       return {
         pass: result.status === "pass",
+        decision,
         message: () =>
           result.status === "pass"
             ? "expected trace contract to fail"

@@ -1,6 +1,11 @@
 import { fileURLToPath } from "node:url";
 
-import { projectLogicalEvents } from "agent-inspect/checks";
+import {
+  evaluateTraceContractDecision,
+  projectLogicalEvents,
+  type TraceContractDecision,
+  type TraceContractInput,
+} from "agent-inspect/checks";
 import {
   openTrace,
   TraceReadError,
@@ -322,6 +327,86 @@ function summarize(findings: readonly EvalFinding[], ruleCount: number): EvalSum
 
 function defaultRules(): EvalRule[] {
   return [checks.requireSuccess()];
+}
+
+export interface EvalTraceContractOptions {
+  strict?: boolean;
+  runId?: string;
+}
+
+export interface EvalTraceContractResult {
+  result: Awaited<ReturnType<typeof evaluateTraceContractDecision>>["result"];
+  decision: TraceContractDecision;
+}
+
+/**
+ * Evaluate a TraceContract on a saved trace and return the shared decision.
+ * Outer eval rule lists stay separate; this does not parse eval functions as contracts.
+ *
+ * @experimental Additive in 6.32.
+ */
+export async function evalTraceContract(
+  input: EvalRunInput,
+  contract: TraceContractInput,
+  options: EvalTraceContractOptions = {},
+): Promise<EvalTraceContractResult> {
+  const resolved = await resolveRead(input, options);
+  if (resolved.read === undefined) {
+    const decision = evaluateTraceContractDecision(
+      {
+        read: {
+          format: "unknown",
+          events: [],
+          runs: [],
+          warnings: [],
+          unsupportedFields: [],
+          sourceFiles: [],
+        },
+      },
+      contract,
+      { strict: options.strict === true },
+    ).decision;
+    return {
+      result: {
+        ok: false,
+        status: "error",
+        format: "unknown",
+        summary: {
+          passed: 0,
+          failed: 0,
+          warnings: 0,
+          errors: 1,
+          rulesEvaluated: 0,
+          rulesPassed: 0,
+          rulesWarning: 0,
+          rulesFailed: 0,
+          rulesError: 0,
+        },
+        findings: [],
+        diagnostics: [
+          {
+            code: "AI_CHECK_TRACE_UNREADABLE",
+            message: resolved.diagnostics[0]?.message ?? "Trace could not be read.",
+            severity: "error",
+          },
+        ],
+        ruleExecutions: [],
+      },
+      decision: {
+        ...decision,
+        status: "unreadable_input",
+        execution: { status: "error" },
+      },
+    };
+  }
+  return evaluateTraceContractDecision(
+    { read: resolved.read },
+    contract,
+    {
+      strict: options.strict === true,
+      ...(options.runId !== undefined ? { runId: options.runId } : {}),
+    },
+  );
 }
 
 export async function evalRun(
