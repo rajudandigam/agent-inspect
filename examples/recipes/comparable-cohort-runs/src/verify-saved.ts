@@ -3,7 +3,7 @@
  * Does not import the execution script or trust precomputed verdicts.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 
 /** Full SHA-256 of measured stage bytes. */
@@ -89,7 +89,9 @@ export type IntegrityStatus =
   | "header_only_trace"
   | "foreign_sidecar_run"
   | "manifest_missing"
-  | "manifest_mismatch";
+  | "manifest_mismatch"
+  | "ambiguous_identity"
+  | "unrecognized_row";
 
 /** Sidecar written beside each physical capture; digests must match the table. */
 export const BOUNDARY_COMMITMENTS_FILENAME = "boundary-commitments.json";
@@ -318,9 +320,27 @@ interface ParsedTraceEvent {
   metadata?: Record<string, unknown>;
 }
 
+const KNOWN_TRACE_EVENTS = new Set([
+  "run_started",
+  "run_completed",
+  "step_started",
+  "step_completed",
+]);
+
+const KNOWN_PAIR_CLASSES = new Set<PairClass>([
+  "equivalent_stage_inputs",
+  "changed_retrieval_boundary",
+  "partial_unknown",
+  "incompatible_scope",
+  "sampling_or_model_changed",
+  "declared_treatment_diff",
+  "grader_unproven",
+  "commitment_mismatch",
+]);
+
 type TraceParseResult =
   | { ok: true; events: ParsedTraceEvent[] }
-  | { ok: false; reason: "missing" | "empty" | "corrupt"; detail: string };
+  | { ok: false; reason: "missing" | "empty" | "corrupt" | "unrecognized"; detail: string };
 
 function metaString(
   metadata: Record<string, unknown> | undefined,
@@ -347,7 +367,22 @@ export function resolvePacketTraceDir(
   if (relative.startsWith("..") || path.isAbsolute(relative)) {
     throw new Error(`external_trace_ref: traceDir escapes packet (${traceDir})`);
   }
-  return resolved;
+  try {
+    const realRoot = realpathSync(root);
+    const realResolved = realpathSync(resolved);
+    const realRelative = path.relative(realRoot, realResolved);
+    if (realRelative.startsWith("..") || path.isAbsolute(realRelative)) {
+      throw new Error(`external_trace_ref: traceDir escapes packet (${traceDir})`);
+    }
+    return realResolved;
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("external_trace_ref:")) {
+      throw error;
+    }
+    throw new Error(
+      `external_trace_ref: traceDir is unreadable or escapes packet (${traceDir})`,
+    );
+  }
 }
 
 /** Store traces as paths relative to the evidence packet (portable reopen). */
@@ -380,7 +415,30 @@ function parseTraceDir(traceDir: string | undefined): TraceParseResult {
     for (const line of text.split("\n")) {
       if (line.trim() === "") continue;
       try {
-        events.push(JSON.parse(line) as ParsedTraceEvent);
+        const parsed = JSON.parse(line) as unknown;
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          return {
+            ok: false,
+            reason: "corrupt",
+            detail: `incomplete JSONL row in ${file}`,
+          };
+        }
+        const event = parsed as ParsedTraceEvent;
+        if (typeof event.event !== "string" || event.event.trim() === "") {
+          return {
+            ok: false,
+            reason: "unrecognized",
+            detail: `unrecognized trace row in ${file}`,
+          };
+        }
+        if (!KNOWN_TRACE_EVENTS.has(event.event)) {
+          return {
+            ok: false,
+            reason: "unrecognized",
+            detail: `unrecognized trace event ${event.event} in ${file}`,
+          };
+        }
+        events.push(event);
       } catch {
         return {
           ok: false,
@@ -533,6 +591,9 @@ export function checkSideIntegrity(
     if (parsed.reason === "corrupt") {
       return { side: which, status: "corrupt_jsonl", detail: parsed.detail };
     }
+    if (parsed.reason === "unrecognized") {
+      return { side: which, status: "unrecognized_row", detail: parsed.detail };
+    }
     return {
       side: which,
       status: "unverifiable",
@@ -590,6 +651,16 @@ export function checkSideIntegrity(
   }
 
   if (side.runId) {
+    const startedMatches = parsed.events.filter(
+      (e) => e.event === "run_started" && typeof e.runId === "string" && e.runId === side.runId,
+    );
+    if (startedMatches.length > 1) {
+      return {
+        side: which,
+        status: "ambiguous_identity",
+        detail: `ambiguous run_started identity for ${side.runId}`,
+      };
+    }
     const started = runStartedFor(parsed.events, side.runId);
     if (!started) {
       // Reject substring-only hits: require an exact run_started.runId field match.
@@ -678,6 +749,25 @@ export function verifyTableRow(
       ok: false,
     };
   }
+  if (typeof row.class !== "string" || !KNOWN_PAIR_CLASSES.has(row.class as PairClass)) {
+    return {
+      pair: typeof row.pair === "string" ? row.pair : "unknown",
+      savedClass: typeof row.class === "string" ? row.class : "partial_unknown",
+      recomputedClass: "partial_unknown",
+      note: "unrecognized table row class",
+      classMatches: false,
+      leftRunId: row.left.runId ?? null,
+      rightRunId: row.right?.runId ?? null,
+      integrity: [
+        {
+          side: "left",
+          status: "unrecognized_row",
+          detail: `unrecognized pair class ${String(row.class)}`,
+        },
+      ],
+      ok: false,
+    };
+  }
   const integrity: SideIntegrity[] = [
     checkSideIntegrity(row.left, "left", evidenceDir),
   ];
@@ -729,7 +819,9 @@ export function verifyTableRow(
       i.status === "header_only_trace" ||
       i.status === "foreign_sidecar_run" ||
       i.status === "manifest_missing" ||
-      i.status === "manifest_mismatch",
+      i.status === "manifest_mismatch" ||
+      i.status === "ambiguous_identity" ||
+      i.status === "unrecognized_row",
   );
   const classMatches = compared.class === row.class;
   return {
@@ -819,6 +911,10 @@ export function verifySaved(evidenceDir: string): EvidenceVerifyResult {
 
   if (Array.isArray(manifest.pairs)) {
     for (const row of table) {
+      if (!row || typeof row !== "object" || Array.isArray(row)) {
+        failures.push("malformed_side: table row is null or not an object");
+        continue;
+      }
       if (!isSideRecord(row.left)) continue;
       const declared = manifest.pairs.find((entry) => entry.pair === row.pair);
       if (!declared) {
@@ -873,7 +969,28 @@ export function verifySaved(evidenceDir: string): EvidenceVerifyResult {
     failures.push("manifest_mismatch: manifest.pairs missing or not an array");
   }
 
-  const pairs = table.map((row) => verifyTableRow(row, resolvedEvidenceDir));
+  const pairs = table.map((row) => {
+    if (!row || typeof row !== "object" || Array.isArray(row)) {
+      return {
+        pair: "unknown",
+        savedClass: "partial_unknown",
+        recomputedClass: "partial_unknown" as const,
+        note: "malformed table row: row is null or not an object",
+        classMatches: false,
+        leftRunId: null,
+        rightRunId: null,
+        integrity: [
+          {
+            side: "left" as const,
+            status: "malformed_side" as const,
+            detail: "table row is null or not an object",
+          },
+        ],
+        ok: false,
+      };
+    }
+    return verifyTableRow(row, resolvedEvidenceDir);
+  });
   failures.push(
     ...pairs
       .filter((p) => !p.ok)

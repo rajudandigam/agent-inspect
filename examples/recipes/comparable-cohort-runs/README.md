@@ -27,6 +27,9 @@ stochastic model-output determinism or answer-quality equivalence.
 `src/verify-saved.ts` / `verify-cli.ts` reopen the retained table and traces in a
 separate process. Tamper copies (tool/llm bytes, declared digest, run link,
 cohort link, missing right) must fail without mutating the original packet.
+Null table rows, incomplete or unrecognized trace rows, a symlink that leaves
+the packet, a missing member, and ambiguous `run_started` identity must also
+fail closed without throwing.
 
 ## How to run
 

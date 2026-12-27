@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.31.59; P5c F4 nestjs tenant-commitment verifier in progress; Task D review-only"
-currentChunk: "P5c — F4 nestjs-tenant-incident verifier"
-nextAction: "Land P5c F4 commitment-content probes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+trainStatus: "Published 6.31.60; P6a F3 comparable-cohort verifier in progress; Task D review-only"
+currentChunk: "P6a — F3 comparable-cohort-runs verifier"
+nextAction: "Land P6a F3 packet identity/symlink probes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -24,7 +24,7 @@ worktreeIgnoreOnly:
 
 ## Note
 
-N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have deferred P2 qualification gaps (F3 and F5); see [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect or authorization proof until those gaps are closed.
+N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have a deferred P2 qualification gap (F5); see [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect or authorization proof until those gaps are closed.
 
 ## Completed
 
@@ -51,14 +51,15 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers still have defer
 | P4 model/usage | **6.31.57** | requested/configured/served identity and streamed cache/reasoning counts; #613 → #614 → Publish `51647094823` (18/18 npm) |
 | P5a F1 timeout-ledger | **6.31.58** | same-run request identity and post-action read-back required for `pass`/`landed`; #615 → #616 → Publish `51652907816` (18/18 npm) |
 | P5b F2 refund-value | **6.31.59** | lookup-after-refund, running above-threshold, reused grants, and operation identity conflicts fail; #617 → #618 → Publish `52023634049` (18/18 npm) |
+| P5c F4 nestjs tenant-commitment | **6.31.60** | parseable tenant commitments required; empty/malformed/redacted/inconsistent bodies cannot pass; #620 → #621 → Publish `52048127750` (18/18 npm) |
 
 ## Residual queue
 
 | Item | Status |
 | --- | --- |
 | Task D — LangChain model identity precedence | review-only — awaiting `@rodrigogaraujo` follow-up PR and maintainer policy (`provider` vs `requested`); `precedence.mjs` 2/3 (`both` diverges between `stream: false` and `stream: true`) |
-| F4 nestjs tenant-commitment verifier | P5c in progress — paired probes landed in source; publish pending |
-| F3 and F5 recipe verifier P2 limits | deferred — see KNOWN-ISSUES |
+| F3 comparable-cohort verifier | P6a in progress — paired probes landed in source; publish pending |
+| F5 recipe verifier P2 limits | deferred — see KNOWN-ISSUES |
 | #496 / #506 | leave red while checks fail (grouped majors) |
 | #513 | draft parked (historical evidence URLs) |
 | #571 | 0B landed contributor-guide reconcile; leave the issue open pending maintainer close |

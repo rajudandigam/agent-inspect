@@ -13,6 +13,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
@@ -822,6 +823,195 @@ tampers.push(
   });
 }
 
+function cloneEvidencePacket(id: string): string {
+  const dir = path.join(evidenceDir, "tampers", id);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  cpSync(tablePath, path.join(dir, "per-stage-commitments.json"));
+  cpSync(path.join(evidenceDir, "manifest.json"), path.join(dir, "manifest.json"));
+  if (existsSync(path.join(evidenceDir, "traces"))) {
+    cpSync(path.join(evidenceDir, "traces"), path.join(dir, "traces"), {
+      recursive: true,
+    });
+  }
+  return dir;
+}
+
+function rejectWithoutThrow(
+  id: string,
+  run: () => { ok: boolean; failures: string[] },
+): { id: string; ok: boolean; detail: string } {
+  try {
+    const verdict = run();
+    return {
+      id,
+      ok: !verdict.ok,
+      detail: verdict.failures[0] ?? (verdict.ok ? "unexpectedly verified" : "rejected"),
+    };
+  } catch (error) {
+    return {
+      id,
+      ok: false,
+      detail: `threw: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+}
+
+{
+  const dir = cloneEvidencePacket("null-row");
+  const table = JSON.parse(
+    readFileSync(path.join(dir, "per-stage-commitments.json"), "utf8"),
+  ) as unknown[];
+  table.push(null);
+  writeFileSync(
+    path.join(dir, "per-stage-commitments.json"),
+    `${JSON.stringify(table, null, 2)}\n`,
+  );
+  tampers.push(rejectWithoutThrow("null-row", () => verifySaved(dir)));
+}
+{
+  const dir = cloneEvidencePacket("unknown-class-row");
+  const table = JSON.parse(
+    readFileSync(path.join(dir, "per-stage-commitments.json"), "utf8"),
+  ) as TableRow[];
+  const row = table.find((r) => r.pair === "G01-matching-stages")!;
+  (row as { class: string }).class = "not_a_real_class";
+  writeFileSync(
+    path.join(dir, "per-stage-commitments.json"),
+    `${JSON.stringify(table, null, 2)}\n`,
+  );
+  const unknownClassVerdict = verifySaved(dir);
+  const unknownClassStatus = unknownClassVerdict.pairs.find(
+    (p) => p.pair === "G01-matching-stages",
+  )?.integrity[0]?.status;
+  if (unknownClassVerdict.ok || unknownClassStatus !== "unrecognized_row") {
+    throw new Error(
+      `unknown-class-row expected unrecognized_row, got ${unknownClassStatus ?? "missing"}`,
+    );
+  }
+  tampers.push({
+    id: "unknown-class-row",
+    ok: true,
+    detail: unknownClassVerdict.failures[0] ?? "rejected",
+  });
+}
+{
+  const dir = cloneEvidencePacket("incomplete-trace-row");
+  const table = JSON.parse(
+    readFileSync(path.join(dir, "per-stage-commitments.json"), "utf8"),
+  ) as TableRow[];
+  const row = table.find((r) => r.pair === "G01-matching-stages")!;
+  const traceDir = path.join(dir, row.left.traceDir!);
+  const jsonl = readdirSync(traceDir).find((f) => f.endsWith(".jsonl"));
+  if (!jsonl) throw new Error("missing G01 jsonl for incomplete-trace-row");
+  const full = path.join(traceDir, jsonl);
+  writeFileSync(
+    full,
+    `${readFileSync(full, "utf8")}null\n${JSON.stringify({ schemaVersion: "0.1", note: "unrecognized-trace-row" })}\n`,
+  );
+  tampers.push(rejectWithoutThrow("incomplete-trace-row", () => verifySaved(dir)));
+}
+{
+  const dir = cloneEvidencePacket("unknown-event-row");
+  const table = JSON.parse(
+    readFileSync(path.join(dir, "per-stage-commitments.json"), "utf8"),
+  ) as TableRow[];
+  const row = table.find((r) => r.pair === "G01-matching-stages")!;
+  const traceDir = path.join(dir, row.left.traceDir!);
+  const jsonl = readdirSync(traceDir).find((f) => f.endsWith(".jsonl"));
+  if (!jsonl) throw new Error("missing G01 jsonl for unknown-event-row");
+  const full = path.join(traceDir, jsonl);
+  writeFileSync(
+    full,
+    `${readFileSync(full, "utf8")}${JSON.stringify({ event: "totally_unknown_event", runId: row.left.runId })}\n`,
+  );
+  tampers.push(rejectWithoutThrow("unknown-event-row", () => verifySaved(dir)));
+}
+{
+  const dir = cloneEvidencePacket("symlink-outside");
+  const table = JSON.parse(
+    readFileSync(path.join(dir, "per-stage-commitments.json"), "utf8"),
+  ) as TableRow[];
+  const row = table.find((r) => r.pair === "G01-matching-stages")!;
+  const outside = path.join(evidenceDir, "tampers", "symlink-outside-target");
+  rmSync(outside, { recursive: true, force: true });
+  cpSync(path.join(dir, row.left.traceDir!), outside, { recursive: true });
+  const link = path.join(dir, "traces", "symlink-out");
+  mkdirSync(path.dirname(link), { recursive: true });
+  symlinkSync(outside, link);
+  row.left.traceDir = "traces/symlink-out";
+  writeFileSync(
+    path.join(dir, "per-stage-commitments.json"),
+    `${JSON.stringify(table, null, 2)}\n`,
+  );
+  const manifest = JSON.parse(readFileSync(path.join(dir, "manifest.json"), "utf8")) as {
+    pairs: Array<{ pair?: string; leftTraceDir?: string | null }>;
+  };
+  const declared = manifest.pairs.find((p) => p.pair === "G01-matching-stages");
+  if (declared) declared.leftTraceDir = "traces/symlink-out";
+  writeFileSync(path.join(dir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  tampers.push(rejectWithoutThrow("symlink-outside", () => verifySaved(dir)));
+}
+{
+  const dir = cloneEvidencePacket("ambiguous-run-started");
+  const table = JSON.parse(
+    readFileSync(path.join(dir, "per-stage-commitments.json"), "utf8"),
+  ) as TableRow[];
+  const row = table.find((r) => r.pair === "G01-matching-stages")!;
+  const traceDir = path.join(dir, row.left.traceDir!);
+  const jsonl = readdirSync(traceDir).find((f) => f.endsWith(".jsonl"));
+  if (!jsonl) throw new Error("missing G01 jsonl for ambiguous-run-started");
+  const full = path.join(traceDir, jsonl);
+  const started = JSON.parse(
+    readFileSync(full, "utf8")
+      .split("\n")
+      .find((line) => line.includes("run_started"))!,
+  ) as Record<string, unknown>;
+  const duplicate = {
+    ...started,
+    metadata: {
+      ...((started.metadata as Record<string, unknown> | undefined) ?? {}),
+      executionId: "exec_ambiguous_peer",
+    },
+  };
+  writeFileSync(full, `${readFileSync(full, "utf8")}${JSON.stringify(duplicate)}\n`);
+  tampers.push(rejectWithoutThrow("ambiguous-run-started", () => verifySaved(dir)));
+}
+{
+  const dir = cloneEvidencePacket("null-row-cli");
+  const table = JSON.parse(
+    readFileSync(path.join(dir, "per-stage-commitments.json"), "utf8"),
+  ) as unknown[];
+  table.push(null);
+  writeFileSync(
+    path.join(dir, "per-stage-commitments.json"),
+    `${JSON.stringify(table, null, 2)}\n`,
+  );
+  const child = spawnSync(
+    process.execPath,
+    ["--import", "tsx", path.join(here, "verify-cli.ts"), dir],
+    { encoding: "utf8", cwd: process.cwd() },
+  );
+  let parsedOk = true;
+  try {
+    parsedOk = Boolean(JSON.parse(child.stdout.trim()).ok);
+  } catch {
+    parsedOk = true;
+  }
+  tampers.push({
+    id: "null-row-cli",
+    ok: child.status === 1 && parsedOk === false,
+    detail:
+      child.status === null
+        ? `cli threw: ${child.stderr}`
+        : `cli exit=${child.status} stdout=${child.stdout.trim()}`,
+  });
+}
+{
+  const dir = cloneEvidencePacket("missing-member");
+  rmSync(path.join(dir, "traces"), { recursive: true, force: true });
+  tampers.push(rejectWithoutThrow("missing-member", () => verifySaved(dir)));
+}
 for (const t of tampers) {
   if (!t.ok) {
     throw new Error(`tamper ${t.id} did not fail verification: ${t.detail}`);
