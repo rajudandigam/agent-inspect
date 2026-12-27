@@ -32,12 +32,19 @@ function inputFrom(trace: TraceLike): TraceCheckInput | undefined {
 }
 
 export interface AgentInspectVitestMatchers<R = unknown> {
-  toPassTraceContract(contract: TraceContractInput): R;
+  toPassTraceContract(
+    contract: TraceContractInput,
+    options?: { strict?: boolean },
+  ): R;
   toHaveRequiredTool(toolName: string): R;
 }
 
 export const agentInspectVitestMatchers = {
-  toPassTraceContract(received: TraceLike, contract: TraceContractInput) {
+  toPassTraceContract(
+    received: TraceLike,
+    contract: TraceContractInput,
+    options?: { strict?: boolean },
+  ) {
     const input = inputFrom(received);
     if (!input) {
       return {
@@ -46,16 +53,30 @@ export const agentInspectVitestMatchers = {
           "toPassTraceContract expects TraceCheckInput ({ read }) so evaluateTraceContract can run.",
       };
     }
-    const result = evaluateTraceContract(input, defineTraceContract(contract));
-    return {
-      pass: result.status === "pass",
-      message: () =>
-        result.status === "pass"
-          ? "expected trace contract to fail"
-          : `expected trace contract to pass; findings=${JSON.stringify(
-              result.findings.filter((f) => f.status === "fail").map((f) => f.ruleId),
-            )}`,
-    };
+    const strict = options?.strict === true;
+    try {
+      const defined = defineTraceContract(contract, { strict });
+      const result = evaluateTraceContract(input, defined, { strict });
+      return {
+        pass: result.status === "pass",
+        message: () =>
+          result.status === "pass"
+            ? "expected trace contract to fail"
+            : result.status === "error"
+              ? `expected trace contract to pass; diagnostics=${JSON.stringify(
+                  result.diagnostics.map((item) => item.message),
+                )}`
+              : `expected trace contract to pass; findings=${JSON.stringify(
+                  result.findings.filter((f) => f.status === "fail").map((f) => f.ruleId),
+                )}`,
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return {
+        pass: false,
+        message: () => `expected trace contract to pass; diagnostics=${JSON.stringify([message])}`,
+      };
+    }
   },
   toHaveRequiredTool(received: TraceLike, toolName: string) {
     const facts = buildTraceFacts(eventsFrom(received));

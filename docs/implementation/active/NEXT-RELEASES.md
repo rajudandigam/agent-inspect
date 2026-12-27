@@ -35,11 +35,12 @@
 26. **6.31.60** — P5c F4 nestjs tenant-commitment verifier (#620 → #621 → Publish `52048127750`, 18/18 npm) — **published**
 27. **6.31.61** — P6a F3 comparable-cohort verifier (#622 → #623 → Publish `52056394919`, 18/18 npm) — **published**
 28. **6.31.62** — P6b F5 browser-mcp-observed-outcomes verifier (#624 → #625 → Publish `52062454134`, 18/18 npm) — **published**
-29. **M1a** — extract pure TraceContract declaration validation — **in progress**
-30. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs landed, leave open pending maintainer close; Indu v3 **blocked**; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
-31. **W22** — C10 Elastic / Collector Docker — credential/environment gated
-32. **6.32.0** — retargeted to opt-in strict contract validation; Changeset after product and release checks ([V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); [EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md) now governs claims, not implementation)
-33. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
+29. **M1a** — extract pure TraceContract declaration validation — **landed** (#626)
+30. **M1b** — opt-in `{ strict: true }` validation — **in progress**
+31. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs landed, leave open pending maintainer close; Indu v3 **blocked**; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
+32. **W22** — C10 Elastic / Collector Docker — credential/environment gated
+33. **6.32.0** — retargeted to opt-in strict contract validation; Changeset after product and release checks ([V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); [EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md) now governs claims, not implementation)
+34. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
 
 ## Claim discipline
 

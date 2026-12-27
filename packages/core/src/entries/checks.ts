@@ -64,6 +64,7 @@ export type {
   TraceContractBody,
   TraceContractControlRules,
   TraceContractInput,
+  TraceContractOptions,
   TraceContractLintDiagnostic,
   TraceContractLlmRules,
   TraceContractObservationProvenance,
