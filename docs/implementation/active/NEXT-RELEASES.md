@@ -1,9 +1,9 @@
 # Active execution plan — after 6.31.33
 
 **Authority:** [../ROADMAP.md](../ROADMAP.md)
-**Baseline:** **published** `agent-inspect@6.31.62` (all 18)
+**Baseline:** **published** `agent-inspect@6.32.0` (all 18)
 **Named train:** `behavioral-testing-v7-sequence`
-**Program status:** Published **6.31.62**. Implementation of the local behavioral-testing sequence is authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). **EVIDENCE_GATE not approved** for external conformance claims. F1–F5 recipe-verifier holds are closed ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations)). M1 product is on `main`; 6.32.0 is unpublished pending product and release checks.
+**Program status:** Published **6.32.0**. Implementation of the local behavioral-testing sequence is authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). **EVIDENCE_GATE not approved** for external conformance claims. F1–F5 recipe-verifier holds are closed ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations)). 6.32.0 shipped opt-in strict validation; M1b starter and review experience is next.
 
 ## Sequence
 
@@ -40,14 +40,15 @@
 31. **M1c** — versioned decision object and strict/legacy comparison — **landed** (#628)
 32. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs landed, leave open pending maintainer close; Indu v3 **blocked**; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
 33. **W22** — C10 Elastic / Collector Docker — credential/environment gated
-34. **6.32.0** — retargeted to opt-in strict contract validation; Changeset after product and release checks ([V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); [EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md) now governs claims, not implementation)
-35. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
+34. **6.32.0** — opt-in strict contract validation (#637 → #638 → Publish `52162598188`, 18/18 npm) — **published**
+35. **M1b** — 6.32.x starter, MCP argument case, offline report — **next**
+36. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
 
 ## Claim discipline
 
 - Synthetic verifier / stub controls ≠ actual Docker Collector or credentialed Elastic execution
 - Recipe PASS ≠ external-effect, authorization, or native-browser proof ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
-- Do not open a Changeset for **6.32.0** until the 6.32 product and release checks pass. Do not treat missing partner worksheets as approval of external conformance claims.
+- 6.32.0 is published. Do not treat missing partner worksheets as approval of external conformance claims.
 - Re-query the npm registry (not only GitHub tags) before each patch allocation
 - Email: artifact-first drafts only; no blast send
 - Issues, PRs, and collaboration remain open as usual
@@ -64,10 +65,10 @@
 ## External stop marker
 
 ```text
-LAST_PUBLISHED_RELEASE: 6.31.62
+LAST_PUBLISHED_RELEASE: 6.32.0
 PENDING_PUBLISH: none
-ACTIVE: behavioral-testing sequence; M1 product landed; 6.32 release checks in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-NEXT: 6.32.0 Changeset after product and release checks; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527)
+ACTIVE: behavioral-testing sequence; 6.32.0 published; M1b starter next; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+NEXT: M1b two-question starter, MCP argument case, offline report; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527)
 V7_IMPLEMENTATION: authorized
 V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
 EVIDENCE_GATE: not approved
