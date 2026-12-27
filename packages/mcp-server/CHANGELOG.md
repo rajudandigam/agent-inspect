@@ -1,5 +1,14 @@
 # @agent-inspect/mcp-server
 
+## 6.32.1
+
+### Patch Changes
+
+- d48cda2: Make the local TraceContract decision report readable offline, with skip links, failed-call event IDs, and a stale-binding banner.
+- Updated dependencies [d48cda2]
+  - agent-inspect@6.32.1
+  - @agent-inspect/redact@6.32.1
+
 ## 6.32.0
 
 ### Minor Changes
