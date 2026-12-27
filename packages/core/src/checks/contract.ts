@@ -17,6 +17,10 @@ import {
   runTraceChecks,
 } from "./index.js";
 import {
+  validateTraceContractDeclaration,
+  type TraceContractValidationIssue,
+} from "./contract-validate.js";
+import {
   resolveTraceContractScope,
   type TraceContractScope,
 } from "./contract-scope.js";
@@ -1215,11 +1219,93 @@ function evaluateBody(
 }
 
 /**
+ * Options for TraceContract definition and evaluation.
+ *
+ * @experimental Additive in 6.32.
+ */
+export interface TraceContractOptions {
+  /**
+   * When true, validate the raw declaration before cloning or evaluation.
+   * Unknown keys, malformed nested rules, and empty policies fail closed.
+   *
+   * Legacy 6.x default remains `false`.
+   *
+   * @defaultValue `false`
+   */
+  strict?: boolean;
+  runId?: string;
+}
+
+function strictValidationIssues(
+  input: unknown,
+): TraceContractValidationIssue[] {
+  const validated = validateTraceContractDeclaration(input);
+  const issues = [...validated.issues];
+  if (validated.ok && !validated.hasEffect) {
+    issues.push({
+      code: "empty_policy",
+      path: "contract",
+      message:
+        "TraceContract declaration has no effective rules. Declare at least one run/tools/llm/steps/observations/controls/retry rule or alternatives.anyOf branch.",
+    });
+  }
+  return issues;
+}
+
+function strictInvalidConfigResult(
+  format: string,
+  issues: readonly TraceContractValidationIssue[],
+  runId?: string,
+): TraceCheckResult {
+  return {
+    ok: false,
+    status: "error",
+    format,
+    ...(runId !== undefined ? { runId } : {}),
+    summary: {
+      passed: 0,
+      failed: 0,
+      warnings: 0,
+      errors: issues.length,
+      rulesEvaluated: 0,
+      rulesPassed: 0,
+      rulesWarning: 0,
+      rulesFailed: 0,
+      rulesError: 0,
+    },
+    findings: [],
+    diagnostics: issues.map((item) => ({
+      code:
+        item.code === "unknown_key"
+          ? "AI_CHECK_CONFIG_UNKNOWN_KEY"
+          : item.code === "empty_policy"
+            ? "AI_CHECK_CONFIG_NO_EFFECTIVE_RULES"
+            : "AI_CHECK_CONFIG_INVALID_VALUE",
+      message: `${item.path}: ${item.message}`,
+      severity: "error" as const,
+    })),
+    ruleExecutions: [],
+  };
+}
+
+/**
  * Define a normalized trace contract object.
+ *
+ * Pass `{ strict: true }` to reject unknown keys and empty declarations before
+ * cloning. The 6.x default keeps legacy ignore-unknown-key behavior.
  *
  * @experimental
  */
-export function defineTraceContract(input: TraceContractInput): TraceContract {
+export function defineTraceContract(
+  input: TraceContractInput,
+  options: TraceContractOptions = {},
+): TraceContract {
+  if (options.strict === true) {
+    const issues = strictValidationIssues(input);
+    if (issues.length > 0) {
+      throw new TypeError(issues.map((item) => `${item.path}: ${item.message}`).join(" "));
+    }
+  }
   const shapeErrors = [
     ...validateAllowedStatusesShape(input.run?.allowedStatuses),
     ...validateAlternativesShape(input.alternatives),
@@ -1353,11 +1439,18 @@ function validateEvaluateTraceContractArgs(
 export function evaluateTraceContract(
   input: TraceCheckInput,
   contract: TraceContract,
-  options: { runId?: string } = {},
+  options: TraceContractOptions = {},
 ): TraceCheckResult {
   const inputGuard = validateEvaluateTraceContractArgs(input, contract);
   if (inputGuard !== undefined) {
     return inputGuard;
+  }
+
+  if (options.strict === true) {
+    const issues = strictValidationIssues(contract);
+    if (issues.length > 0) {
+      return strictInvalidConfigResult(input.read.format, issues, options.runId);
+    }
   }
 
   const shapeErrors = [
@@ -1532,7 +1625,7 @@ export function evaluateTraceContract(
 export function evaluateTraceContractRead(
   read: TraceReadResult,
   contract: TraceContract,
-  options: { runId?: string } = {},
+  options: TraceContractOptions = {},
 ): TraceCheckResult {
   if (!isTraceReadLike(read) || !looksLikeTraceContract(contract)) {
     return invalidContractInputResult();

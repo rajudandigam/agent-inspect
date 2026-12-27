@@ -303,6 +303,40 @@ describe("check command", () => {
     ).toThrow(/alternatives/);
   });
 
+  it("rejects a JSON contract typo before evaluation", async () => {
+    const file = await writeTrace(tmp, "ok.jsonl", [event("event-a")]);
+    const configPath = path.join(tmp, "typo-contract.json");
+    await writeFile(
+      configPath,
+      JSON.stringify({ contract: { tools: { forbiden: ["send_email"] } } }),
+      "utf-8",
+    );
+
+    const result = await runCheck(file, { config: configPath });
+
+    expect(process.exitCode).toBe(2);
+    expect(result.status).toBe("error");
+    expect(result.diagnostics?.[0]?.code).toBe("AI_CHECK_CONFIG_UNKNOWN_KEY");
+    expect(result.diagnostics?.[0]?.message).toMatch(/forbiden/);
+  });
+
+  it("rejects a dynamically loaded JS contract typo before evaluation", async () => {
+    const file = await writeTrace(tmp, "ok.jsonl", [event("event-a")]);
+    const configPath = path.join(tmp, "typo-contract.mjs");
+    await writeFile(
+      configPath,
+      'export default { contract: { tools: { forbiden: ["send_email"] } } };\n',
+      "utf-8",
+    );
+
+    const result = await runCheck(file, { config: configPath });
+
+    expect(process.exitCode).toBe(2);
+    expect(result.status).toBe("error");
+    expect(result.diagnostics?.[0]?.code).toBe("AI_CHECK_CONFIG_UNKNOWN_KEY");
+    expect(result.diagnostics?.[0]?.message).toMatch(/forbiden/);
+  });
+
   it("fails explicit --config when the file has no effective rules", async () => {
     const file = await writeTrace(tmp, "ok.jsonl", [event("event-a")]);
     const configPath = path.join(tmp, "empty-check.json");

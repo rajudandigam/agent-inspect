@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.31.62; M1a raw contract validation in progress; Task D review-only"
-currentChunk: "M1a — extract pure TraceContract declaration validation"
-nextAction: "Land shared core validation and CLI reuse; keep 6.x JS defaults; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+trainStatus: "Published 6.31.62; M1b strict opt-in in progress; Task D review-only"
+currentChunk: "M1b — opt-in strict TraceContract validation"
+nextAction: "Land { strict: true } on JS/CLI/matchers; keep 6.x JS defaults; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -24,7 +24,7 @@ worktreeIgnoreOnly:
 
 ## Note
 
-P6b F5 shipped in **6.31.62**. M1a extracts shared raw TraceContract validation into core checks. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
+M1a landed shared raw TraceContract validation. M1b adds opt-in `{ strict: true }` while keeping 6.x JS defaults. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
 
 ## Completed
 
@@ -54,6 +54,7 @@ P6b F5 shipped in **6.31.62**. M1a extracts shared raw TraceContract validation 
 | P5c F4 nestjs tenant-commitment | **6.31.60** | parseable tenant commitments required; empty/malformed/redacted/inconsistent bodies cannot pass; #620 → #621 → Publish `52048127750` (18/18 npm) |
 | P6a F3 comparable-cohort | **6.31.61** | null/unrecognized rows, packet-escaping symlinks, missing members, and ambiguous identity fail; #622 → #623 → Publish `52056394919` (18/18 npm) |
 | P6b F5 browser-mcp | **6.31.62** | wrong run/attempt, negative/incomparable wait times, and summary-only records fail; #624 → #625 → Publish `52062454134` (18/18 npm) |
+| M1a shared contract validation | main | core `validateTraceContractDeclaration`; CLI `--config` reuses the same parser; #626 |
 
 ## Residual queue
 

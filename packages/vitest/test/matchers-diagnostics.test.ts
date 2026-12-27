@@ -61,6 +61,17 @@ describe("Vitest matcher golden diagnostics", () => {
     );
   });
 
+  it("rejects a misspelled contract key when strict mode is on", async () => {
+    const read = await openFixture();
+    const result = agentInspectVitestMatchers.toPassTraceContract(
+      { read },
+      { tools: { forbiden: ["fixture-search"] } } as never,
+      { strict: true },
+    );
+    expect(result.pass).toBe(false);
+    expect(result.message()).toMatch(/forbiden/);
+  });
+
   it("explains the required { read } input when given bare events", async () => {
     const read = await openFixture();
     const result = agentInspectVitestMatchers.toPassTraceContract(

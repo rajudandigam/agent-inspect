@@ -42,6 +42,7 @@ import {
   evaluateTraceContract,
   isTraceContractValidationError,
   parseTraceContractDeclaration,
+  validateTraceContractDeclaration,
   runTraceChecks,
   traceContractHasEffect,
   ATTRIBUTION_CONFIDENCES,
@@ -1229,7 +1230,17 @@ export async function checkCommand(
     const useContract =
       config.contract !== undefined && contractConfigHasEffect(config.contract);
     if (useContract) {
-      evidenceContract = defineTraceContract(config.contract!);
+      const validated = validateTraceContractDeclaration(config.contract);
+      if (!validated.ok) {
+        const issue = validated.issues[0]!;
+        throw new CheckConfigError(
+          issue.code === "unknown_key"
+            ? "AI_CHECK_CONFIG_UNKNOWN_KEY"
+            : "AI_CHECK_CONFIG_INVALID_VALUE",
+          issue.message,
+        );
+      }
+      evidenceContract = defineTraceContract(config.contract!, { strict: true });
     }
     const resolved = useContract
       ? undefined

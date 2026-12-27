@@ -2,7 +2,7 @@
 
 **Support level:** Beta  
 
-Typed trajectory expectations over local AgentInspect traces via `defineTraceContract` / `evaluateTraceContract` (`agent-inspect/checks`).
+Typed trajectory expectations over local AgentInspect traces via `defineTraceContract` / `evaluateTraceContract` (`agent-inspect/checks`). Pass `{ strict: true }` to reject unknown keys such as `tools.forbiden` before evaluation. The 6.x default still ignores unknown keys.
 
 ## What is shipped
 

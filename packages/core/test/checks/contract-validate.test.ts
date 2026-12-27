@@ -230,6 +230,57 @@ describe("validateTraceContractDeclaration", () => {
     expect(result.status).toBe("pass");
   });
 
+  it("rejects misspelled keys when defineTraceContract is strict", () => {
+    expect(() =>
+      defineTraceContract(
+        { tools: { forbiden: ["write_refund"] } } as never,
+        { strict: true },
+      ),
+    ).toThrow(/contract\.tools\.forbiden/);
+  });
+
+  it("does not evaluate a strict invalid policy", () => {
+    const contract = defineTraceContract({
+      tools: { forbidden: ["search_docs"], forbiden: ["write_refund"] },
+    } as never);
+    const result = evaluateTraceContract({ read: readWithRefund() }, contract, {
+      strict: true,
+    });
+    expect(result.status).toBe("error");
+    expect(result.summary.rulesEvaluated).toBe(0);
+    expect(result.diagnostics[0]?.code).toBe("AI_CHECK_CONFIG_UNKNOWN_KEY");
+    expect(result.diagnostics[0]?.message).toMatch(/contract\.tools\.forbiden/);
+  });
+
+  it("treats an explicit empty declaration as invalid under strict mode", () => {
+    expect(() => defineTraceContract({}, { strict: true })).toThrow(
+      /no effective rules/,
+    );
+    const result = evaluateTraceContract(
+      { read: readWithRefund() },
+      defineTraceContract({}),
+      { strict: true },
+    );
+    expect(result.status).toBe("error");
+    expect(result.diagnostics[0]?.code).toBe("AI_CHECK_CONFIG_NO_EFFECTIVE_RULES");
+  });
+
+  it("fails a malformed alternative beside a valid winning branch under strict mode", () => {
+    expect(() =>
+      defineTraceContract(
+        {
+          alternatives: {
+            anyOf: [
+              { id: "win", contract: { tools: { required: ["write_refund"] } } },
+              { id: "bad", contract: { tools: { forbiden: ["search_docs"] } } },
+            ],
+          },
+        } as never,
+        { strict: true },
+      ),
+    ).toThrow(/alternatives\.anyOf\[1\]\.contract\.tools\.forbiden/);
+  });
+
   it("parseTraceContractDeclaration preserves CLI unknown-key messages", () => {
     expect(() =>
       parseTraceContractDeclaration({ tools: { forbiden: ["write_refund"] } }),

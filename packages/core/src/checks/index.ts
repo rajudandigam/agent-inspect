@@ -3992,6 +3992,7 @@ export {
   type TraceContractStepOrderRelation,
   type TraceContractStepRef,
   type TraceContractStepRules,
+  type TraceContractOptions,
   type TraceContractToolRules,
   type ControlStage,
   type ToolArgumentCheck,
