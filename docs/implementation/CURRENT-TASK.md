@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.31.61; P6b F5 browser-mcp verifier in progress; Task D review-only"
-currentChunk: "P6b — F5 browser-mcp-observed-outcomes verifier"
-nextAction: "Land P6b F5 saved-attempt identity/timing probes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+trainStatus: "Published 6.31.62; M1a raw contract validation in progress; Task D review-only"
+currentChunk: "M1a — extract pure TraceContract declaration validation"
+nextAction: "Land shared core validation and CLI reuse; keep 6.x JS defaults; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -24,7 +24,7 @@ worktreeIgnoreOnly:
 
 ## Note
 
-N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers F1–F5 are being closed with paired probes; F5 remains in progress. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
+P6b F5 shipped in **6.31.62**. M1a extracts shared raw TraceContract validation into core checks. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
 
 ## Completed
 
@@ -53,13 +53,14 @@ N1–N7 shipped through **6.31.46**. Synthetic recipe verifiers F1–F5 are bein
 | P5b F2 refund-value | **6.31.59** | lookup-after-refund, running above-threshold, reused grants, and operation identity conflicts fail; #617 → #618 → Publish `52023634049` (18/18 npm) |
 | P5c F4 nestjs tenant-commitment | **6.31.60** | parseable tenant commitments required; empty/malformed/redacted/inconsistent bodies cannot pass; #620 → #621 → Publish `52048127750` (18/18 npm) |
 | P6a F3 comparable-cohort | **6.31.61** | null/unrecognized rows, packet-escaping symlinks, missing members, and ambiguous identity fail; #622 → #623 → Publish `52056394919` (18/18 npm) |
+| P6b F5 browser-mcp | **6.31.62** | wrong run/attempt, negative/incomparable wait times, and summary-only records fail; #624 → #625 → Publish `52062454134` (18/18 npm) |
 
 ## Residual queue
 
 | Item | Status |
 | --- | --- |
 | Task D — LangChain model identity precedence | review-only — awaiting `@rodrigogaraujo` follow-up PR and maintainer policy (`provider` vs `requested`); `precedence.mjs` 2/3 (`both` diverges between `stream: false` and `stream: true`) |
-| F5 browser-mcp verifier | P6b in progress — paired probes landed in source; publish pending |
+| F5 browser-mcp verifier | closed in 6.31.62 — paired probes published |
 | #496 / #506 | leave red while checks fail (grouped majors) |
 | #513 | draft parked (historical evidence URLs) |
 | #571 | 0B landed contributor-guide reconcile; leave the issue open pending maintainer close |

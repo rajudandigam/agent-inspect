@@ -3998,3 +3998,15 @@ export {
   type ToolArgumentOccurrence,
   type ToolArgumentOperator,
 } from "./contract.js";
+export {
+  isTraceContractValidationError,
+  parseTraceContractDeclaration,
+  traceContractHasEffect,
+  validateTraceContractDeclaration,
+  TraceContractValidationError,
+} from "./contract-validate.js";
+export type {
+  TraceContractValidationCode,
+  TraceContractValidationIssue,
+  TraceContractValidationResult,
+} from "./contract-validate.js";
