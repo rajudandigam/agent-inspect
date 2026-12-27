@@ -3,7 +3,7 @@
 **Authority:** [../ROADMAP.md](../ROADMAP.md)
 **Baseline:** **published** `agent-inspect@6.31.62` (all 18)
 **Named train:** `behavioral-testing-v7-sequence`
-**Program status:** Published **6.31.62**. Implementation of the local behavioral-testing sequence is authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). **EVIDENCE_GATE not approved** for external conformance claims. F1–F5 recipe-verifier holds are closed ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations)). M1a shared raw-contract validation is in progress.
+**Program status:** Published **6.31.62**. Implementation of the local behavioral-testing sequence is authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). **EVIDENCE_GATE not approved** for external conformance claims. F1–F5 recipe-verifier holds are closed ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations)). M1 product is on `main`; 6.32.0 is unpublished pending product and release checks.
 
 ## Sequence
 
@@ -37,7 +37,7 @@
 28. **6.31.62** — P6b F5 browser-mcp-observed-outcomes verifier (#624 → #625 → Publish `52062454134`, 18/18 npm) — **published**
 29. **M1a** — extract pure TraceContract declaration validation — **landed** (#626)
 30. **M1b** — opt-in `{ strict: true }` validation — **landed** (#627)
-31. **M1c** — versioned decision object and strict/legacy comparison — **in progress**
+31. **M1c** — versioned decision object and strict/legacy comparison — **landed** (#628)
 32. **Residual** — Task D LangChain model identity precedence (review-only, awaiting `@rodrigogaraujo` follow-up PR and policy choice); #484 partner acceptance of path-scrubbed -003; #437 field decisions (C/D/E fixtures landed); #571 docs landed, leave open pending maintainer close; Indu v3 **blocked**; leave #496/#506 failing while CI fails; park draft #513. Jan Windows measurement is **historical** (completed; not PENDING). #209 untested cells remain open.
 33. **W22** — C10 Elastic / Collector Docker — credential/environment gated
 34. **6.32.0** — retargeted to opt-in strict contract validation; Changeset after product and release checks ([V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md); [EXTERNAL-ACCEPTANCE-GATE.md](./EXTERNAL-ACCEPTANCE-GATE.md) now governs claims, not implementation)
@@ -66,8 +66,8 @@
 ```text
 LAST_PUBLISHED_RELEASE: 6.31.62
 PENDING_PUBLISH: none
-ACTIVE: behavioral-testing sequence; M1a raw contract validation in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-NEXT: 6.32 opt-in strict validation after M1 product and release checks; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527)
+ACTIVE: behavioral-testing sequence; M1 product landed; 6.32 release checks in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+NEXT: 6.32.0 Changeset after product and release checks; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527)
 V7_IMPLEMENTATION: authorized
 V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
 EVIDENCE_GATE: not approved

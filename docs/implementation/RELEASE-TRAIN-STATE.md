@@ -9,14 +9,14 @@ baselineVersion: "6.31.62"
 publishedVersion: "6.31.62"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.31.62; M1c decision reporting in progress; Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.31.62; M1 product landed; 6.32 release checks in progress; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
-branch: "feat/m1c-contract-decision"
-currentChunk: "M1c — versioned TraceContract decision object"
-lastConfirmedCommit: "799f0614"
-lastValidationLevel: "M1b PR #627 squash-merged; { strict: true } on main; npm remains 6.31.62"
-nextAction: "Land shared decision reporting and strict/legacy comparison; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
+branch: "main"
+currentChunk: "6.32.0 — opt-in strict validation release"
+lastConfirmedCommit: "2c771a2e"
+lastValidationLevel: "M1c PR #628 squash-merged; decision object on main; npm remains 6.31.62"
+nextAction: "Finish 6.32 product/release checks, then Changeset, Version Packages, and Trusted Publish; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -98,8 +98,11 @@ completedChunks:
   - "6.31.60 P5c F4 nestjs tenant-commitment verifier (#620 → #621 → Publish 52048127750; 18/18 npm)"
   - "6.31.61 P6a F3 comparable-cohort verifier (#622 → #623 → Publish 52056394919; 18/18 npm)"
   - "6.31.62 P6b F5 browser-mcp-observed-outcomes verifier (#624 → #625 → Publish 52062454134; 18/18 npm)"
+  - "M1a shared TraceContract validation (#626)"
+  - "M1b opt-in { strict: true } (#627)"
+  - "M1c versioned TraceContract decision object (#628)"
 queuedChunks:
-  - "M1c versioned TraceContract decision object; Task D remains review-only"
+  - "6.32.0 opt-in strict contract validation; Task D remains review-only"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
   - "W22 C10 Elastic / Collector Docker when credentials"
@@ -141,8 +144,8 @@ worktreeIgnoreOnly:
 stopMarker: |
   LAST_PUBLISHED_RELEASE: 6.31.62
   PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence; M1c decision reporting in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: 6.32 opt-in strict validation after M1 product and release checks
+  ACTIVE: behavioral-testing sequence; M1 product landed; 6.32 release checks in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: 6.32.0 Changeset after product and release checks
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved

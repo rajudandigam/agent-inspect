@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   checks,
   evalRun,
+  evalTraceContract,
   renderEvalMarkdown,
   type EvalRunResult,
 } from "../src/index.js";
@@ -542,6 +543,62 @@ describe("@agent-inspect/eval", () => {
     expect(result.ok).toBe(false);
     expect(result.status).toBe("error");
     expect(result.diagnostics[0]?.code).toBe("AI_EVAL_UNSUPPORTED_FORMAT");
+  });
+
+  it("evaluates a TraceContract through the shared decision object", async () => {
+    const evaluated = await evalTraceContract(read(), {
+      run: { allowedStatuses: ["ok"] },
+    });
+
+    expect(evaluated.result.status).toBe("pass");
+    expect(evaluated.decision.status).toBe("satisfied");
+    expect(evaluated.decision.schemaVersion).toBe("1.0");
+    expect(evaluated.decision.coverage).toBe("unknown");
+    expect(evaluated.decision.mode).toBe("legacy");
+  });
+
+  it("keeps the 6.x eval default when a contract key is misspelled", async () => {
+    const evaluated = await evalTraceContract(read(), {
+      tools: { forbiden: ["searchDocs"] },
+    } as never);
+
+    expect(evaluated.result.status).toBe("pass");
+    expect(evaluated.decision.status).toBe("satisfied");
+    expect(evaluated.decision.mode).toBe("legacy");
+  });
+
+  it("rejects a misspelled contract key before eval evaluation under strict mode", async () => {
+    const evaluated = await evalTraceContract(
+      read(),
+      { tools: { forbiden: ["searchDocs"] } } as never,
+      { strict: true },
+    );
+
+    expect(evaluated.result.summary.rulesEvaluated).toBe(0);
+    expect(evaluated.decision.status).toBe("invalid_policy");
+    expect(evaluated.decision.policy.invalidPath).toBe("contract.tools.forbiden");
+    expect(evaluated.decision.execution.status).toBe("not_evaluated");
+  });
+
+  it("reports unreadable eval input without treating it as a policy violation", async () => {
+    const evaluated = await evalTraceContract("/definitely/missing/trace.jsonl", {
+      run: { allowedStatuses: ["ok"] },
+    });
+
+    expect(evaluated.result.status).toBe("error");
+    expect(evaluated.result.diagnostics[0]?.code).toBe("AI_CHECK_TRACE_UNREADABLE");
+    expect(evaluated.decision.status).toBe("unreadable_input");
+  });
+
+  it("validates strict eval policy before reporting an unreadable trace", async () => {
+    const evaluated = await evalTraceContract(
+      "/definitely/missing/trace.jsonl",
+      { tools: { forbiden: ["searchDocs"] } } as never,
+      { strict: true },
+    );
+
+    expect(evaluated.decision.status).toBe("invalid_policy");
+    expect(evaluated.decision.policy.invalidPath).toBe("contract.tools.forbiden");
   });
 
   it("accepts a file: URL input on every platform", async () => {
