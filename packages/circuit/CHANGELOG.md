@@ -1,5 +1,11 @@
 # @agent-inspect/circuit
 
+## 6.31.61
+
+### Patch Changes
+
+- 5112a98: Reject incomplete, ambiguous, and packet-escaping comparable-cohort evidence.
+
 ## 6.31.60
 
 ### Patch Changes
