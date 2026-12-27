@@ -38,6 +38,7 @@ import {
   createStructureParallelWidthRule,
   createStructureRelationshipRule,
   createToolUsageRule,
+  decideTraceContract,
   defineTraceContract,
   evaluateTraceContract,
   isTraceContractValidationError,
@@ -57,6 +58,7 @@ import {
   type TraceCheckResult,
   type TraceCheckRule,
   type TraceContract,
+  type TraceContractDecision,
   type TraceContractInput,
 } from "@agent-inspect/core/checks";
 
@@ -1082,8 +1084,10 @@ function stable(value: unknown): unknown {
   );
 }
 
-function printJson(result: TraceCheckResult): void {
-  console.log(JSON.stringify(stable(result), null, 2));
+function printJson(result: TraceCheckResult, decision?: TraceContractDecision): void {
+  console.log(
+    JSON.stringify(stable(decision === undefined ? result : { ...result, decision }), null, 2),
+  );
 }
 
 function isSafetyFinding(ruleId: string): boolean {
@@ -1209,6 +1213,8 @@ export async function checkCommand(
   let evidenceRunIds: string[] = [];
   let evidenceSourceContents: Map<string, string> | undefined;
   let evidenceContract: TraceContract | undefined;
+  let loadedContract: TraceContractInput | undefined;
+  let decision: TraceContractDecision | undefined;
 
   const sessionId = options.session?.trim();
   const groupId = options.group?.trim();
@@ -1216,6 +1222,7 @@ export async function checkCommand(
 
   try {
     let config = await loadConfig(options.config);
+    loadedContract = config.contract;
     if (options.config !== undefined && !checkConfigHasEffect(config)) {
       result = errorResult(
         "AI_CHECK_CONFIG_NO_EFFECTIVE_RULES",
@@ -1397,6 +1404,14 @@ export async function checkCommand(
     }
   }
 
+  if (loadedContract !== undefined) {
+    decision = decideTraceContract({
+      contract: loadedContract,
+      result,
+      mode: "strict",
+    });
+  }
+
   process.exitCode = exitCodeFor(result);
 
   const failed = result.status !== "pass";
@@ -1461,6 +1476,11 @@ export async function checkCommand(
     }
   }
 
-  if (options.json) printJson(result);
-  else printHuman(result, options);
+  if (options.json) printJson(result, decision);
+  else {
+    printHuman(result, options);
+    if (decision !== undefined) {
+      console.log(`Decision: ${decision.status}`);
+    }
+  }
 }

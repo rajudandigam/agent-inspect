@@ -54,6 +54,7 @@ async function runCheck(target: string, options: Parameters<typeof checkCommand>
     findings?: { ruleId?: string; message?: string }[];
     summary?: { rulesEvaluated?: number; failed?: number; errors?: number };
     ruleExecutions?: { ruleId?: string; status?: string; findingCount?: number }[];
+    decision?: { status?: string; coverage?: string };
   };
 }
 
@@ -301,6 +302,23 @@ describe("check command", () => {
         },
       }),
     ).toThrow(/alternatives/);
+  });
+
+  it("emits a versioned decision for a valid saved contract", async () => {
+    const file = await writeTrace(tmp, "ok.jsonl", [event("event-a")]);
+    const configPath = path.join(tmp, "ok-contract.json");
+    await writeFile(
+      configPath,
+      JSON.stringify({ contract: { run: { allowedStatuses: ["ok"] } } }),
+      "utf-8",
+    );
+
+    const result = await runCheck(file, { config: configPath });
+
+    expect(process.exitCode).toBe(0);
+    expect(result.status).toBe("pass");
+    expect(result.decision?.status).toBe("satisfied");
+    expect(result.decision?.coverage).toBe("unknown");
   });
 
   it("rejects a JSON contract typo before evaluation", async () => {

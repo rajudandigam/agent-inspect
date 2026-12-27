@@ -4011,3 +4011,19 @@ export type {
   TraceContractValidationIssue,
   TraceContractValidationResult,
 } from "./contract-validate.js";
+export {
+  TRACE_CONTRACT_DECISION_SCHEMA_VERSION,
+  compareTraceContractModes,
+  decideTraceContract,
+  evaluateTraceContractDecision,
+  formatTraceContractDecisionReport,
+} from "./contract-decision.js";
+export type {
+  DecideTraceContractInput,
+  EvaluateTraceContractDecisionOptions,
+  TraceContractDecision,
+  TraceContractDecisionBinding,
+  TraceContractDecisionMode,
+  TraceContractDecisionStatus,
+  TraceContractModeComparison,
+} from "./contract-decision.js";
