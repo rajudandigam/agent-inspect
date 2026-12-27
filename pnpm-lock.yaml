@@ -856,6 +856,15 @@ importers:
         specifier: workspace:*
         version: link:../../..
 
+  examples/starters/strict-contract-review:
+    dependencies:
+      '@agent-inspect/mcp':
+        specifier: workspace:*
+        version: link:../../../packages/mcp
+      agent-inspect:
+        specifier: workspace:*
+        version: link:../../..
+
   packages/adapter-sdk:
     dependencies:
       agent-inspect:

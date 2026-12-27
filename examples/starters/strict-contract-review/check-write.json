@@ -1,0 +1,37 @@
+{
+  "contract": {
+    "run": {
+      "requireCompleted": true,
+      "allowedStatuses": ["success"]
+    },
+    "tools": {
+      "required": ["get_component", "write_refund"],
+      "requiredOrder": ["get_component", "write_refund"],
+      "requiredOrderMode": "all-occurrences",
+      "arguments": [
+        {
+          "tool": "get_component",
+          "path": "/name",
+          "operator": "equals",
+          "expected": "pump-a",
+          "occurrence": "any"
+        },
+        {
+          "tool": "write_refund",
+          "path": "/componentTag",
+          "operator": "exists"
+        },
+        {
+          "tool": "write_refund",
+          "path": "/componentTag",
+          "operator": "equals",
+          "expected": "pump-a"
+        }
+      ]
+    },
+    "observations": {
+      "required": ["refundAuthorized"],
+      "failOn": ["failed", "unknown", "skipped"]
+    }
+  }
+}

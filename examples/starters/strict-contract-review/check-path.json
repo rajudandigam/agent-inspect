@@ -1,0 +1,21 @@
+{
+  "contract": {
+    "run": {
+      "requireCompleted": true,
+      "allowedStatuses": ["success"]
+    },
+    "tools": {
+      "required": ["retrieve_policy"]
+    },
+    "steps": {
+      "orderRelations": [
+        {
+          "before": { "kind": "TOOL", "name": "retrieve_policy" },
+          "after": { "kind": "LLM", "name": "generate_answer" },
+          "mode": "first-occurrence",
+          "requireEndpoints": true
+        }
+      ]
+    }
+  }
+}

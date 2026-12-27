@@ -30,6 +30,8 @@ examples/starters/**/.agent-inspect/
 examples/starters/**/.agent-inspect-pii/
 examples/starters/**/evidence/
 examples/starters/**/demo-pii.safe.jsonl
+examples/starters/**/report.html
+examples/starters/**/runs.json
 docs/demo-kit/
 apps/website/public/showcase/
 apps/website/public/assets/

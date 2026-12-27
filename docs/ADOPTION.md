@@ -41,6 +41,7 @@ Copyable task kits (LangGraph, portable evidence, AI SDK, OpenAI Agents, CI): [I
 | LangChain | [langchain](../examples/starters/langchain/) |
 | CI eval + redact | [ci-eval-redact](../examples/starters/ci-eval-redact/) |
 | Broken agent debug | [broken-agent-debugging](../examples/starters/broken-agent-debugging/) |
+| Strict contract review | [strict-contract-review](../examples/starters/strict-contract-review/) |
 | NestJS harness | [harness-nestjs](../examples/starters/harness-nestjs/) — see [NESTJS.md](./NESTJS.md) |
 | VS Code (dev host) | [VSCODE.md](./VSCODE.md) — extension in-repo; Marketplace publish is manual |
 

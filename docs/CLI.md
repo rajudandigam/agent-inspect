@@ -329,7 +329,7 @@ Options:
 - `--format <agent-inspect-jsonl|openinference-json|otlp-json>`: explicit reader format override
 - `--run <run-id>`: select a run when input contains multiple runs
 - `--config <path>`: check config (`.json`, `.js`, `.mjs`, or `.cjs`)
-- `--json`: print deterministic `TraceCheckResult` JSON. When `--config` loads a contract, the payload also includes a versioned `decision` object.
+- `--json`: print deterministic `TraceCheckResult` JSON. When `--config` loads a contract, the payload also includes a versioned `decision` object. Render that decision locally with `formatTraceContractDecisionReport` from `agent-inspect/checks`.
 - `--rule <id>`: select a rule id; repeatable
 - `--max-duration-ms <number>`: add `run.duration`
 - `--required-tool <name>` / `--forbidden-tool <name>` / `--forbid-tool <name>` (alias): add `tool.usage`
