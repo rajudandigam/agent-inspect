@@ -5,8 +5,8 @@
 > **Canonical roadmap:** [ROADMAP.md](./ROADMAP.md)
 
 ```yaml
-baselineVersion: "6.31.59"
-publishedVersion: "6.31.59"
+baselineVersion: "6.31.60"
+publishedVersion: "6.31.60"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
 trainStatus: "Published 6.31.59; P5c F4 nestjs tenant-commitment verifier in progress; Task D review-only; #496/#506 left red"

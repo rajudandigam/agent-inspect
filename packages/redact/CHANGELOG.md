@@ -1,5 +1,11 @@
 # @agent-inspect/redact
 
+## 6.31.60
+
+### Patch Changes
+
+- bdf78d4: Require parseable tenant commitments before nestjs-tenant consumption can pass.
+
 ## 6.31.59
 
 ### Patch Changes
