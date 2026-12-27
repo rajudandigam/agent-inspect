@@ -1,5 +1,11 @@
 # @agent-inspect/circuit
 
+## 6.32.0
+
+### Minor Changes
+
+- d3b2869: Add opt-in strict TraceContract validation, a versioned decision object, and legacy/strict comparison while keeping 6.x JavaScript defaults unchanged.
+
 ## 6.31.62
 
 ### Patch Changes

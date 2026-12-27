@@ -3,7 +3,7 @@
     "note": "Best-effort local safety verification only; not a compliance certification.",
     "status": "SAFE"
   },
-  "createdAt": "2026-12-27T05:15:10.094Z",
+  "createdAt": "2026-12-27T19:48:00.417Z",
   "evidenceFormatVersion": "1.0",
   "files": [
     {
@@ -14,7 +14,7 @@
     {
       "path": "evidence.html",
       "role": "report",
-      "sha256": "5156ad5b56dc77f40bb55e376505b30f45a57193d0cc83f5e6d4ad82ba8c746c"
+      "sha256": "44c61e631c1a98a330cb1007bc5c1614f87441b20684900f65118e1707ae9e93"
     },
     {
       "path": "trace.jsonl",
@@ -24,7 +24,7 @@
   ],
   "generator": {
     "name": "agent-inspect",
-    "version": "6.31.62"
+    "version": "6.32.0"
   },
   "policy": {
     "redactionProfile": "share",
