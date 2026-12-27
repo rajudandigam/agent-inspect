@@ -1,4 +1,4 @@
-import { access, mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -39,6 +39,15 @@ describe("init CLI", () => {
     const demo = await readFile(path.join(tmpDir, "examples/agent-inspect-demo.mjs"), "utf8");
     expect(demo).not.toMatch(/input:\s*\{/);
   });
+
+  it.skipIf(process.platform === "win32")(
+    "creates the trace directory owner-only (0700)",
+    async () => {
+      await initCommand({ framework: "custom", cwd: tmpDir, yes: true });
+      const info = await stat(path.join(tmpDir, ".agent-inspect"));
+      expect(info.mode & 0o777).toBe(0o700);
+    },
+  );
 
   it("supports --json dry-run output", async () => {
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
