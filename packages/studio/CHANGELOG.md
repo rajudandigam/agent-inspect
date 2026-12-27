@@ -1,5 +1,13 @@
 # @agent-inspect/studio
 
+## 6.31.60
+
+### Patch Changes
+
+- bdf78d4: Require parseable tenant commitments before nestjs-tenant consumption can pass.
+- Updated dependencies [bdf78d4]
+  - agent-inspect@6.31.60
+
 ## 6.31.59
 
 ### Patch Changes
