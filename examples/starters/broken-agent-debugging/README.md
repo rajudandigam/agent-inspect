@@ -47,7 +47,7 @@ S06 passes on purpose: a second `retrieve_policy` after the first is still retri
 
 S07 is a separate skipped-retrieval control: the same final answer with no `retrieve_policy` call fails `tool.usage`. It is not the repeated-retrieval case.
 
-The in-repo `package.json` keeps `"agent-inspect": "workspace:*"`. The `6.32.0` pin below is only for a copied standalone install.
+The in-repo `package.json` keeps `"agent-inspect": "workspace:*"`. The `6.32.1` pin below is only for a copied standalone install.
 
 ## Run
 
@@ -69,7 +69,7 @@ cd examples/starters/broken-agent-debugging
 
 ```json
 "dependencies": {
-  "agent-inspect": "6.32.0"
+  "agent-inspect": "6.32.1"
 }
 ```
 
@@ -82,10 +82,10 @@ npm install
 Equivalent one-liner if you prefer not to hand-edit first:
 
 ```bash
-npm install agent-inspect@6.32.0
+npm install agent-inspect@6.32.1
 ```
 
-(`npm install agent-inspect@6.32.0` installs that release and rewrites the dependency, typically to `^6.32.0`.)
+(`npm install agent-inspect@6.32.1` installs that release and rewrites the dependency, typically to `^6.32.1`.)
 
 ### Demo
 

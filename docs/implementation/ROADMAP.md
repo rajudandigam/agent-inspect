@@ -1,8 +1,8 @@
 # AgentInspect Canonical Roadmap (permanent)
 
-**Baseline:** `agent-inspect@6.32.0` (published)
-**Roadmap horizon:** **6.32.0** published; behavioral-testing sequence authorized; F1–F5 recipe-verifier holds closed; **M1b landed (#640)**; **6.32.1 report patch next**; **V7 implementation authorized**
-**Status:** **6.32.0 published**; M1b starter landed; 6.32.1 offline report patch next; partner issues #484/#437/#450 remain open; Jan Windows measurement is **historical** (completed; #209 untested cells remain); leave #496/#506 red while CI fails; **7.0 publication requires the V7 checklist**
+**Baseline:** `agent-inspect@6.32.1` (published)
+**Roadmap horizon:** **6.32.1** published; behavioral-testing sequence authorized; F1–F5 recipe-verifier holds closed; **M1b landed (#640)**; **M2 AI SDK and Vitest matrices next**; **V7 implementation authorized**
+**Status:** **6.32.1 published**; M1b starter landed; M2 compatibility qualification next; partner issues #484/#437/#450 remain open; Jan Windows measurement is **historical** (completed; #209 untested cells remain); leave #496/#506 red while CI fails; **7.0 publication requires the V7 checklist**
 **Primary objective:** Local behavioral testing and debugging—share-safe artifacts, trustworthy declared checks, and per-action evidence—without schema 1.1, hosted SaaS, or fabricated external evidence
 **Persisted trace schema:** remains `1.0`
 **Package policy:** no new public packages without a separate decision
@@ -123,7 +123,8 @@ recipes   Collector roundtrip; executable Promptfoo; Elastic indexed readback (n
 
 website  Headers/crawler (#458) done; links/quickstart/TOC/badges retained
 
-6.32.0  Opt-in strict contract validation — after 6.31.x repairs and product/release checks
+6.32.0  Opt-in strict contract validation — published
+6.32.1  Offline decision report HTML — published
 6.33.0  AI SDK and test-runner qualification
 6.34.0  Opt-in per-action prerequisite matching
 

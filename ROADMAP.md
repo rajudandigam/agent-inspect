@@ -19,7 +19,8 @@ Core boundary frozen; evidence-backed **security, correctness, compatibility, in
 | Release | Theme | Status |
 | ------- | ----- | ------ |
 | **6.19.0**–**6.31.54** | Stability, sharing, Evidence, and local trajectory patches | Published |
-| **6.32.0** | Opt-in strict contract validation | Implementation authorized; Changeset after product and release checks |
+| **6.32.0** | Opt-in strict contract validation | Published |
+| **6.32.1** | Offline decision report HTML | Published |
 | **6.33.0** | AI SDK and Vitest qualification | Conditional minor after 6.32 preview |
 | **6.34.0** | Opt-in per-action prerequisite matching | Conditional minor after 6.33 |
 | **7.0.0** | Strict declared-check defaults | Publication gated on the V7 checklist |
