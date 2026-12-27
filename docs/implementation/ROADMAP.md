@@ -1,8 +1,8 @@
 # AgentInspect Canonical Roadmap (permanent)
 
 **Baseline:** `agent-inspect@6.32.0` (published)
-**Roadmap horizon:** **6.32.0** published; behavioral-testing sequence authorized; F1–F5 recipe-verifier holds closed; **M1b starter next**; **V7 implementation authorized**
-**Status:** **6.32.0 published**; M1b starter/MCP/offline report next; partner issues #484/#437/#450 remain open; Jan Windows measurement is **historical** (completed; #209 untested cells remain); leave #496/#506 red while CI fails; **7.0 publication requires the V7 checklist**
+**Roadmap horizon:** **6.32.0** published; behavioral-testing sequence authorized; F1–F5 recipe-verifier holds closed; **M1b landed (#640)**; **6.32.1 report patch next**; **V7 implementation authorized**
+**Status:** **6.32.0 published**; M1b starter landed; 6.32.1 offline report patch next; partner issues #484/#437/#450 remain open; Jan Windows measurement is **historical** (completed; #209 untested cells remain); leave #496/#506 red while CI fails; **7.0 publication requires the V7 checklist**
 **Primary objective:** Local behavioral testing and debugging—share-safe artifacts, trustworthy declared checks, and per-action evidence—without schema 1.1, hosted SaaS, or fabricated external evidence
 **Persisted trace schema:** remains `1.0`
 **Package policy:** no new public packages without a separate decision

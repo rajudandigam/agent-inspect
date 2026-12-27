@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.32.0; M1b starter/MCP/offline report next; Task D review-only"
-currentChunk: "M1b — 6.32.x starter and review experience"
-nextAction: "Ship the two-question starter, MCP argument cases, and offline decision report; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+trainStatus: "Published 6.32.0; M1b starter landed (#640); 6.32.1 offline report patch next; Task D review-only"
+currentChunk: "6.32.1 — publish the offline decision report"
+nextAction: "Publish 6.32.1 so standalone installs get the readable offline report; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -24,7 +24,7 @@ worktreeIgnoreOnly:
 
 ## Note
 
-Published **6.32.0** ships opt-in strict TraceContract validation, a versioned decision object, and legacy/strict comparison. 6.x JavaScript defaults still ignore unknown keys. Next is the M1b starter and offline review experience. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
+Published **6.32.0** ships opt-in strict TraceContract validation, a versioned decision object, and legacy/strict comparison. 6.x JavaScript defaults still ignore unknown keys. M1b landed the two-question starter and offline report in #640; 6.32.1 publishes that report HTML. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
 
 ## Completed
 
@@ -59,6 +59,7 @@ Published **6.32.0** ships opt-in strict TraceContract validation, a versioned d
 | M1c decision object | main | versioned TraceContract decision and strict/legacy comparison; #628 |
 | Eval decision parity | main | `evalTraceContract` shares the decision object; #636 |
 | 6.32.0 opt-in strict validation | **6.32.0** | `{ strict: true }`, versioned decision, CLI JSON `decision`; #637 → #638 → Publish `52162598188` (18/18 npm) |
+| M1b starter and offline report | main | Two-question starter, MCP argument cases, readable offline decision report; #640 |
 
 ## Residual queue
 
@@ -70,4 +71,4 @@ Published **6.32.0** ships opt-in strict TraceContract validation, a versioned d
 | #513 | draft parked (historical evidence URLs) |
 | #571 | 0B landed contributor-guide reconcile; leave the issue open pending maintainer close |
 | Partner #484 / #437 / #450 | open (#437 C/D/E fixtures landed; field decisions remain) |
-| 6.32 / v7 | **6.32.0 published**; M1b starter next — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |
+| 6.32 / v7 | **6.32.0 published**; M1b landed (#640); 6.32.1 report patch next — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |
