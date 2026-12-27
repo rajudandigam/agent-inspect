@@ -9,14 +9,14 @@ baselineVersion: "6.32.0"
 publishedVersion: "6.32.0"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.32.0; M1b starter/MCP/offline report next; Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.32.0; M1b landed (#640); 6.32.1 offline report patch next; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
 branch: "main"
-currentChunk: "M1b — 6.32.x starter and review experience"
-lastConfirmedCommit: "df84b1d6"
-lastValidationLevel: "6.32.0 Trusted Publish 52162598188; 18/18 npm verified"
-nextAction: "Ship the two-question starter, MCP argument cases, and offline decision report; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
+currentChunk: "6.32.1 — publish the offline decision report"
+lastConfirmedCommit: "81b3424a"
+lastValidationLevel: "M1b #640 CI green; 6.32.0 remains published"
+nextAction: "Publish 6.32.1 for the offline decision report; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -103,8 +103,9 @@ completedChunks:
   - "M1c versioned TraceContract decision object (#628)"
   - "Eval decision parity (#636)"
   - "6.32.0 opt-in strict TraceContract validation (#637 → #638 → Publish 52162598188; 18/18 npm)"
+  - "M1b starter, MCP argument case, offline report (#640)"
 queuedChunks:
-  - "M1b 6.32.x starter, MCP argument case, offline report; Task D remains review-only"
+  - "6.32.1 offline decision report patch; Task D remains review-only"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
   - "W22 C10 Elastic / Collector Docker when credentials"
@@ -145,9 +146,9 @@ worktreeIgnoreOnly:
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
   LAST_PUBLISHED_RELEASE: 6.32.0
-  PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence; 6.32.0 published; M1b starter next; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: M1b two-question starter, MCP argument case, offline report
+  PENDING_PUBLISH: 6.32.1
+  ACTIVE: behavioral-testing sequence; 6.32.0 published; M1b landed (#640); 6.32.1 report patch next; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: 6.32.1 offline decision report; then M2 AI SDK and Vitest matrices
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved

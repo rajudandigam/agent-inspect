@@ -9,9 +9,10 @@
 1. Partner acceptance follow-through (#484 path-scrubbed `-003`, #437 fields) without fabricating results. Jan Windows measurement is **historical** (completed); #209 untested cells remain open.
 2. F1–F5 recipe-verifier holds are closed; continue the authorized 6.32/v7 sequence ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
 3. **6.32.0** opt-in strict contract validation — **published**
-4. **M1b** 6.32.x starter, MCP argument case, and offline report
-5. Implement the remaining authorized behavioral-testing sequence; 7.0 publication still requires the V7 checklist
-6. Routine maintainer patches, docs, and collaboration continue as usual
+4. **M1b** 6.32.x starter, MCP argument case, and offline report — **landed** (#640)
+5. **6.32.1** publish the offline decision report HTML
+6. Implement the remaining authorized behavioral-testing sequence; 7.0 publication still requires the V7 checklist
+7. Routine maintainer patches, docs, and collaboration continue as usual
 
 ## Explicit non-goals
 
