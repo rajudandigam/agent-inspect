@@ -35,6 +35,21 @@ nestjs-tenant-incident:
     note: policy consumption status is not success (failed)
   N09j-beta-body-under-alpha-label: expected=pass observed=pass consumption=fail
     note: retrieved policy commitment tenant tref-beta contradicts declared tref-alpha
-classes: N01:pass,N02:fail,N03:fail,N03b:fail,N04:pass,N05:pass,N06:pass,N07:pass,N08:pass,N09a:pass,N09b:pass,N09c:pass,N09d:pass,N09e:pass,N09f:pass,N09g:pass,N09h:pass,N09i:pass,N09j:pass
+  N09k-malformed-commitment: expected=pass observed=pass consumption=unknown
+    note: policy commitment content is malformed or missing a tenant
+  N09l-commitment-without-tenant: expected=pass observed=pass consumption=unknown
+    note: policy commitment content is malformed or missing a tenant
+  N09m-redacted-commitment: expected=pass observed=pass consumption=unknown
+    note: redacted policy commitment is unavailable
+  N09n-redacted-tenant-labels: expected=pass observed=pass consumption=unknown
+    note: redacted tenant binding is unavailable
+  N09o-empty-commitment: expected=pass observed=pass consumption=unknown
+    note: consumption relation unverifiable from saved evidence
+  N09p-malformed-jsonl: expected=pass observed=pass consumption=unknown
+    note: saved JSONL is malformed or unreadable
+  N09q-malformed-commitment-corrected: expected=pass observed=pass before=unknown after=pass
+  N09r-healthy-cli: expected=pass observed=pass exit=0 class=pass
+  N09s-malformed-jsonl-cli: expected=pass observed=pass exit=1 class=unknown
+classes: N01:pass,N02:fail,N03:fail,N03b:fail,N04:pass,N05:pass,N06:pass,N07:pass,N08:pass,N09a:pass,N09b:pass,N09c:pass,N09d:pass,N09e:pass,N09f:pass,N09g:pass,N09h:pass,N09i:pass,N09j:pass,N09k:pass,N09l:pass,N09m:pass,N09n:pass,N09o:pass,N09p:pass,N09q:pass,N09r:pass,N09s:pass
 claim: answer must consume Nest-retrieved policy for the requested tenant (saved evidence)
 note: structural TraceContract is not a tenant-consumption oracle; N02 can pass structure and still fail consumption

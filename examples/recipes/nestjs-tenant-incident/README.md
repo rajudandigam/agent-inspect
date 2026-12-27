@@ -25,6 +25,16 @@ general privacy certificate.
 | N05 app error | original Nest-path error preserved |
 | N07 privacy local/share/strict | no legacy tokens; cases distinguishable or unknown |
 | N08 tampered saved relation | fresh-process verifier fails |
+| N09j matching labels, beta commitment body | consumption fail |
+| N09k malformed commitment JSON with matching labels | consumption unknown |
+| N09l commitment JSON without a tenant | consumption unknown |
+| N09m redacted commitment strings | consumption unknown |
+| N09n redacted tenant labels | consumption unknown |
+| N09o empty commitment | consumption unknown |
+| N09p malformed JSONL | consumption unknown; verifier does not throw |
+| N09q restore a valid commitment after a malformed body | consumption pass |
+
+Matching producer strings are not enough. A pass requires parseable retrieved and consumed commitments whose tenant matches the declared request. Empty, malformed, redacted, or tenant-inconsistent commitment content never silently passes.
 
 Synthetic opaque refs only. No private partner data.
 

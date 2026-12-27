@@ -9,7 +9,20 @@ if (!target) {
   process.exit(2);
 }
 
-const verdict = verifyConsumption(target);
+let verdict;
+try {
+  verdict = verifyConsumption(target);
+} catch {
+  verdict = {
+    class: "unknown" as const,
+    join: "unknown" as const,
+    retrievalPresent: false,
+    consumptionPresent: false,
+    commitmentMatch: "unknown" as const,
+    detail: "saved JSONL is malformed or unreadable",
+    contractNote: "structural TraceContract is not a tenant-consumption oracle",
+  };
+}
 process.stdout.write(
   `${JSON.stringify({
     class: verdict.class,

@@ -9,14 +9,14 @@ baselineVersion: "6.31.59"
 publishedVersion: "6.31.59"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.31.58; P5b F2 refund verifier in progress; Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.31.59; P5c F4 nestjs tenant-commitment verifier in progress; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
-branch: "fix/p5b-refund-f2"
-currentChunk: "P5b — F2 refund-value verifier"
-lastConfirmedCommit: "3dca8b0568c942ded31f4428c72fe657a210fcfb"
-lastValidationLevel: "P5a Publish 51652907816 success; 18/18 npm at 6.31.58 with provenance; post-publish timeout-ledger recipe OK"
-nextAction: "Land P5b F2 refund verifier; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
+branch: "fix/p5c-nestjs-f4"
+currentChunk: "P5c — F4 nestjs-tenant-incident verifier"
+lastConfirmedCommit: "865130db2954c732a0d3bb3f9e1775fe4c58cae8"
+lastValidationLevel: "P5b Publish 52023634049 success; 18/18 npm at 6.31.59 with provenance; post-publish refund and timeout-ledger recipes OK"
+nextAction: "Land P5c F4 nestjs commitment verifier; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -94,12 +94,13 @@ completedChunks:
   - "6.31.56 P3 nested attempt identity (#611 → #612 → Publish 51637087483; 18/18 npm; PR 602 left unmerged)"
   - "6.31.57 P4 model and usage fidelity (#613 → #614 → Publish 51647094823; 18/18 npm)"
   - "6.31.58 P5a F1 timeout-ledger verifier (#615 → #616 → Publish 51652907816; 18/18 npm)"
+  - "6.31.59 P5b F2 refund-value verifier (#617 → #618 → Publish 52023634049; 18/18 npm)"
 queuedChunks:
-  - "P5b F2 refund-value verifier; Task D remains review-only"
+  - "P5c F4 nestjs tenant-commitment verifier; Task D remains review-only"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
   - "W22 C10 Elastic / Collector Docker when credentials"
-  - "F3–F5 recipe-verifier P2 qualification when selected"
+  - "F3 and F5 recipe-verifier P2 qualification when selected"
   - "6.32.0 opt-in strict contract validation"
 blockedTrains:
   - "7.0.0 publication until the V7 checklist"
@@ -128,17 +129,18 @@ amendments:
   - "2026-12-24 6.31.56 published (Trusted Publish 51637087483, PR #611, Version Packages PR #612, SHA 7541b2d7161a002f71a1f3faa06f9fbdadf7d925; 18/18 npm verified); nested attempt identity; PR 602 left unmerged"
   - "2026-12-24 6.31.57 published (Trusted Publish 51647094823, PR #613, Version Packages PR #614, SHA 7e63271b2ca007759c0ec01107c87171fd09e012; 18/18 npm verified); model and usage fidelity"
   - "2026-12-24 6.31.58 published (Trusted Publish 51652907816, PR #615, Version Packages PR #616, SHA 3dca8b0568c942ded31f4428c72fe657a210fcfb; 18/18 npm verified); F1 timeout-ledger verifier"
+  - "2026-12-26 6.31.59 published (Trusted Publish 52023634049, PR #617, Version Packages PR #618, SHA 865130db2954c732a0d3bb3f9e1775fe4c58cae8; 18/18 npm verified); F2 refund-value verifier"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.31.58
+  LAST_PUBLISHED_RELEASE: 6.31.59
   PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence; P5b F2 refund verifier in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: P5c F4; P6 F3/F5; 6.32 opt-in strict validation after 6.31.x repairs; F3–F5 when selected
+  ACTIVE: behavioral-testing sequence; P5c F4 nestjs tenant-commitment verifier in progress; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: P6 F3/F5; 6.32 opt-in strict validation after 6.31.x repairs; F3/F5 when selected
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved
   ADOPTION_FREEZE: excluded
-updatedAt: "2026-12-24"
+updatedAt: "2026-12-26"
 ```
