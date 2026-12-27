@@ -6,6 +6,15 @@
  *
  * Resource binding contribution context: achiya-automation (permitted credit).
  */
+import {
+  copyFileSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 
 import { inspectRun, observeOutcome, step } from "agent-inspect";
@@ -463,7 +472,14 @@ console.log(
 );
 
 {
-  const reopen = verifySavedAttemptWaits(traceDir);
+  let reopen;
+  try {
+    reopen = verifySavedAttemptWaits(traceDir);
+  } catch (error) {
+    throw new Error(
+      `om attempt-bound wait reopen threw: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
   if (!reopen.ok) {
     throw new Error(`om attempt-bound wait reopen failed: ${reopen.detail}`);
   }
@@ -552,4 +568,152 @@ if (
   throw new Error(
     "wrong binding + incomplete window must retain binding failure and unknown postcondition",
   );
+}
+
+function newestTraceFile(dir: string): string {
+  const files = readdirSync(dir)
+    .filter((name) => name.endsWith(".jsonl"))
+    .map((name) => path.join(dir, name));
+  files.sort((a, b) => {
+    const delta = statSync(b).mtimeMs - statSync(a).mtimeMs;
+    return delta !== 0 ? delta : b.localeCompare(a);
+  });
+  const latest = files[0];
+  if (!latest) throw new Error("missing saved JSONL for F5 tampers");
+  return latest;
+}
+
+function rewriteJsonl(
+  source: string,
+  dest: string,
+  mutate: (events: Array<Record<string, unknown>>) => Array<Record<string, unknown>>,
+): void {
+  const events = readFileSync(source, "utf8")
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map((line) => JSON.parse(line) as Record<string, unknown>);
+  writeFileSync(
+    dest,
+    `${mutate(events)
+      .map((event) => JSON.stringify(event))
+      .join("\n")}\n`,
+  );
+}
+
+{
+  const source = newestTraceFile(traceDir);
+  const tamperRoot = path.join(traceDir, "f5-tampers");
+  rmSync(tamperRoot, { recursive: true, force: true });
+  mkdirSync(tamperRoot, { recursive: true });
+
+  const tampers: Array<{ id: string; file: string }> = [];
+
+  const wrongAttempt = path.join(tamperRoot, "wrong-attempt.jsonl");
+  rewriteJsonl(source, wrongAttempt, (events) =>
+    events.map((event) => {
+      if (event.event === "outcome_observed" && event.name === "om.attemptComparison") {
+        const actual = { ...(event.actual as Record<string, unknown>) };
+        actual.a1 = {
+          ...((actual.a1 as Record<string, unknown>) ?? {}),
+          attemptId: "a9",
+        };
+        return { ...event, actual };
+      }
+      return event;
+    }),
+  );
+  tampers.push({ id: "wrong-attempt", file: wrongAttempt });
+
+  const wrongRun = path.join(tamperRoot, "wrong-run.jsonl");
+  rewriteJsonl(source, wrongRun, (events) =>
+    events.map((event) =>
+      event.event === "outcome_observed" && event.name === "om.attemptComparison"
+        ? { ...event, runId: "run_foreign_other" }
+        : event,
+    ),
+  );
+  tampers.push({ id: "wrong-run", file: wrongRun });
+
+  const negativeTime = path.join(tamperRoot, "negative-time.jsonl");
+  rewriteJsonl(source, negativeTime, (events) =>
+    events.map((event) => {
+      if (event.event === "outcome_observed" && event.name === "om.attemptComparison") {
+        const actual = { ...(event.actual as Record<string, unknown>) };
+        const a2 = { ...((actual.a2 as Record<string, unknown>) ?? {}) };
+        a2.wait = {
+          ...((a2.wait as Record<string, unknown>) ?? {}),
+          elapsedMs: -5,
+        };
+        actual.a2 = a2;
+        return { ...event, actual };
+      }
+      return event;
+    }),
+  );
+  tampers.push({ id: "negative-time", file: negativeTime });
+
+  const incomparableTime = path.join(tamperRoot, "incomparable-time.jsonl");
+  rewriteJsonl(source, incomparableTime, (events) =>
+    events.map((event) => {
+      if (event.event === "outcome_observed" && event.name === "om.attemptComparison") {
+        const actual = { ...(event.actual as Record<string, unknown>) };
+        const a2 = { ...((actual.a2 as Record<string, unknown>) ?? {}) };
+        a2.wait = {
+          ...((a2.wait as Record<string, unknown>) ?? {}),
+          remainingMs: 999,
+        };
+        actual.a2 = a2;
+        return { ...event, actual };
+      }
+      return event;
+    }),
+  );
+  tampers.push({ id: "incomparable-time", file: incomparableTime });
+
+  const summaryOnly = path.join(tamperRoot, "summary-only.jsonl");
+  rewriteJsonl(source, summaryOnly, (events) =>
+    events.filter((event) => {
+      if (
+        event.event === "outcome_observed" &&
+        typeof event.name === "string" &&
+        event.name.startsWith("om.wait.")
+      ) {
+        return false;
+      }
+      if (
+        (event.event === "step_started" || event.event === "step_completed") &&
+        (event.name === "browser.click" ||
+          typeof (event.metadata as Record<string, unknown> | undefined)?.attemptId ===
+            "string")
+      ) {
+        return false;
+      }
+      return true;
+    }),
+  );
+  tampers.push({ id: "summary-only", file: summaryOnly });
+
+  const malformed = path.join(tamperRoot, "malformed-jsonl.jsonl");
+  copyFileSync(source, malformed);
+  writeFileSync(malformed, `${readFileSync(malformed, "utf8")}{not-json\n`);
+  tampers.push({ id: "malformed-jsonl", file: malformed });
+
+  for (const tamper of tampers) {
+    let verdict;
+    try {
+      verdict = verifySavedAttemptWaits(tamper.file);
+    } catch (error) {
+      throw new Error(
+        `tamper ${tamper.id} threw: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+    if (verdict.ok) {
+      throw new Error(`tamper ${tamper.id} unexpectedly verified: ${verdict.detail}`);
+    }
+    console.log(`tamper-control: ${tamper.id} rejected as expected`);
+  }
+
+  if (!verifySavedAttemptWaits(source).ok) {
+    throw new Error("original saved trace failed after F5 tampers");
+  }
 }

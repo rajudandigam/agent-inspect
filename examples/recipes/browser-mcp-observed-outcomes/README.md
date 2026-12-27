@@ -34,6 +34,11 @@ as `/orders/:id` are preferred over stripping query params alone.
 The observer is injected in-process. This does **not** prove an independent
 browser channel, Safari delivery, or real MCP transport.
 
+Saved reopen requires matching run and attempt identity, comparable
+non-negative wait times, and underlying attempt/wait events. A summary
+record without those events, a foreign run, a wrong attempt, or negative
+or incomparable timing fails closed without throwing.
+
 ## How to run
 
 ```bash
