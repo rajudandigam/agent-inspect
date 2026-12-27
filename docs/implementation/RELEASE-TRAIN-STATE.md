@@ -9,14 +9,14 @@ baselineVersion: "6.32.1"
 publishedVersion: "6.32.1"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.32.0; M1b landed (#640); 6.32.1 offline report patch next; Task D review-only; #496/#506 left red"
+trainStatus: "Published 6.32.1; M1b landed (#640); M2 AI SDK and Vitest matrices next; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
 branch: "main"
-currentChunk: "6.32.1 — publish the offline decision report"
-lastConfirmedCommit: "81b3424a"
-lastValidationLevel: "M1b #640 CI green; 6.32.0 remains published"
-nextAction: "Publish 6.32.1 for the offline decision report; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
+currentChunk: "M2 — AI SDK and Vitest compatibility matrices"
+lastConfirmedCommit: "2c5e865c"
+lastValidationLevel: "Trusted Publish 52180887325; 18/18 npm 6.32.1 with provenance; published CLI omitted=1 good=0 typo=2"
+nextAction: "Qualify M2 AI SDK and Vitest matrices; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -104,8 +104,9 @@ completedChunks:
   - "Eval decision parity (#636)"
   - "6.32.0 opt-in strict TraceContract validation (#637 → #638 → Publish 52162598188; 18/18 npm)"
   - "M1b starter, MCP argument case, offline report (#640)"
+  - "6.32.1 offline decision report HTML (#641 → #642 → Publish 52180887325; 18/18 npm)"
 queuedChunks:
-  - "6.32.1 offline decision report patch; Task D remains review-only"
+  - "M2 AI SDK and Vitest matrices; Task D remains review-only"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
   - "W22 C10 Elastic / Collector Docker when credentials"
@@ -141,14 +142,15 @@ amendments:
   - "2026-12-27 6.31.61 published (Trusted Publish 52056394919, PR #622, Version Packages PR #623, SHA 497f91584cdf754aeb831e6bff24814853a90417; 18/18 npm verified); F3 comparable-cohort verifier"
   - "2026-12-27 6.31.62 published (Trusted Publish 52062454134, PR #624, Version Packages PR #625, SHA 6ac05126; 18/18 npm verified); F5 browser-mcp-observed-outcomes verifier"
   - "2026-12-27 6.32.0 published (Trusted Publish 52162598188, PR #637, Version Packages PR #638, SHA df84b1d6; 18/18 npm verified); opt-in strict TraceContract validation"
+  - "2026-12-27 6.32.1 published (Trusted Publish 52180887325, PR #641, Version Packages PR #642, SHA 2c5e865c; 18/18 npm verified with provenance); offline decision report HTML"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.32.0
-  PENDING_PUBLISH: 6.32.1
-  ACTIVE: behavioral-testing sequence; 6.32.0 published; M1b landed (#640); 6.32.1 report patch next; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: 6.32.1 offline decision report; then M2 AI SDK and Vitest matrices
+  LAST_PUBLISHED_RELEASE: 6.32.1
+  PENDING_PUBLISH: none
+  ACTIVE: behavioral-testing sequence; 6.32.1 published; M2 AI SDK and Vitest matrices next; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: M2 AI SDK and Vitest matrices
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved

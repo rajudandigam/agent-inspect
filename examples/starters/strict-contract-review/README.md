@@ -75,11 +75,11 @@ Replace workspace dependencies with the published release:
 
 ```json
 "dependencies": {
-  "agent-inspect": "6.32.0",
-  "@agent-inspect/mcp": "6.32.0"
+  "agent-inspect": "6.32.1",
+  "@agent-inspect/mcp": "6.32.1"
 }
 ```
 
-The published 6.32.0 HTML report is the thinner decision page. Skip links, failed-call landmarks, and the stale-binding banner ship in the next 6.32 patch after this starter lands.
+Published **6.32.1** includes the readable offline decision report: skip links, failed-call event IDs, and a stale-binding banner.
 
 Adoption: [docs/TRACE-CONTRACTS.md](../../../docs/TRACE-CONTRACTS.md)
