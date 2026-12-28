@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.33.0; M3 opt-in per-action prerequisite matching next; Task D review-only"
+trainStatus: "Published 6.33.0; M3 opt-in per-action prerequisite matching implemented, pending 6.34.0 release; Task D review-only"
 currentChunk: "M3 — opt-in per-action prerequisite matching"
-nextAction: "Define and implement M3 per-action prerequisite matching; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+nextAction: "Publish 6.34.0 with M3 per-action prerequisite matching after CI; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -24,7 +24,7 @@ worktreeIgnoreOnly:
 
 ## Note
 
-Published **6.33.0** adds AI SDK 7 and Vitest 4/5 support and retains opt-in strict TraceContract validation. 6.x JavaScript defaults still ignore unknown keys. Next is M3 opt-in per-action prerequisite matching. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
+Published **6.33.0** adds AI SDK 7 and Vitest 4/5 support and retains opt-in strict TraceContract validation. 6.x JavaScript defaults still ignore unknown keys. M3 adds opt-in per-action prerequisite matching and is pending the 6.34.0 release. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
 
 ## Completed
 
@@ -73,4 +73,4 @@ Published **6.33.0** adds AI SDK 7 and Vitest 4/5 support and retains opt-in str
 | #513 | draft parked (historical evidence URLs) |
 | #571 | 0B landed contributor-guide reconcile; leave the issue open pending maintainer close |
 | Partner #484 / #437 / #450 | open (#437 C/D/E fixtures landed; field decisions remain) |
-| 6.32 / v7 | **6.33.0 published**; M3 opt-in per-action prerequisite matching next — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |
+| 6.32 / v7 | **6.33.0 published**; M3 opt-in per-action prerequisite matching implemented, pending 6.34.0 release — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |

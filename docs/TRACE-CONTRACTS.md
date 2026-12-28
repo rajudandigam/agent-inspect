@@ -17,6 +17,7 @@ Contracts compile to deterministic check rules for common cases:
 - selectable `requiredOrderMode` (`first-occurrence` | `happens-before` | `all-occurrences`)
 - additive `tools.orderRules` with per-rule occurrence modes
 - typed cross-kind `steps.orderRelations` (TOOL ↔ LLM endpoints; additive in 6.31)
+- opt-in `steps.prerequisite` for every protected action (experimental, 6.34)
 - bounded `tools.arguments` JSON Pointer checks (`exists` | `type` | `equals` | `oneOf`)
 - `controls` declared-versus-enforced invariants
 - `retry` / side-effect safety using explicit attempt identity (additive `retry.operations[]` recovery oracles in 6.27)
@@ -93,6 +94,74 @@ defineTraceContract({
 - Default `requireEndpoints: true` — missing kind+name fails; a same display name under the other kind does **not** satisfy the endpoint.
 - LLM names match finished LLM events after stripping common prefixes (`llm:`, `generation:`, …).
 - Low-level `createStepOrderingRule` is compositional when `requireEndpoints` is omitted/false.
+
+## `steps.prerequisite` (experimental, 6.34)
+
+Opt-in check for every start of a protected action, including actions that fail or never finish. Declare one relationship per contract body. Existing `steps.orderRelations` modes are unchanged.
+
+```ts
+defineTraceContract({
+  steps: {
+    prerequisite: {
+      action: { kind: "LLM", name: "answer" },
+      requires: { kind: "RETRIEVER", name: "lookup", status: "ok" },
+      scope: ["attributes.turn"],
+      reference: {
+        selected: ["attributes.documentId", "attributes.revision"],
+        received: {
+          kind: "LOGIC",
+          name: "receiver",
+          paths: ["attributes.documentId", "attributes.revision"],
+          link: { action: "eventId", receiver: "attributes.actionId" },
+        },
+      },
+      reuse: "reusable",
+      minimumActions: 1,
+    },
+  },
+});
+```
+
+| Field | Meaning |
+| --- | --- |
+| `action`, `requires` | Event selectors with `kind` and `name`. `requires.status` must be `"ok"`. |
+| `scope` | Paths that must be present and equal on the action and prerequisite, such as turn or branch. Matching is always limited to one run. Use `[]` for run-only scope. |
+| `reference.selected` | Ordered paths to the reference recorded by the prerequisite. |
+| `reference.received` | Corresponding paths on a separate receiver event, or on the action itself when `kind` and `name` are omitted. A separate receiver links to the action through `attributes.actionId` by default, falling back to `parentId`. |
+| `reuse` | `"single-use"` consumes the prerequisite when an action starts. `"reusable"` allows later actions to use it. |
+| `minimumActions` | Minimum number of protected actions. Default `1`. |
+| `grantId` | Optional path identifying duplicate deliveries of one grant. Duplicate deliveries do not create additional grants. |
+| `link` | Optional `{ action, prerequisite }` paths. When an action records this link, only the prerequisite with the same value is considered. |
+| `cache` | Optional allowed cache selector with `status: "ok"` and a `freshUntil` path containing an ISO timestamp. The cache entry must have the same scope and reference. |
+| `revocation` | Optional selector for revocation events. By default, revocation matches the prerequisite's selected reference. Set `prerequisitePaths` and `paths` to match another identifier, such as a grant ID. |
+| `absence` | `"coverage"` (default) treats a missing prerequisite as a violation only within declared complete coverage. `"recorded"` rejects missing records and limits that statement to recorded events. |
+
+Paths are `eventId`, `runId`, `parentId`, or dotted `attributes.*` paths. For legacy v0.1 traces, step metadata is available under `attributes.metadata.*`. Compared values must be non-empty strings, finite numbers, or booleans. Redacted values never establish equality.
+
+The prerequisite must complete successfully before the action starts. Explicit order uses `attributes.order`, for example `{ "domain": "serial", "start": 3, "end": 4 }`. Otherwise the check compares timestamps from the same source. Equal timestamps, missing timestamps, and different sources without a shared clock are inconclusive. File position does not establish order.
+
+Record coverage on a `RUN` event in `attributes.coverage` (or legacy `attributes.metadata.coverage`):
+
+```json
+{
+  "coverage": {
+    "status": "complete",
+    "source": "local-test-capture",
+    "window": {
+      "start": "2026-07-11T00:00:00.000Z",
+      "end": "2026-07-11T00:01:00.000Z"
+    }
+  }
+}
+```
+
+Add `"clock": "shared"` only when all sources in that run use comparable clocks. A completed run alone does not establish complete coverage. Discarded or malformed input rows prevent a declaration from proving completeness.
+
+For approvals, record the order, amount, currency, and operation as reference fields and use `reuse: "single-use"` with `grantId`. The first action in time order consumes a matching grant, even if that action later fails. Multiple eligible grants are inconclusive unless the action links to one of them. The check evaluates recorded evidence only; it does not establish exactly-once effects or make retries safe.
+
+`evaluateTraceContractDecision` returns `satisfied`, `violated`, or `insufficient_evidence`, with per-action `prerequisiteFindings`. A proven violation takes precedence over missing evidence, and all findings remain available within the output limit. Both violations and insufficient evidence fail the underlying check. The existing default run-completion check still applies to unfinished events; set `run.requireCompleted` to `false` to evaluate only the prerequisite requirement for such a trace.
+
+Evaluation is local and bounded to 100,000 input events, 2,000,000 matching visits, and 2,000 findings plus markers for omitted failures. Reaching a processing limit produces insufficient evidence.
 
 ### Experimental Vitest / Jest matchers (shipped)
 
