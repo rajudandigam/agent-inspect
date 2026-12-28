@@ -43,7 +43,7 @@
 34. **6.32.0** — opt-in strict contract validation (#637 → #638 → Publish `52162598188`, 18/18 npm) — **published**
 35. **M1b** — 6.32.x starter, MCP argument case, offline report — **landed** (#640)
 36. **6.32.1** — offline decision report HTML (#641 → #642 → Publish `52180887325`, 18/18 npm) — **published**
-37. **M2** — AI SDK and Vitest compatibility matrices — **next**
+37. **M2** — AI SDK and Vitest compatibility matrices — **implemented; pending 6.33.0 release**
 38. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
 
 ## Claim discipline
@@ -69,8 +69,8 @@
 ```text
 LAST_PUBLISHED_RELEASE: 6.32.1
 PENDING_PUBLISH: none
-ACTIVE: behavioral-testing sequence; 6.32.1 published; M2 AI SDK and Vitest matrices next; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-NEXT: M2 AI SDK and Vitest matrices; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527)
+ACTIVE: behavioral-testing sequence; 6.32.1 published; M2 AI SDK and Vitest matrices implemented, pending 6.33.0 release; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+NEXT: Publish 6.33.0 with M2, then M3 per-action prerequisite checks; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527)
 V7_IMPLEMENTATION: authorized
 V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
 EVIDENCE_GATE: not approved

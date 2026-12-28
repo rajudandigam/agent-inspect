@@ -21,7 +21,7 @@ Vercel AI SDK telemetry → local AgentInspect traces (metadata-only by default)
 npm install agent-inspect @agent-inspect/ai-sdk ai
 ```
 
-**Peer:** `ai@^6.0.0` — tested with **`ai@6.0.210`**. Do not assume AI SDK 7 compatibility.
+**Peer:** `ai@^6.0.111 || ^7.0.0`. Tested with `ai@6.0.111`, `ai@6.0.210`, `ai@6.0.354`, `ai@7.0.0`, `ai@7.1.20`, and `ai@7.1.21`. AI SDK 6.0.0–6.0.110 advertise telemetry integrations but do not dispatch them. AI SDK 7 requires Node `>=22`; the root package floor stays `>=20`.
 
 ## Example
 
@@ -54,7 +54,7 @@ try {
 
 **Required:** `recordInputs: false` and `recordOutputs: false` — AgentInspect does not upload to Vercel; traces stay local.
 
-Pass the integration only through `experimental_telemetry.integrations`. There are no `getTelemetryMetadata()` / `getTelemetryHandlers()` helpers.
+On AI SDK 6, pass the integration through `experimental_telemetry.integrations`. On AI SDK 7, pass it through `telemetry.integrations` (`experimental_telemetry` remains accepted). There are no `getTelemetryMetadata()` / `getTelemetryHandlers()` helpers.
 
 ## Concurrent generations
 
@@ -90,7 +90,7 @@ Use a **separate** `agentInspect()` instance per concurrent `generateText` / `st
 
 ## Troubleshooting
 
-- **No trace events:** Ensure `experimental_telemetry.isEnabled: true` and `integrations: [integration]`
+- **No trace events:** Ensure telemetry is enabled and `integrations: [integration]` is set (`experimental_telemetry` on AI SDK 6, `telemetry` on AI SDK 7)
 - **Empty previews in preview mode:** the AI SDK did not provide the field for that step. AgentInspect reports `AI_CAPTURE_FIELD_UNAVAILABLE` through `onDiagnostic` and `getDiagnostics().capture`
 - **Previews look cut off:** they are bounded by `maxPreviewChars`, which the `share` and `strict` redaction profiles cap further
 

@@ -100,6 +100,7 @@ export interface AgentInspectVitestReporter {
   onTestCaseResult(test: unknown): Promise<void>;
   onTaskUpdate(tasks: unknown): Promise<void>;
   onFinished(files?: unknown): Promise<void>;
+  onTestRunEnd(testModules?: unknown): Promise<void>;
   getDiagnostics(): readonly AgentInspectVitestDiagnostic[];
   getArtifacts(): readonly AgentInspectVitestArtifact[];
 }
@@ -120,7 +121,9 @@ type TestLike = {
   readonly meta?: unknown;
   readonly context?: unknown;
   readonly tasks?: unknown;
+  readonly task?: unknown;
   readonly children?: unknown;
+  readonly module?: unknown;
 };
 
 type ResultLike = {
@@ -149,6 +152,7 @@ export function createAgentInspectVitestReporter(
   const artifactNames = new Map<string, number>();
   const successLimit = normalizeSuccessLimit(options);
   let retainedSuccesses = 0;
+  let githubSummaryWritten = false;
 
   const reporter: AgentInspectVitestReporter = {
     async onTestCaseResult(test: unknown): Promise<void> {
@@ -161,6 +165,12 @@ export function createAgentInspectVitestReporter(
     },
     async onFinished(files?: unknown): Promise<void> {
       for (const test of collectTasks(files)) {
+        await handleTest(test);
+      }
+      await appendGithubSummary();
+    },
+    async onTestRunEnd(testModules?: unknown): Promise<void> {
+      for (const test of collectTasks(testModules)) {
         await handleTest(test);
       }
       await appendGithubSummary();
@@ -183,6 +193,7 @@ export function createAgentInspectVitestReporter(
     if (status === undefined || status === "skipped") return;
 
     const identity = readIdentity(test);
+    const attempt = readAttempt(test);
     const seenKey = `${identity.id}:${status}`;
     if (seenKeys.has(seenKey)) return;
 
@@ -204,6 +215,7 @@ export function createAgentInspectVitestReporter(
         association,
         generatedAt: options.generatedAt ?? DEFAULT_GENERATED_AT,
         identity,
+        attempt,
         reserveArtifactName,
         redactionProfile: options.redactionProfile ?? "share",
         status,
@@ -240,7 +252,14 @@ export function createAgentInspectVitestReporter(
   }
 
   async function appendGithubSummary(): Promise<void> {
-    if (options.githubSummary === undefined || artifacts.length === 0) return;
+    if (
+      githubSummaryWritten ||
+      options.githubSummary === undefined ||
+      artifacts.length === 0
+    ) {
+      return;
+    }
+    githubSummaryWritten = true;
     const failed = artifacts.filter((artifact) => artifact.status === "failed").length;
     const passed = artifacts.filter((artifact) => artifact.status === "passed").length;
     const lines = [
@@ -294,12 +313,11 @@ function resolveAssociation(
   const resolved = options.resolveTrace?.(test);
   if (isAssociation(resolved)) return resolved;
 
-  const task = test as TestLike;
-  const result = isObject(task.result) ? (task.result as ResultLike) : undefined;
+  const result = readResult(test);
   return (
-    readAssociationFromMeta(task.meta) ??
-    readAssociationFromContext(task.context) ??
-    readAssociationFromMeta(result?.meta)
+    readAssociationFromMeta(readValue(test, "meta")) ??
+    readAssociationFromContext(readValue(test, "context")) ??
+    readAssociationFromMeta(isObject(result) ? readValue(result, "meta") : undefined)
   );
 }
 
@@ -336,8 +354,7 @@ function isAssociation(
 }
 
 function readStatus(test: object): AgentInspectVitestStatus | undefined {
-  const task = test as TestLike;
-  const result = isObject(task.result) ? (task.result as ResultLike) : undefined;
+  const result = readResult(test);
   const raw =
     readOptionalString(result, "state") ??
     readOptionalString(result, "status") ??
@@ -353,18 +370,20 @@ function readStatus(test: object): AgentInspectVitestStatus | undefined {
 }
 
 function readIdentity(test: object): TestIdentity {
-  const task = test as TestLike;
-  const id = readOptionalString(test, "id") ?? readOptionalString(test, "taskId");
+  const nestedValue = readValue(test, "task");
+  const nested = isObject(nestedValue) ? nestedValue : undefined;
+  const id =
+    readOptionalString(test, "id") ??
+    readOptionalString(test, "taskId") ??
+    (nested === undefined ? undefined : readOptionalString(nested, "id"));
   const name =
     readOptionalString(test, "fullName") ??
     readOptionalString(test, "name") ??
-    readOptionalString(task.suite, "name") ??
+    readOptionalString(readValue(test, "suite"), "name") ??
+    (nested === undefined ? undefined : readOptionalString(nested, "name")) ??
     id ??
     "unknown-test";
-  const file =
-    readOptionalString(test, "file") ??
-    readOptionalString(test, "filepath") ??
-    readOptionalString(task.suite, "file");
+  const file = readFilePath(test) ?? (nested === undefined ? undefined : readFilePath(nested));
   return {
     file: file === undefined ? undefined : path.basename(file),
     id: boundText(redactText(id ?? name)),
@@ -372,11 +391,58 @@ function readIdentity(test: object): TestIdentity {
   };
 }
 
+function readAttempt(test: object): number | undefined {
+  const nested = readValue(test, "task");
+  const candidates = [
+    readResult(test),
+    isObject(nested) ? readValue(nested, "result") : undefined,
+    readValue(test, "diagnostic"),
+  ];
+  for (const candidate of candidates) {
+    const retryCount = readFiniteNumber(candidate, "retryCount");
+    if (retryCount !== undefined) return retryCount + 1;
+  }
+  return undefined;
+}
+
+function readResult(test: object): ResultLike | undefined {
+  const direct = readValue(test, "result");
+  if (isObject(direct)) return direct as ResultLike;
+  const nested = readValue(test, "task");
+  if (!isObject(nested)) return undefined;
+  const nestedResult = readValue(nested, "result");
+  return isObject(nestedResult) ? (nestedResult as ResultLike) : undefined;
+}
+
+function readFilePath(test: object, seen = new WeakSet<object>()): string | undefined {
+  if (seen.has(test)) return undefined;
+  seen.add(test);
+  const direct =
+    readOptionalString(test, "filepath") ?? readOptionalString(test, "moduleId");
+  if (direct !== undefined) return direct;
+  const file = readValue(test, "file");
+  if (typeof file === "string" && file.length > 0) return file;
+  if (isObject(file)) {
+    const nested =
+      readOptionalString(file, "filepath") ?? readOptionalString(file, "name");
+    if (nested !== undefined) return nested;
+  }
+  for (const key of ["module", "suite"]) {
+    const parent = readValue(test, key);
+    if (isObject(parent)) {
+      const found = readFilePath(parent, seen);
+      if (found !== undefined) return found;
+    }
+  }
+  return undefined;
+}
+
 async function writeSafeArtifact(input: {
   readonly artifactDir: string;
   readonly association: AgentInspectVitestTraceAssociation;
   readonly generatedAt: string;
   readonly identity: TestIdentity;
+  readonly attempt?: number;
   readonly redactionProfile: TraceArtifactRedactionProfile;
   readonly reserveArtifactName: (seed: string) => string;
   readonly status: AgentInspectVitestStatus;
@@ -457,6 +523,7 @@ async function writeSafeArtifact(input: {
   });
   const trace = {
     runId: safeOptional(input.association.runId),
+    attempt: input.attempt,
     file: safeOptional(traceFile),
   };
 
@@ -479,7 +546,7 @@ async function writeSafeArtifact(input: {
 
 function renderSummary(
   manifest: TraceArtifactManifest,
-  trace: { readonly runId?: string; readonly file?: string },
+  trace: { readonly runId?: string; readonly file?: string; readonly attempt?: number },
 ): string {
   const result = manifest.results[0];
   return [
@@ -489,6 +556,7 @@ function renderSummary(
     `- Test id: ${result?.testId ?? "unknown"}`,
     `- Status: ${result?.status ?? "unknown"}`,
     `- File: ${result?.file ?? "unknown"}`,
+    `- Attempt: ${trace.attempt ?? "unknown"}`,
     `- Trace run: ${trace.runId ?? "unknown"}`,
     `- Trace file: ${result?.tracePath ?? "unknown"}`,
     `- Manifest schema: ${manifest.schemaVersion}`,
@@ -506,18 +574,23 @@ function formatPathDiagnostics(
 }
 
 function* collectTasks(input: unknown, seen = new WeakSet<object>()): Iterable<unknown> {
-  if (Array.isArray(input)) {
-    for (const item of input) yield* collectTasks(item, seen);
+  const value = input;
+  if (Array.isArray(value)) {
+    for (const item of value) yield* collectTasks(item, seen);
     return;
   }
-  if (!isObject(input) || seen.has(input)) return;
+  if (isIterableCollection(value)) {
+    for (const item of value) yield* collectTasks(item, seen);
+    return;
+  }
+  if (!isObject(value) || seen.has(value)) return;
 
-  seen.add(input);
-  yield input;
+  seen.add(value);
+  yield value;
 
-  const task = input as TestLike;
-  for (const childList of [task.tasks, task.children]) {
-    if (Array.isArray(childList)) yield* collectTasks(childList, seen);
+  const task = value as TestLike;
+  for (const childList of [readValue(task, "tasks"), readValue(task, "children")]) {
+    if (childList !== undefined) yield* collectTasks(childList, seen);
   }
 }
 
@@ -548,12 +621,39 @@ function redactText(value: string): string {
 
 function readOptionalString(value: unknown, key: string): string | undefined {
   if (!isObject(value)) return undefined;
-  const property = readProp(value, key);
+  const property = readValue(value, key);
   return typeof property === "string" && property.length > 0 ? property : undefined;
+}
+
+function readFiniteNumber(value: unknown, key: string): number | undefined {
+  const property = isObject(value) ? readValue(value, key) : undefined;
+  return typeof property === "number" && Number.isFinite(property) ? property : undefined;
 }
 
 function readProp(value: object, key: string): unknown {
   return (value as Record<string, unknown>)[key];
+}
+
+/** Vitest 2 exposes task properties; Vitest 3+ exposes some of them as methods. */
+function readValue(value: object, key: string): unknown {
+  try {
+    const property = readProp(value, key);
+    if (typeof property === "function") {
+      return (property as (this: object) => unknown).call(value);
+    }
+    return property;
+  } catch {
+    return undefined;
+  }
+}
+
+function isIterableCollection(value: unknown): value is Iterable<unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as Iterable<unknown>)[Symbol.iterator] === "function" &&
+    !Array.isArray(value)
+  );
 }
 
 function isObject(value: unknown): value is object {

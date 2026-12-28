@@ -25,7 +25,7 @@ const optionalPackageChecks = [
   {
     dir: "packages/ai-sdk",
     name: "@agent-inspect/ai-sdk",
-    peerDependencies: { ai: "^6.0.0" },
+    peerDependencies: { ai: "^6.0.111 || ^7.0.0" },
     installPeers: ["ai@6.0.210"],
     esm: `
       import { agentInspect } from "@agent-inspect/ai-sdk";
@@ -92,7 +92,7 @@ const optionalPackageChecks = [
   {
     dir: "packages/vitest",
     name: "@agent-inspect/vitest",
-    peerDependencies: { vitest: "^2.1.0 || ^3.2.6" },
+    peerDependencies: { vitest: "^2.1.0 || ^3.2.6 || ^4.1.12 || ^5.1.2" },
     installPeers: ["vitest@3.2.7"],
     esm: `
       import { createAgentInspectVitestReporter } from "@agent-inspect/vitest";

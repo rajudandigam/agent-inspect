@@ -269,8 +269,7 @@ if (
 }
 
 const peerRange = readAiSdkPeerRange();
-// Pack smoke always exercises AI SDK 6. Wide peer ranges (if reintroduced) must not
-// let npm resolve AI SDK 7 here — v7 removed `bindTelemetryIntegration`.
+// Packed e2e keeps a pinned AI SDK 6 control. SDK 7 rows live in the peer matrix.
 const packedAiInstallSpec = "ai@6.0.210";
 if (!peerRange.includes("6")) {
   fail(

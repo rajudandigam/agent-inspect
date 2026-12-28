@@ -2,12 +2,13 @@
 
 Blessed path for **Vercel AI SDK** + AgentInspect — local traces only, metadata-first by default.
 
-**Peer:** `ai@^6.0.0` — tested with **`ai@6.0.210`**. This guide does not claim AI SDK 7 support.
+**Peer:** `ai@^6.0.111 || ^7.0.0`. Qualified rows: `6.0.111`, `6.0.210`, `6.0.354`, `7.0.0`, `7.1.20`, `7.1.21`. AI SDK 7 requires Node `>=22`. The root package remains `engines.node: ">=20"`.
 
 ## Install
 
 ```bash
 npm install agent-inspect @agent-inspect/ai-sdk ai@6.0.210
+# AI SDK 7 consumers: npm install agent-inspect @agent-inspect/ai-sdk ai@7.1.21
 ```
 
 Or bootstrap a project:
@@ -45,7 +46,7 @@ try {
 }
 ```
 
-Pass the integration only through `experimental_telemetry.integrations`. AgentInspect does **not** expose `getTelemetryMetadata()` or `getTelemetryHandlers()`.
+On AI SDK 6, pass the integration through `experimental_telemetry.integrations`. On AI SDK 7, use `telemetry.integrations`. AgentInspect does **not** expose `getTelemetryMetadata()` or `getTelemetryHandlers()`.
 
 ## `streamText` (metadata-only)
 
@@ -137,7 +138,7 @@ Use `--fail-on-observation` only when the run records explicit OUTCOME events.
 
 | Symptom | Fix |
 | ------- | --- |
-| No trace file | Ensure `experimental_telemetry.isEnabled: true` and `integrations: [integration]` |
+| No trace file | Ensure telemetry is enabled and `integrations: [integration]` is set |
 | Empty trace | Confirm `AGENT_INSPECT` is not `0` |
 | Prompts in trace | Set `recordInputs: false` and `recordOutputs: false` on the AI SDK call |
 | Wrong directory | Pass `traceDir` to `agentInspect()` or set `AGENT_INSPECT_TRACE_DIR` |

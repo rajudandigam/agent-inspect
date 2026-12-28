@@ -145,7 +145,7 @@ describe("package manifest (experimental AI SDK adapter)", () => {
     expect(rootExport?.require?.default).toContain("index.cjs");
 
     const peerDependencies = pkg.peerDependencies as Record<string, string> | undefined;
-    expect(peerDependencies?.ai).toBe("^6.0.0");
+    expect(peerDependencies?.ai).toBe("^6.0.111 || ^7.0.0");
 
     const dependencies = pkg.dependencies as Record<string, string> | undefined;
     expect(dependencies?.["agent-inspect"]).toBe("workspace:*");
@@ -174,7 +174,7 @@ describe("package manifest (experimental Vitest reporter)", () => {
     expect(rootExport?.require?.default).toContain("index.cjs");
 
     const peerDependencies = pkg.peerDependencies as Record<string, string> | undefined;
-    expect(peerDependencies?.vitest).toBe("^2.1.0 || ^3.2.6");
+    expect(peerDependencies?.vitest).toBe("^2.1.0 || ^3.2.6 || ^4.1.12 || ^5.1.2");
 
     const dependencies = pkg.dependencies as Record<string, string> | undefined;
     expect(dependencies?.["agent-inspect"]).toBe("workspace:*");
