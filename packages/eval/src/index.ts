@@ -385,7 +385,7 @@ export async function evalTraceContract(
     const result = unreadableTraceCheckResult(
       resolved.diagnostics[0]?.message ?? "Trace could not be read.",
     );
-    const mode = options.strict === true ? "strict" : "legacy";
+    const mode = options.strict !== false ? "strict" : "legacy";
     if (mode === "strict") {
       const policyDecision = decideTraceContract({
         contract,
@@ -408,7 +408,7 @@ export async function evalTraceContract(
     { read: resolved.read },
     contract,
     {
-      strict: options.strict === true,
+      strict: options.strict !== false,
       ...(options.runId !== undefined ? { runId: options.runId } : {}),
     },
   );

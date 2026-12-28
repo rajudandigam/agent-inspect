@@ -1249,12 +1249,11 @@ function evaluateBody(
  */
 export interface TraceContractOptions {
   /**
-   * When true, validate the raw declaration before cloning or evaluation.
+   * By default in 7.0, validate the raw declaration before cloning or evaluation.
    * Unknown keys, malformed nested rules, and empty policies fail closed.
+   * Pass `false` to retain the 6.x behavior during migration.
    *
-   * Legacy 6.x default remains `false`.
-   *
-   * @defaultValue `false`
+   * @defaultValue `true`
    */
   strict?: boolean;
   runId?: string;
@@ -1315,8 +1314,8 @@ function strictInvalidConfigResult(
 /**
  * Define a normalized trace contract object.
  *
- * Pass `{ strict: true }` to reject unknown keys and empty declarations before
- * cloning. The 6.x default keeps legacy ignore-unknown-key behavior.
+ * Reject unknown keys and empty declarations before cloning by default.
+ * Pass `{ strict: false }` to retain the 6.x ignore-unknown-key behavior.
  *
  * @experimental
  */
@@ -1324,7 +1323,7 @@ export function defineTraceContract(
   input: TraceContractInput,
   options: TraceContractOptions = {},
 ): TraceContract {
-  if (options.strict === true) {
+  if (options.strict !== false) {
     const issues = strictValidationIssues(input);
     if (issues.length > 0) {
       throw new TypeError(issues.map((item) => `${item.path}: ${item.message}`).join(" "));
@@ -1494,7 +1493,7 @@ export function evaluateTraceContract(
     return inputGuard;
   }
 
-  if (options.strict === true) {
+  if (options.strict !== false) {
     const issues = strictValidationIssues(contract);
     if (issues.length > 0) {
       return strictInvalidConfigResult(input.read.format, issues, options.runId);

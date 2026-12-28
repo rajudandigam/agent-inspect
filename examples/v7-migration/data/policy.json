@@ -1,0 +1,12 @@
+{
+  "contract": {
+    "tools": {
+      "required": [
+        "write_refund"
+      ],
+      "forbidden": [
+        "delete_refund"
+      ]
+    }
+  }
+}

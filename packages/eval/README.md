@@ -23,7 +23,7 @@ npm install agent-inspect @agent-inspect/eval
 
 ## Example
 
-`evalRun` takes `{ checks }`. A library result does not set the shell exit; copy that yourself. `inspectRun` records `step.tool("lookup")` as `tool:lookup`. Use `evalTraceContract(trace, contract, { strict: true })` when you want the shared TraceContract decision instead of an eval rule list.
+`evalRun` takes `{ checks }`. A library result does not set the shell exit; copy that yourself. `inspectRun` records `step.tool("lookup")` as `tool:lookup`. Use `evalTraceContract(trace, contract)` when you want the shared TraceContract decision instead of an eval rule list.
 
 ```ts
 import { readdir } from "node:fs/promises";

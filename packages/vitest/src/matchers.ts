@@ -54,7 +54,7 @@ export const agentInspectVitestMatchers = {
           "toPassTraceContract expects TraceCheckInput ({ read }) so evaluateTraceContract can run.",
       };
     }
-    const strict = options?.strict === true;
+    const strict = options?.strict !== false;
     try {
       const defined = defineTraceContract(contract, { strict });
       const result = evaluateTraceContract(input, defined, { strict });

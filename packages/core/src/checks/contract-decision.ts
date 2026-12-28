@@ -202,7 +202,7 @@ function emptyDecision(
 export function decideTraceContract(
   input: DecideTraceContractInput,
 ): TraceContractDecision {
-  const mode = input.mode ?? "legacy";
+  const mode = input.mode ?? "strict";
   const binding = {
     ...(input.binding ?? {}),
     ...(input.result?.runId !== undefined ? { runId: input.result.runId } : {}),
@@ -474,7 +474,7 @@ export function evaluateTraceContractDecision(
   contract: TraceContractInput,
   options: EvaluateTraceContractDecisionOptions = {},
 ): { result: TraceCheckResult; decision: TraceContractDecision } {
-  const mode: TraceContractDecisionMode = options.strict === true ? "strict" : "legacy";
+  const mode: TraceContractDecisionMode = options.strict !== false ? "strict" : "legacy";
   if (mode === "strict") {
     const decision = decideTraceContract({
       contract,
@@ -494,7 +494,7 @@ export function evaluateTraceContractDecision(
       ...(options.coverage !== undefined ? { coverage: options.coverage } : {}),
     });
     if (decision.status === "invalid_policy") {
-      const result = evaluateTraceContract(input, defineTraceContract({}), {
+      const result = evaluateTraceContract(input, defineTraceContract({}, { strict: false }), {
         ...options,
         strict: true,
       });
@@ -502,7 +502,7 @@ export function evaluateTraceContractDecision(
     }
   }
 
-  const defined = defineTraceContract(contract, { strict: options.strict === true });
+  const defined = defineTraceContract(contract, { strict: mode === "strict" });
   const result = evaluateTraceContract(input, defined, options);
   const decision = decideTraceContract({
     contract,

@@ -1,0 +1,20 @@
+{
+  "name": "agent-inspect-example-v7-migration",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node --test dist/migration.mjs dist-cjs/migration.test.cjs"
+  },
+  "dependencies": {
+    "agent-inspect": "6.34.0",
+    "@agent-inspect/eval": "6.34.0",
+    "@agent-inspect/vitest": "6.34.0",
+    "@agent-inspect/jest": "6.34.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.17",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7",
+    "jest": "30.4.2"
+  }
+}

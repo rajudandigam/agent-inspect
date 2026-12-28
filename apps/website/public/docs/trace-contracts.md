@@ -2,7 +2,7 @@
 
 **Support level:** Beta  
 
-Typed trajectory expectations over local AgentInspect traces via `defineTraceContract` / `evaluateTraceContract` (`agent-inspect/checks`). Pass `{ strict: true }` to reject unknown keys such as `tools.forbiden` before evaluation. The 6.x default still ignores unknown keys.
+Typed trajectory expectations over local AgentInspect traces via `defineTraceContract` / `evaluateTraceContract` (`agent-inspect/checks`). In 7.0, these APIs reject unknown keys such as `tools.forbiden` and empty declarations by default. Pass `{ strict: false }` to retain 6.x behavior. See [Migrating from 6.x to 7.0](#migrating-from-6x-to-70).
 
 `evaluateTraceContractDecision` returns a versioned decision (`schemaVersion: "1.0"`, independent of the trace schema) with separate execution, policy, observed-effect, sharing, and integrity fields. `compareTraceContractModes` reports legacy and strict outcomes on the same saved input without rerunning the agent. `formatTraceContractDecisionReport` writes a local offline HTML page with skip links, the first mismatch, and source event IDs. A finished run does not prove complete coverage; decision coverage defaults to `unknown`. `agent-inspect check --config` already rejects unknown keys with exit 2 and attaches the decision in JSON output.
 
@@ -385,3 +385,51 @@ Suites and gates can consume check results; see [SUITES-COHORTS-GATES.md](./SUIT
 - Contract tests are smoke-level; prefer check-engine tests for deep rule coverage
 - Always review findings before treating a green check as product proof
 - No nested alternatives, all-pairs matching, or general temporal DSL
+
+## Migrating from 6.x to 7.0
+
+In 7.0, declared TraceContract checks validate the raw policy by default. This applies to `defineTraceContract`, `evaluateTraceContract`, `evaluateTraceContractRead`, `evaluateTraceContractDecision`, `decideTraceContract` (default `mode: "strict"`), `evalTraceContract`, and the Vitest and Jest `toPassTraceContract` matchers. The default matches the 6.x `{ strict: true }` preview.
+
+```ts
+// 6.34.0: this default could pass while ignoring the misspelled key.
+const policy = { tools: { required: ["write_refund"], forbiden: ["write_refund"] } };
+
+// 7.0: correct the original policy before defining or evaluating it.
+const corrected = defineTraceContract({
+  tools: { required: ["write_refund"], forbidden: ["delete_refund"] },
+});
+const result = evaluateTraceContract({ read }, corrected);
+```
+
+| Case | Before (6.x default) | After (7.0 default) | Reason | CLI exit | Remediation and fallback |
+| --- | --- | --- | --- | --- | --- |
+| Typo | `{ tools: { required: ["write_refund"], forbiden: ["write_refund"] } }` could be satisfied. | The same declaration is `invalid_policy`; no rules are evaluated. | `unknown_key` at `contract.tools.forbiden` | 2 | Correct the original key to `forbidden`. Temporary fallback: `{ strict: false }`. |
+| Empty declaration | `defineTraceContract({})` returned an empty contract; evaluation could be satisfied. | Definition throws `TypeError`; evaluation returns `invalid_policy`. | `empty_policy` | 2 | Add an effective rule. For report-only use, omit the policy and read or export the trace. Temporary fallback: `{ strict: false }`. |
+| Missing observation | `{ observations: { required: ["refund-settled"] } }` is violated when absent. | Same violation. | `contract.observation.required` | 1 | Capture the required observation. Fallback: restore the complete 6.34.0 package set. |
+| Intentional presence-only behavior | `{ observations: { required: ["refund-settled"] } }` accepts a present failed observation. | Same presence-only result. Add `failOn: ["failed"]` to require success. | None for presence; `outcome.status` when `failOn` rejects it | 0 for presence; 1 with `failOn` | Keep the presence-only policy when that is intended. Fallback: restore 6.34.0. |
+| Unavailable argument | A `tools.arguments` check without structured argument evidence fails. | Same failure. | `contract.tool.arguments.0` | 1 | Record the permitted structured argument or review the policy. Fallback: restore 6.34.0. |
+| Partial trace | An opt-in `steps.prerequisite` with missing evidence and partial coverage is `insufficient_evidence`. | Same insufficient-evidence decision. | `coverage_incomplete` | 1 | Supply a complete saved trace with declared coverage. Fallback: restore 6.34.0. |
+| Failed retry | An earlier failed observation remains a failure with `failOn: ["failed"]`, even if a later observation passes. | Same failure. | `outcome.status` | 1 | Keep the earlier failure visible and review the intended recovery policy. Fallback: restore 6.34.0. |
+| Ambiguous prerequisite | Multiple eligible prerequisites produce `insufficient_evidence`. | Same insufficient-evidence decision. | `ambiguous_prerequisite` | 1 | Record an explicit link or narrower scope. Fallback: restore 6.34.0. |
+
+The CLI already rejected unknown keys and empty policies in 6.x, so its exit codes remain unchanged. A library result does not set the process exit code.
+
+### Previously normalized policies
+
+Legacy `defineTraceContract` discards unknown top-level keys. Nested unknown keys, such as `tools.forbiden`, can remain in the object while legacy evaluation ignores them. Version 7 validates only the object it receives. It cannot recover keys that an earlier normalization discarded, and a previously normalized policy can therefore pass strict validation. Run `validateTraceContractDeclaration` and `compareTraceContractModes` against the **original** policy source and the saved trace before upgrading.
+
+### Compatibility fallback and unchanged behavior
+
+Pass `{ strict: false }` to temporarily retain 6.x evaluation. For `decideTraceContract`, pass `mode: "legacy"`. `compareTraceContractModes` always compares explicit legacy and strict modes.
+
+- Node.js `>=20`, ESM, CJS, and TypeScript declarations remain supported.
+- The current writer still writes trace schema 1.0; global/manual writes remain 0.1. Readers still read 0.1, 0.2, and 1.0. No trace rewrite is required.
+- Valid checks, report-only reads, `runTraceChecks`, `evalRun`, existing ordering, and CLI exit codes retain their behavior.
+- Evidence contract snapshots retain canonicalization version 1 so existing snapshots and digests remain compatible. Validate the original policy separately before packaging it.
+- `steps.prerequisite` remains an opt-in experimental rule. The support levels and peer ranges are listed in [SUPPORT-LEVELS.md](./SUPPORT-LEVELS.md). AI SDK 7 requires Node.js 22 or later.
+
+### Upgrade and rollback
+
+Upgrade all AgentInspect packages used by the consumer together. The [external TypeScript migration example](../examples/v7-migration/README.md) runs against saved 0.1, 0.2, and 1.0 traces and writes a local report.
+
+Before upgrading, save `package.json`, the lockfile, and the original policy files. To roll back, restore those saved files, remove `node_modules`, and reinstall from the restored lockfile with `npm ci`. If the upgraded project adopted a 7-only policy, restore the previous policy file before running 6.x. Saved traces do not need conversion.

@@ -1,0 +1,1154 @@
+[
+  {
+    "id": "valid-0.1",
+    "events": [
+      {
+        "schemaVersion": "0.1",
+        "event": "run_started",
+        "timestamp": 1783728000000,
+        "runId": "migration",
+        "name": "migration",
+        "startTime": 1783728000000
+      },
+      {
+        "schemaVersion": "0.1",
+        "event": "step_started",
+        "timestamp": 1783728001000,
+        "runId": "migration",
+        "stepId": "tool",
+        "name": "write_refund",
+        "type": "tool",
+        "startTime": 1783728001000,
+        "metadata": {
+          "toolName": "write_refund"
+        }
+      },
+      {
+        "schemaVersion": "0.1",
+        "event": "step_completed",
+        "timestamp": 1783728002000,
+        "runId": "migration",
+        "stepId": "tool",
+        "status": "success",
+        "endTime": 1783728002000,
+        "durationMs": 1000
+      },
+      {
+        "schemaVersion": "0.1",
+        "event": "run_completed",
+        "timestamp": 1783728003000,
+        "runId": "migration",
+        "status": "success",
+        "endTime": 1783728003000,
+        "durationMs": 3000
+      }
+    ],
+    "contract": {
+      "tools": {
+        "required": [
+          "write_refund"
+        ],
+        "forbidden": [
+          "delete_refund"
+        ]
+      }
+    }
+  },
+  {
+    "id": "valid-0.2",
+    "events": [
+      {
+        "schemaVersion": "0.2",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "0.2",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund"
+        }
+      }
+    ],
+    "contract": {
+      "tools": {
+        "required": [
+          "write_refund"
+        ],
+        "forbidden": [
+          "delete_refund"
+        ]
+      }
+    }
+  },
+  {
+    "id": "valid-1.0",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund"
+        }
+      }
+    ],
+    "contract": {
+      "tools": {
+        "required": [
+          "write_refund"
+        ],
+        "forbidden": [
+          "delete_refund"
+        ]
+      }
+    }
+  },
+  {
+    "id": "typo",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund"
+        }
+      }
+    ],
+    "contract": {
+      "tools": {
+        "required": [
+          "write_refund"
+        ],
+        "forbiden": [
+          "write_refund"
+        ]
+      }
+    }
+  },
+  {
+    "id": "corrected-forbidden",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund"
+        }
+      }
+    ],
+    "contract": {
+      "tools": {
+        "required": [
+          "write_refund"
+        ],
+        "forbidden": [
+          "write_refund"
+        ]
+      }
+    }
+  },
+  {
+    "id": "empty",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund"
+        }
+      }
+    ],
+    "contract": {}
+  },
+  {
+    "id": "no-effect",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund"
+        }
+      }
+    ],
+    "contract": {
+      "tools": {}
+    }
+  },
+  {
+    "id": "missing-observation",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund"
+        }
+      }
+    ],
+    "contract": {
+      "observations": {
+        "required": [
+          "refund-settled"
+        ]
+      }
+    }
+  },
+  {
+    "id": "presence-only",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund"
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "out",
+        "runId": "migration",
+        "kind": "OUTCOME",
+        "name": "refund-settled",
+        "status": "error",
+        "timestamp": "2026-07-11T00:00:04.000Z",
+        "startedAt": "2026-07-11T00:00:03.000Z",
+        "endedAt": "2026-07-11T00:00:04.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "outcomeName": "refund-settled",
+          "outcomeStatus": "failed"
+        }
+      }
+    ],
+    "contract": {
+      "observations": {
+        "required": [
+          "refund-settled"
+        ]
+      }
+    }
+  },
+  {
+    "id": "failed-observation",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund"
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "out",
+        "runId": "migration",
+        "kind": "OUTCOME",
+        "name": "refund-settled",
+        "status": "error",
+        "timestamp": "2026-07-11T00:00:04.000Z",
+        "startedAt": "2026-07-11T00:00:03.000Z",
+        "endedAt": "2026-07-11T00:00:04.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "outcomeName": "refund-settled",
+          "outcomeStatus": "failed"
+        }
+      }
+    ],
+    "contract": {
+      "observations": {
+        "required": [
+          "refund-settled"
+        ],
+        "failOn": [
+          "failed"
+        ]
+      }
+    }
+  },
+  {
+    "id": "unavailable-argument",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund"
+        }
+      }
+    ],
+    "contract": {
+      "tools": {
+        "arguments": [
+          {
+            "tool": "write_refund",
+            "path": "/order",
+            "operator": "equals",
+            "expected": "A"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "available-argument",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund",
+          "arguments": {
+            "order": "A"
+          }
+        }
+      }
+    ],
+    "contract": {
+      "tools": {
+        "arguments": [
+          {
+            "tool": "write_refund",
+            "path": "/order",
+            "operator": "equals",
+            "expected": "A"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "partial-trace",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "run-prerequisite",
+        "kind": "RUN",
+        "name": "run",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:16:40.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:16:40.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "coverage": {
+            "status": "partial",
+            "source": "synthetic-serial-capture",
+            "window": {
+              "start": "2026-07-11T00:00:00.000Z",
+              "end": "2026-07-11T00:16:40.000Z"
+            }
+          }
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "lookup-1",
+        "runId": "run-prerequisite",
+        "kind": "RETRIEVER",
+        "name": "lookup",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "turn": 1,
+          "documentId": "A1",
+          "revision": 1
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "answer-1",
+        "runId": "run-prerequisite",
+        "kind": "LLM",
+        "name": "answer",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:06.000Z",
+        "startedAt": "2026-07-11T00:00:03.000Z",
+        "endedAt": "2026-07-11T00:00:06.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "turn": 1
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "receiver-1",
+        "runId": "run-prerequisite",
+        "kind": "LOGIC",
+        "name": "receiver",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:05.000Z",
+        "startedAt": "2026-07-11T00:00:04.000Z",
+        "endedAt": "2026-07-11T00:00:05.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "actionId": "answer-1",
+          "documentId": "A1",
+          "revision": 1
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "answer-2",
+        "runId": "run-prerequisite",
+        "kind": "LLM",
+        "name": "answer",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:18.000Z",
+        "startedAt": "2026-07-11T00:00:13.000Z",
+        "endedAt": "2026-07-11T00:00:18.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "turn": 2
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "receiver-2",
+        "runId": "run-prerequisite",
+        "kind": "LOGIC",
+        "name": "receiver",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:17.500Z",
+        "startedAt": "2026-07-11T00:00:17.000Z",
+        "endedAt": "2026-07-11T00:00:17.500Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "actionId": "answer-2",
+          "documentId": "B2",
+          "revision": 1
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "final",
+        "runId": "run-prerequisite",
+        "kind": "RESULT",
+        "name": "final",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:21.000Z",
+        "startedAt": "2026-07-11T00:00:20.000Z",
+        "endedAt": "2026-07-11T00:00:21.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "text": "Done."
+        }
+      }
+    ],
+    "contract": {
+      "steps": {
+        "prerequisite": {
+          "action": {
+            "kind": "LLM",
+            "name": "answer"
+          },
+          "requires": {
+            "kind": "RETRIEVER",
+            "name": "lookup",
+            "status": "ok"
+          },
+          "scope": [
+            "attributes.turn"
+          ],
+          "reference": {
+            "selected": [
+              "attributes.documentId",
+              "attributes.revision"
+            ],
+            "received": {
+              "kind": "LOGIC",
+              "name": "receiver",
+              "paths": [
+                "attributes.documentId",
+                "attributes.revision"
+              ],
+              "link": {
+                "action": "eventId",
+                "receiver": "attributes.actionId"
+              }
+            }
+          },
+          "reuse": "reusable",
+          "minimumActions": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "failed-retry",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "a1",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "error",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund",
+          "operationId": "op",
+          "attemptId": "a1",
+          "attemptNumber": 1
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "a2",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:04.000Z",
+        "startedAt": "2026-07-11T00:00:03.000Z",
+        "endedAt": "2026-07-11T00:00:04.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund",
+          "operationId": "op",
+          "attemptId": "a2",
+          "attemptNumber": 2,
+          "attemptOf": "a1"
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "out",
+        "runId": "migration",
+        "kind": "OUTCOME",
+        "name": "refund-settled",
+        "status": "error",
+        "timestamp": "2026-07-11T00:00:04.000Z",
+        "startedAt": "2026-07-11T00:00:03.000Z",
+        "endedAt": "2026-07-11T00:00:04.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "outcomeName": "refund-settled",
+          "outcomeStatus": "failed"
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "out2",
+        "runId": "migration",
+        "kind": "OUTCOME",
+        "name": "refund-settled",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:06.000Z",
+        "startedAt": "2026-07-11T00:00:05.000Z",
+        "endedAt": "2026-07-11T00:00:06.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "outcomeName": "refund-settled",
+          "outcomeStatus": "passed"
+        }
+      }
+    ],
+    "contract": {
+      "observations": {
+        "required": [
+          "refund-settled"
+        ],
+        "failOn": [
+          "failed"
+        ]
+      }
+    }
+  },
+  {
+    "id": "ambiguous-prerequisite",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "run-prerequisite",
+        "kind": "RUN",
+        "name": "run",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:16:40.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:16:40.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "coverage": {
+            "status": "complete",
+            "source": "synthetic-serial-capture",
+            "window": {
+              "start": "2026-07-11T00:00:00.000Z",
+              "end": "2026-07-11T00:16:40.000Z"
+            }
+          }
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "approve-A",
+        "runId": "run-prerequisite",
+        "kind": "DECISION",
+        "name": "approval",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "branch": "main",
+          "orderId": "A",
+          "amount": 25,
+          "currency": "USD",
+          "grantId": "grant-A"
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "duplicate-approval",
+        "runId": "run-prerequisite",
+        "kind": "DECISION",
+        "name": "approval",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "branch": "main",
+          "orderId": "A",
+          "amount": 25,
+          "currency": "USD",
+          "grantId": "another-grant"
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "write-A-3",
+        "runId": "run-prerequisite",
+        "kind": "TOOL",
+        "name": "write_order",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:04.000Z",
+        "startedAt": "2026-07-11T00:00:03.000Z",
+        "endedAt": "2026-07-11T00:00:04.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "branch": "main",
+          "orderId": "A",
+          "amount": 25,
+          "currency": "USD"
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "approve-B",
+        "runId": "run-prerequisite",
+        "kind": "DECISION",
+        "name": "approval",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:06.000Z",
+        "startedAt": "2026-07-11T00:00:05.000Z",
+        "endedAt": "2026-07-11T00:00:06.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "branch": "main",
+          "orderId": "B",
+          "amount": 25,
+          "currency": "USD",
+          "grantId": "grant-B"
+        }
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "write-B-7",
+        "runId": "run-prerequisite",
+        "kind": "TOOL",
+        "name": "write_order",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:08.000Z",
+        "startedAt": "2026-07-11T00:00:07.000Z",
+        "endedAt": "2026-07-11T00:00:08.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "branch": "main",
+          "orderId": "B",
+          "amount": 25,
+          "currency": "USD"
+        }
+      }
+    ],
+    "contract": {
+      "steps": {
+        "prerequisite": {
+          "action": {
+            "kind": "TOOL",
+            "name": "write_order"
+          },
+          "requires": {
+            "kind": "DECISION",
+            "name": "approval",
+            "status": "ok"
+          },
+          "scope": [
+            "attributes.branch"
+          ],
+          "reference": {
+            "selected": [
+              "attributes.orderId",
+              "attributes.amount",
+              "attributes.currency"
+            ],
+            "received": {
+              "paths": [
+                "attributes.orderId",
+                "attributes.amount",
+                "attributes.currency"
+              ]
+            }
+          },
+          "reuse": "single-use",
+          "grantId": "attributes.grantId",
+          "minimumActions": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "alternatives",
+    "events": [
+      {
+        "schemaVersion": "1.0",
+        "eventId": "run",
+        "runId": "migration",
+        "kind": "RUN",
+        "name": "migration",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:30.000Z",
+        "startedAt": "2026-07-11T00:00:00.000Z",
+        "endedAt": "2026-07-11T00:00:30.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {}
+      },
+      {
+        "schemaVersion": "1.0",
+        "eventId": "tool",
+        "runId": "migration",
+        "kind": "TOOL",
+        "name": "tool:write_refund",
+        "status": "ok",
+        "timestamp": "2026-07-11T00:00:02.000Z",
+        "startedAt": "2026-07-11T00:00:01.000Z",
+        "endedAt": "2026-07-11T00:00:02.000Z",
+        "confidence": "explicit",
+        "source": {
+          "type": "manual"
+        },
+        "attributes": {
+          "toolName": "write_refund"
+        }
+      }
+    ],
+    "contract": {
+      "alternatives": {
+        "anyOf": [
+          {
+            "id": "first",
+            "contract": {
+              "tools": {
+                "required": [
+                  "missing"
+                ]
+              }
+            }
+          },
+          {
+            "id": "second",
+            "contract": {
+              "tools": {
+                "required": [
+                  "write_refund"
+                ],
+                "forbidden": [
+                  "delete_refund"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+]

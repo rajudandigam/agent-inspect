@@ -102,7 +102,8 @@ function sortedUniqueStrings(values: readonly string[]): string[] {
 export function resolveSerializableTraceContract(
   input: TraceContractInput | TraceContract,
 ): TraceContract {
-  const defined = defineTraceContract(input);
+  // Preserve canonicalization version 1 and existing Evidence snapshot digests.
+  const defined = defineTraceContract(input, { strict: false });
   const tools = defined.tools
     ? {
         ...defined.tools,
