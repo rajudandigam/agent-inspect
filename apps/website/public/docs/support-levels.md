@@ -39,6 +39,50 @@ Part of the fixed AgentInspect release line — see the npm badge for the curren
 
 > Every level in this matrix must be one of the Definitions levels above, and `docs/product/PUBLIC-PRODUCT-FACTS.json` `matchers.status` must match the matchers row here. `pnpm public-truth:check` enforces both; update the doc and the facts file together.
 
+## Compatibility inventory before 7.0
+
+This inventory records the published **6.34.0** baseline. It does not promote or demote any surface. All 18 public packages below remain in the fixed release group. Upgrade and roll back the packages used by a consumer together.
+
+| Package | Current support level | Declared peer dependencies |
+| --- | --- | --- |
+| `agent-inspect` | Stable | None |
+| `@agent-inspect/langchain` | Supported | `@langchain/core` `^1.0.0` |
+| `@agent-inspect/tui` | Supported | None |
+| `@agent-inspect/ai-sdk` | Supported | `ai` `^6.0.111 || ^7.0.0` |
+| `@agent-inspect/openai-agents` | Supported | `@openai/agents` `^0.12.0` |
+| `@agent-inspect/redact` | Stable | None |
+| `@agent-inspect/guardrails` | Supported | None |
+| `@agent-inspect/circuit` | Supported | None |
+| `@agent-inspect/eval` | Supported | None |
+| `@agent-inspect/vitest` | Supported (reporter) · Experimental (matchers) | `vitest` `^2.1.0 || ^3.2.6 || ^4.1.12 || ^5.1.2` |
+| `@agent-inspect/jest` | Supported (reporter) · Experimental (matchers) | `jest` `^29.0.0 || ^30.0.0` |
+| `@agent-inspect/mcp` | Supported | None |
+| `@agent-inspect/viewer` | Beta | None |
+| `@agent-inspect/mcp-server` | Preview | None |
+| `@agent-inspect/adapter-sdk` | Beta | None |
+| `@agent-inspect/harness` | Supported | None |
+| `@agent-inspect/index-sqlite` | Beta | None |
+| `@agent-inspect/studio` | Beta | None |
+
+| Surface | Current level | Compatibility boundary |
+| --- | --- | --- |
+| Core schema, readers, writers, inspection CLI | Stable | Current writer uses schema 1.0; global/manual writes remain 0.1; readers retain 0.1, 0.2, and 1.0. Node.js `>=20`, ESM, CJS, and declarations remain supported. |
+| Redaction engine | Stable | Redaction, sharing, and size checks remain in force. |
+| Deterministic checks, `runTraceChecks`, `evalRun` | Stable / Supported | Existing check defaults, report-only calls, and ordering remain unchanged. |
+| TraceContract definition and evaluation, including `evaluateTraceContractRead` | Beta | 6.34.0 ignores unknown declaration keys by default. `{ strict: true }` previews rejection of unknown keys, malformed rules, and empty policies. |
+| `evaluateTraceContractDecision`, `evalTraceContract` | Experimental | Opt-in strict validation in 6.34.0; decision schema is independently versioned as 1.0. |
+| Vitest and Jest `toPassTraceContract` | Experimental | Opt-in strict validation in 6.34.0. |
+| `validateTraceContractDeclaration`, `compareTraceContractModes` | Experimental | Raw validation and explicit legacy-versus-strict comparison remain available. |
+| CLI `check --config` | Stable CLI | Already rejects unknown keys and empty policies. |
+| `steps.prerequisite` | Experimental | Opt-in per-action rule introduced in 6.34.0. |
+| Evidence v2 contract snapshots | Supported | Canonicalization version 1 preserves existing snapshot digests. |
+| Suites, cohorts, gates, TraceFacts | Beta | Existing behavior and support levels remain. |
+| Read-only MCP server, Studio HTTP / GitHub ingest | Preview | Existing behavior and support levels remain. |
+
+Making strict validation the default for declared TraceContract checks changes documented caller behavior: a malformed or empty policy that previously passed can fail. That change requires a major version. The proposed scope is limited to the declared-check APIs above. Explicit `{ strict: false }` retains the 6.x behavior as a migration fallback. No package removal, trace migration, or peer-range change is proposed.
+
+A contract already normalized by 6.x may have discarded unknown keys. Validating that normalized object cannot recover the original declaration; review the original policy source during migration.
+
 ## Changing a level
 
 A level is stated in two places, and they must not disagree: the row above, and
