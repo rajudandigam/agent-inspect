@@ -1,8 +1,8 @@
 # AgentInspect Canonical Roadmap (permanent)
 
-**Baseline:** `agent-inspect@6.34.0` (published)
-**Roadmap horizon:** **6.34.0** published; behavioral-testing sequence authorized; F1–F5 recipe-verifier holds closed; **M1b landed (#640)**; **V7 strict defaults, migration, and release qualification next**; **V7 implementation authorized**
-**Status:** **6.34.0 published**; M1b starter landed; V7 strict defaults, migration, and release qualification next; partner issues #484/#437/#450 remain open; Jan Windows measurement is **historical** (completed; #209 untested cells remain); leave #496/#506 red while CI fails; **7.0 publication requires the V7 checklist**
+**Baseline:** `agent-inspect@7.0.0` (published)
+**Roadmap horizon:** **7.0.0** published; behavioral-testing sequence authorized; F1–F5 recipe-verifier holds closed; **M1b landed (#640)**; **behavioral-testing sequence complete**; **7.0.x stabilization**
+**Status:** **7.0.0 published**; M1b starter landed; behavioral-testing sequence complete; partner issues #484/#437/#450 remain open; Jan Windows measurement is **historical** (completed; #209 untested cells remain); leave #496/#506 red while CI fails; **7.0.x stabilization**
 **Primary objective:** Local behavioral testing and debugging—share-safe artifacts, trustworthy declared checks, and per-action evidence—without schema 1.1, hosted SaaS, or fabricated external evidence
 **Persisted trace schema:** remains `1.0`
 **Package policy:** no new public packages without a separate decision
@@ -128,7 +128,7 @@ website  Headers/crawler (#458) done; links/quickstart/TOC/badges retained
 6.33.0  AI SDK and test-runner qualification — published
 6.34.0  Opt-in per-action prerequisite matching — published
 
-7.0.0   Strict declared-check defaults after migration, parity, and release qualification
+7.0.0   Strict declared-check defaults after migration, parity, and release qualification — published
 ```
 
 **Amendment (2026-09-18):** Prior `6.30.0` comparable-Evidence / interop and `6.31.0` failure-first review-UX allocations are superseded by the sequence above. Do **not** mark `EVIDENCE GATE APPROVED` from private case-study summaries alone.

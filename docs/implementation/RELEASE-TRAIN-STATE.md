@@ -9,14 +9,14 @@ baselineVersion: "7.0.0"
 publishedVersion: "7.0.0"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 6.34.0; V7 strict defaults and migration implemented, release qualification pending; Task D review-only; #496/#506 left red"
+trainStatus: "Published 7.0.0; behavioral-testing sequence complete; 7.0.x stabilization; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
 branch: "main"
-currentChunk: "V7 — strict defaults, migration, and release qualification"
-lastConfirmedCommit: "eae69742"
-lastValidationLevel: "Trusted Publish 52214837849; 18/18 npm 6.34.0 with provenance; published 16-case prerequisite corpus passed"
-nextAction: "Qualify and release V7 strict defaults and migration; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
+currentChunk: "7.0.x stabilization"
+lastConfirmedCommit: "00f86b34"
+lastValidationLevel: "Trusted Publish 52229843944; 18/18 npm 7.0.0 with provenance; published migration and 16-case prerequisite corpus passed"
+nextAction: "Maintain 7.0.x with proven regression fixes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -107,13 +107,13 @@ completedChunks:
   - "6.32.1 offline decision report HTML (#641 → #642 → Publish 52180887325; 18/18 npm)"
   - "6.33.0 AI SDK and Vitest compatibility (#644 → #645 → Publish 52195152126; 18/18 npm)"
   - "6.34.0 opt-in per-action prerequisite matching (#647 → #648 → Publish 52214837849; 18/18 npm)"
+  - "7.0.0 strict declared-check defaults and migration (#650 → #651 → #652 → Publish 52229843944; 18/18 npm)"
 queuedChunks:
-  - "V7 strict defaults, migration, and release qualification; Task D remains review-only"
+  - "7.0.x stabilization; Task D remains review-only"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
   - "W22 C10 Elastic / Collector Docker when credentials"
 blockedTrains:
-  - "7.0.0 publication until the V7 checklist"
   - "external conformance claims until EVIDENCE_GATE approved"
 amendments:
   - "Adoption freeze excluded"
@@ -147,14 +147,15 @@ amendments:
   - "2026-12-27 6.32.1 published (Trusted Publish 52180887325, PR #641, Version Packages PR #642, SHA 2c5e865c; 18/18 npm verified with provenance); offline decision report HTML"
   - "2026-12-27 6.33.0 published (Trusted Publish 52195152126, PR #644, Version Packages PR #645, SHA 4c4eed48; 18/18 npm verified with provenance); AI SDK and Vitest compatibility"
   - "2026-12-27 6.34.0 published (Trusted Publish 52214837849, PR #647, Version Packages PR #648, SHA eae69742; 18/18 npm verified with provenance); opt-in per-action prerequisite matching"
+  - "2026-12-27 7.0.0 published (Trusted Publish 52229843944, PR #650, PR #651, Version Packages PR #652, SHA 00f86b34; 18/18 npm verified with provenance); strict declared-check defaults and migration"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 6.34.0
+  LAST_PUBLISHED_RELEASE: 7.0.0
   PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence; 6.34.0 published; V7 strict defaults, migration, and release qualification next; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: V7 strict defaults, migration, and release qualification
+  ACTIVE: behavioral-testing sequence complete; 7.0.0 published; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: 7.0.x stabilization
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved

@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.34.0; V7 strict defaults and migration implemented, release qualification pending; Task D review-only"
-currentChunk: "V7 — strict defaults, migration, and release qualification"
-nextAction: "Qualify and release V7 strict defaults and migration; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+trainStatus: "Published 7.0.0; behavioral-testing sequence complete; 7.0.x stabilization; Task D review-only"
+currentChunk: "7.0.x stabilization"
+nextAction: "Maintain 7.0.x with proven regression fixes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -24,7 +24,7 @@ worktreeIgnoreOnly:
 
 ## Note
 
-Published **6.34.0** retains opt-in strict TraceContract validation. The 7.0 candidate makes declared TraceContract checks strict by default and includes the [migration guide](../TRACE-CONTRACTS.md#migrating-from-6x-to-70). Next is 7.0 release qualification and Trusted Publishing. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
+Published **7.0.0** makes declared TraceContract checks strict by default and includes the [migration guide](../TRACE-CONTRACTS.md#migrating-from-6x-to-70). The behavioral-testing sequence is complete; 7.0.x is for stabilization. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
 
 ## Completed
 
@@ -63,6 +63,7 @@ Published **6.34.0** retains opt-in strict TraceContract validation. The 7.0 can
 | 6.32.1 offline decision report | **6.32.1** | Skip links, failed-call event IDs, stale-binding banner; #641 → #642 → Publish `52180887325` (18/18 npm) |
 | M2 AI SDK and Vitest compatibility | **6.33.0** | AI SDK 6/7 and Vitest 2–5 packed matrices; #644 → #645 → Publish `52195152126` (18/18 npm) |
 | M3 per-action prerequisite matching | **6.34.0** | Opt-in `steps.prerequisite` and 16-case corpus; #647 → #648 → Publish `52214837849` (18/18 npm) |
+| V7 strict defaults and migration | **7.0.0** | Strict declared-check defaults, migration, and rollback; #650 → #651 → #652 → Publish `52229843944` (18/18 npm) |
 
 ## Residual queue
 
@@ -74,4 +75,4 @@ Published **6.34.0** retains opt-in strict TraceContract validation. The 7.0 can
 | #513 | draft parked (historical evidence URLs) |
 | #571 | 0B landed contributor-guide reconcile; leave the issue open pending maintainer close |
 | Partner #484 / #437 / #450 | open (#437 C/D/E fixtures landed; field decisions remain) |
-| 6.32 / v7 | **6.34.0 published**; V7 strict defaults, migration, and release qualification next — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |
+| 6.32 / v7 | **7.0.0 published**; behavioral-testing sequence complete — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |
