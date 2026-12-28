@@ -1,5 +1,18 @@
 # @agent-inspect/index-sqlite
 
+## 6.33.0
+
+### Minor Changes
+
+- bbcc471: Add AI SDK 7 and Vitest 4 and 5 support, with packed compatibility matrices for both integrations. The Vitest reporter records test file and retry attempt identity.
+
+  The AI SDK adapter now requires `ai@^6.0.111 || ^7.0.0`. AI SDK 6.0.0 through 6.0.110 do not dispatch telemetry integrations. The root package continues to support Node >=20.
+
+### Patch Changes
+
+- Updated dependencies [bbcc471]
+  - agent-inspect@6.33.0
+
 ## 6.32.1
 
 ### Patch Changes

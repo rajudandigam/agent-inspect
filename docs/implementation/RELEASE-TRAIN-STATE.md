@@ -5,8 +5,8 @@
 > **Canonical roadmap:** [ROADMAP.md](./ROADMAP.md)
 
 ```yaml
-baselineVersion: "6.32.1"
-publishedVersion: "6.32.1"
+baselineVersion: "6.33.0"
+publishedVersion: "6.33.0"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
 trainStatus: "Published 6.32.1; M1b landed (#640); M2 AI SDK and Vitest matrices implemented, pending 6.33.0 release; Task D review-only; #496/#506 left red"
