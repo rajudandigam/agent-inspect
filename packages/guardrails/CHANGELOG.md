@@ -1,5 +1,16 @@
 # @agent-inspect/guardrails
 
+## 6.34.0
+
+### Minor Changes
+
+- 4acc660: Add experimental opt-in TraceContract `steps.prerequisite` to check every start of a protected action against a scoped, successful prerequisite. Decisions and offline reports distinguish satisfied actions, violations, and insufficient evidence.
+
+### Patch Changes
+
+- Updated dependencies [4acc660]
+  - @agent-inspect/redact@6.34.0
+
 ## 6.33.0
 
 ### Minor Changes
