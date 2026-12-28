@@ -257,6 +257,10 @@ function stepTypeToKind(type: StepType): InspectKind {
   }
 }
 
+/** Warning shown when `traceDir` is passed to `createInspector` without a writer. */
+const TRACE_DIR_WITHOUT_WRITER_WARNING =
+  'createInspector: traceDir alone does not write trace files. Pass writer: fileWriter({ dir }) using fileWriter from "agent-inspect/writers".';
+
 export function createInspector(
   options: CreateInspectorOptions = {},
 ): Inspector {
@@ -273,13 +277,13 @@ export function createInspector(
 
   if (
     options.enabled !== false &&
-    options.writer === undefined &&
+    options.writer == null &&
     typeof options.traceDir === "string" &&
     options.traceDir.trim() !== ""
   ) {
-    warn(
-      `createInspector: traceDir "${options.traceDir}" is context metadata only and no writer was passed, so no trace files will be written. Pass writer: fileWriter({ dir: "${options.traceDir}" }) from "agent-inspect/writers" to persist traces.`,
-    );
+    // Static text on purpose: never echo the caller's traceDir, which can
+    // carry usernames, project names or control characters into logs.
+    warn(TRACE_DIR_WITHOUT_WRITER_WARNING);
   }
 
   async function write(event: PersistedInspectEvent): Promise<void> {
