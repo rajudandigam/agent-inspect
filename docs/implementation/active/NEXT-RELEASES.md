@@ -1,9 +1,9 @@
 # Active execution plan — after 6.31.33
 
 **Authority:** [../ROADMAP.md](../ROADMAP.md)
-**Baseline:** **published** `agent-inspect@6.34.0` (all 18)
+**Baseline:** **published** `agent-inspect@7.0.0` (all 18)
 **Named train:** `behavioral-testing-v7-sequence`
-**Program status:** Published **6.34.0**. Implementation of the local behavioral-testing sequence is authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). **EVIDENCE_GATE not approved** for external conformance claims. F1–F5 recipe-verifier holds are closed ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations)). 6.32.0 shipped opt-in strict validation; M1b landed in #640; 6.32.1 published the offline decision report.
+**Program status:** Published **7.0.0**. Implementation of the local behavioral-testing sequence is authorized by [V7-SEQUENCE-DECISION.md](./V7-SEQUENCE-DECISION.md). **EVIDENCE_GATE not approved** for external conformance claims. F1–F5 recipe-verifier holds are closed ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations)). 6.32.0 shipped opt-in strict validation; M1b landed in #640; 6.32.1 published the offline decision report.
 
 ## Sequence
 
@@ -45,13 +45,13 @@
 36. **6.32.1** — offline decision report HTML (#641 → #642 → Publish `52180887325`, 18/18 npm) — **published**
 37. **M2** — 6.33.0 AI SDK and Vitest compatibility matrices (#644 → #645 → Publish `52195152126`, 18/18 npm) — **published**
 38. **M3** — 6.34.0 opt-in per-action prerequisite matching (#647 → #648 → Publish `52214837849`, 18/18 npm) — **published**
-39. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
+39. **v7** — 7.0.0 strict declared-check defaults and migration (#650 → #651 → #652 → Publish `52229843944`, 18/18 npm) — **published**
 
 ## Claim discipline
 
 - Synthetic verifier / stub controls ≠ actual Docker Collector or credentialed Elastic execution
 - Recipe PASS ≠ external-effect, authorization, or native-browser proof ([KNOWN-ISSUES](../../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations))
-- 6.34.0 is published. Do not treat missing partner worksheets as approval of external conformance claims.
+- 7.0.0 is published. Do not treat missing partner worksheets as approval of external conformance claims.
 - Re-query the npm registry (not only GitHub tags) before each patch allocation
 - Email: artifact-first drafts only; no blast send
 - Issues, PRs, and collaboration remain open as usual
@@ -68,10 +68,10 @@
 ## External stop marker
 
 ```text
-LAST_PUBLISHED_RELEASE: 6.34.0
+LAST_PUBLISHED_RELEASE: 7.0.0
 PENDING_PUBLISH: none
-ACTIVE: behavioral-testing sequence; 6.34.0 published; V7 strict defaults, migration, and release qualification next; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-NEXT: V7 strict defaults, migration, and release qualification; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527)
+ACTIVE: behavioral-testing sequence complete; 7.0.0 published; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+NEXT: 7.0.x stabilization; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527)
 V7_IMPLEMENTATION: authorized
 V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
 EVIDENCE_GATE: not approved
