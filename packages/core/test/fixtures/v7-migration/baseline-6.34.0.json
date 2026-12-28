@@ -1,0 +1,4398 @@
+{
+  "valid-0.1": {
+    "legacy": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v0.1-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "write_refund"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v0.1-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "strict",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "write_refund"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 0,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "run.status",
+            "tool.usage"
+          ],
+          "coverage": "unknown",
+          "execution": {
+            "status": "pass"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "unassessed"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "requiredFields": [
+            "write_refund"
+          ],
+          "runId": "migration",
+          "schemaVersion": "1.0",
+          "selectionCount": 2,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [],
+          "status": "satisfied"
+        },
+        "diagnostics": [],
+        "findings": [],
+        "format": "agent-inspect-v0.1-jsonl",
+        "ok": true,
+        "ruleExecutions": [
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "migration",
+            "status": "pass"
+          },
+          {
+            "category": "tool",
+            "findingCount": 0,
+            "ruleId": "tool.usage",
+            "runId": "migration",
+            "status": "pass"
+          }
+        ],
+        "runId": "migration",
+        "status": "pass",
+        "summary": {
+          "errors": 0,
+          "failed": 0,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 2,
+          "rulesFailed": 0,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "valid-0.2": {
+    "legacy": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v0.2-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "write_refund"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v0.2-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "strict",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "write_refund"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 0,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "run.status",
+            "tool.usage"
+          ],
+          "coverage": "unknown",
+          "execution": {
+            "status": "pass"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "unassessed"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "requiredFields": [
+            "write_refund"
+          ],
+          "runId": "migration",
+          "schemaVersion": "1.0",
+          "selectionCount": 2,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [],
+          "status": "satisfied"
+        },
+        "diagnostics": [],
+        "findings": [],
+        "format": "agent-inspect-v0.2-jsonl",
+        "ok": true,
+        "ruleExecutions": [
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "migration",
+            "status": "pass"
+          },
+          {
+            "category": "tool",
+            "findingCount": 0,
+            "ruleId": "tool.usage",
+            "runId": "migration",
+            "status": "pass"
+          }
+        ],
+        "runId": "migration",
+        "status": "pass",
+        "summary": {
+          "errors": 0,
+          "failed": 0,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 2,
+          "rulesFailed": 0,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "valid-1.0": {
+    "legacy": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "write_refund"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "strict",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "write_refund"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 0,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "run.status",
+            "tool.usage"
+          ],
+          "coverage": "unknown",
+          "execution": {
+            "status": "pass"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "unassessed"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "requiredFields": [
+            "write_refund"
+          ],
+          "runId": "migration",
+          "schemaVersion": "1.0",
+          "selectionCount": 2,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [],
+          "status": "satisfied"
+        },
+        "diagnostics": [],
+        "findings": [],
+        "format": "agent-inspect-v1.0-jsonl",
+        "ok": true,
+        "ruleExecutions": [
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "migration",
+            "status": "pass"
+          },
+          {
+            "category": "tool",
+            "findingCount": 0,
+            "ruleId": "tool.usage",
+            "runId": "migration",
+            "status": "pass"
+          }
+        ],
+        "runId": "migration",
+        "status": "pass",
+        "summary": {
+          "errors": 0,
+          "failed": 0,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 2,
+          "rulesFailed": 0,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "typo": {
+    "legacy": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "write_refund"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": false,
+        "status": "error",
+        "format": "agent-inspect-v1.0-jsonl",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 1,
+          "rulesEvaluated": 0,
+          "rulesPassed": 0,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [
+          {
+            "code": "AI_CHECK_CONFIG_NO_EFFECTIVE_RULES",
+            "message": "contract: TraceContract declaration has no effective rules. Declare at least one run/tools/llm/steps/observations/controls/retry rule or alternatives.anyOf branch.",
+            "severity": "error"
+          }
+        ],
+        "ruleExecutions": []
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "invalid_policy",
+        "mode": "strict",
+        "sourceEventIds": [],
+        "activeRuleIds": [],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 0,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "not_evaluated"
+        },
+        "policy": {
+          "status": "invalid",
+          "invalidPath": "contract.tools.forbiden"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        },
+        "firstMismatch": {
+          "ruleId": "contract.policy",
+          "reasonCode": "unknown_key",
+          "message": "Unknown check config key \"contract.tools.forbiden\". Did you mean \"forbidden\"?",
+          "path": "contract.tools.forbiden"
+        },
+        "remediation": "Fix contract.tools.forbiden before evaluation."
+      }
+    },
+    "cli": {
+      "exit": 2,
+      "output": {
+        "diagnostics": [
+          {
+            "code": "AI_CHECK_CONFIG_UNKNOWN_KEY",
+            "message": "Unknown check config key \"contract.tools.forbiden\". Did you mean \"forbidden\"?",
+            "severity": "error"
+          }
+        ],
+        "findings": [],
+        "format": "unknown",
+        "ok": false,
+        "ruleExecutions": [],
+        "status": "error",
+        "summary": {
+          "errors": 1,
+          "failed": 0,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 0,
+          "rulesFailed": 0,
+          "rulesPassed": 0,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "corrected-forbidden": {
+    "legacy": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "tool.usage",
+            "severity": "error",
+            "status": "fail",
+            "message": "Forbidden tool write_refund appeared.",
+            "expected": "tool absent",
+            "actual": "write_refund",
+            "evidence": [
+              {
+                "runId": "migration",
+                "eventId": "tool",
+                "kind": "TOOL",
+                "name": "tool:write_refund",
+                "status": "ok"
+              }
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "fail",
+            "findingCount": 1,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "violated",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [
+          "tool"
+        ],
+        "activeRuleIds": [
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "write_refund"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "firstMismatch": {
+          "ruleId": "tool.usage",
+          "reasonCode": "tool.usage",
+          "message": "Forbidden tool write_refund appeared."
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "tool.usage",
+            "severity": "error",
+            "status": "fail",
+            "message": "Forbidden tool write_refund appeared.",
+            "expected": "tool absent",
+            "actual": "write_refund",
+            "evidence": [
+              {
+                "runId": "migration",
+                "eventId": "tool",
+                "kind": "TOOL",
+                "name": "tool:write_refund",
+                "status": "ok"
+              }
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "fail",
+            "findingCount": 1,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "violated",
+        "mode": "strict",
+        "runId": "migration",
+        "sourceEventIds": [
+          "tool"
+        ],
+        "activeRuleIds": [
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "write_refund"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "firstMismatch": {
+          "ruleId": "tool.usage",
+          "reasonCode": "tool.usage",
+          "message": "Forbidden tool write_refund appeared."
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 1,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "run.status",
+            "tool.usage"
+          ],
+          "coverage": "unknown",
+          "execution": {
+            "status": "fail"
+          },
+          "firstMismatch": {
+            "message": "Forbidden tool write_refund appeared.",
+            "reasonCode": "tool.usage",
+            "ruleId": "tool.usage"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "unassessed"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+          "requiredFields": [
+            "write_refund"
+          ],
+          "runId": "migration",
+          "schemaVersion": "1.0",
+          "selectionCount": 2,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [
+            "tool"
+          ],
+          "status": "violated"
+        },
+        "diagnostics": [],
+        "findings": [
+          {
+            "actual": "write_refund",
+            "evidence": [
+              {
+                "eventId": "tool",
+                "kind": "TOOL",
+                "name": "tool:write_refund",
+                "runId": "migration",
+                "status": "ok"
+              }
+            ],
+            "expected": "tool absent",
+            "message": "Forbidden tool write_refund appeared.",
+            "ruleId": "tool.usage",
+            "severity": "error",
+            "status": "fail"
+          }
+        ],
+        "format": "agent-inspect-v1.0-jsonl",
+        "ok": false,
+        "ruleExecutions": [
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "migration",
+            "status": "pass"
+          },
+          {
+            "category": "tool",
+            "findingCount": 1,
+            "ruleId": "tool.usage",
+            "runId": "migration",
+            "status": "fail"
+          }
+        ],
+        "runId": "migration",
+        "status": "fail",
+        "summary": {
+          "errors": 0,
+          "failed": 1,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 2,
+          "rulesFailed": 1,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "empty": {
+    "legacy": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 1,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 1,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": false,
+        "status": "error",
+        "format": "agent-inspect-v1.0-jsonl",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 1,
+          "rulesEvaluated": 0,
+          "rulesPassed": 0,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [
+          {
+            "code": "AI_CHECK_CONFIG_NO_EFFECTIVE_RULES",
+            "message": "contract: TraceContract declaration has no effective rules. Declare at least one run/tools/llm/steps/observations/controls/retry rule or alternatives.anyOf branch.",
+            "severity": "error"
+          }
+        ],
+        "ruleExecutions": []
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "invalid_policy",
+        "mode": "strict",
+        "sourceEventIds": [],
+        "activeRuleIds": [],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 0,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "not_evaluated"
+        },
+        "policy": {
+          "status": "empty"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        },
+        "firstMismatch": {
+          "ruleId": "contract.policy",
+          "reasonCode": "empty_policy",
+          "message": "TraceContract declaration has no effective rules.",
+          "path": "contract"
+        },
+        "remediation": "Declare at least one evaluable rule or omit the policy for report-only use."
+      }
+    },
+    "cli": {
+      "exit": 2,
+      "output": {
+        "diagnostics": [
+          {
+            "code": "AI_CHECK_CONFIG_NO_EFFECTIVE_RULES",
+            "message": "Explicit --config has no effective check rules. Configure checks.select, checks.run, checks.tool, checks.llm, checks.structure, checks.safety, or contract.",
+            "severity": "error"
+          }
+        ],
+        "findings": [],
+        "format": "unknown",
+        "ok": false,
+        "ruleExecutions": [],
+        "status": "error",
+        "summary": {
+          "errors": 1,
+          "failed": 0,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 0,
+          "rulesFailed": 0,
+          "rulesPassed": 0,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "no-effect": {
+    "legacy": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": false,
+        "status": "error",
+        "format": "agent-inspect-v1.0-jsonl",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 1,
+          "rulesEvaluated": 0,
+          "rulesPassed": 0,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [
+          {
+            "code": "AI_CHECK_CONFIG_NO_EFFECTIVE_RULES",
+            "message": "contract: TraceContract declaration has no effective rules. Declare at least one run/tools/llm/steps/observations/controls/retry rule or alternatives.anyOf branch.",
+            "severity": "error"
+          }
+        ],
+        "ruleExecutions": []
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "invalid_policy",
+        "mode": "strict",
+        "sourceEventIds": [],
+        "activeRuleIds": [],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 0,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "not_evaluated"
+        },
+        "policy": {
+          "status": "empty"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        },
+        "firstMismatch": {
+          "ruleId": "contract.policy",
+          "reasonCode": "empty_policy",
+          "message": "TraceContract declaration has no effective rules.",
+          "path": "contract"
+        },
+        "remediation": "Declare at least one evaluable rule or omit the policy for report-only use."
+      }
+    },
+    "cli": {
+      "exit": 2,
+      "output": {
+        "diagnostics": [
+          {
+            "code": "AI_CHECK_CONFIG_NO_EFFECTIVE_RULES",
+            "message": "Explicit --config has no effective check rules. Configure checks.select, checks.run, checks.tool, checks.llm, checks.structure, checks.safety, or contract.",
+            "severity": "error"
+          }
+        ],
+        "findings": [],
+        "format": "unknown",
+        "ok": false,
+        "ruleExecutions": [],
+        "status": "error",
+        "summary": {
+          "errors": 1,
+          "failed": 0,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 0,
+          "rulesFailed": 0,
+          "rulesPassed": 0,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "missing-observation": {
+    "legacy": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "contract.observation.required",
+            "severity": "error",
+            "status": "fail",
+            "message": "Required observations missing: refund-settled",
+            "expected": [
+              "refund-settled"
+            ],
+            "actual": [],
+            "evidence": [
+              {
+                "runId": "migration",
+                "kind": "RUN",
+                "name": "migration"
+              }
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.observation.required",
+            "category": "run",
+            "status": "fail",
+            "findingCount": 1,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "violated",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "contract.observation.required",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "refund-settled"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [
+          "refund-settled"
+        ],
+        "firstMismatch": {
+          "ruleId": "contract.observation.required",
+          "reasonCode": "contract.observation.required",
+          "message": "Required observations missing: refund-settled"
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "contract.observation.required",
+            "severity": "error",
+            "status": "fail",
+            "message": "Required observations missing: refund-settled",
+            "expected": [
+              "refund-settled"
+            ],
+            "actual": [],
+            "evidence": [
+              {
+                "runId": "migration",
+                "kind": "RUN",
+                "name": "migration"
+              }
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.observation.required",
+            "category": "run",
+            "status": "fail",
+            "findingCount": 1,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "violated",
+        "mode": "strict",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "contract.observation.required",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "refund-settled"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [
+          "refund-settled"
+        ],
+        "firstMismatch": {
+          "ruleId": "contract.observation.required",
+          "reasonCode": "contract.observation.required",
+          "message": "Required observations missing: refund-settled"
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 1,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "contract.observation.required",
+            "run.status"
+          ],
+          "coverage": "unknown",
+          "execution": {
+            "status": "fail"
+          },
+          "firstMismatch": {
+            "message": "Required observations missing: refund-settled",
+            "reasonCode": "contract.observation.required",
+            "ruleId": "contract.observation.required"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [
+            "refund-settled"
+          ],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "unassessed"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+          "requiredFields": [
+            "refund-settled"
+          ],
+          "runId": "migration",
+          "schemaVersion": "1.0",
+          "selectionCount": 2,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [],
+          "status": "violated"
+        },
+        "diagnostics": [],
+        "findings": [
+          {
+            "actual": [],
+            "evidence": [
+              {
+                "kind": "RUN",
+                "name": "migration",
+                "runId": "migration"
+              }
+            ],
+            "expected": [
+              "refund-settled"
+            ],
+            "message": "Required observations missing: refund-settled",
+            "ruleId": "contract.observation.required",
+            "severity": "error",
+            "status": "fail"
+          }
+        ],
+        "format": "agent-inspect-v1.0-jsonl",
+        "ok": false,
+        "ruleExecutions": [
+          {
+            "category": "run",
+            "findingCount": 1,
+            "ruleId": "contract.observation.required",
+            "runId": "migration",
+            "status": "fail"
+          },
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "migration",
+            "status": "pass"
+          }
+        ],
+        "runId": "migration",
+        "status": "fail",
+        "summary": {
+          "errors": 0,
+          "failed": 1,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 2,
+          "rulesFailed": 1,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "presence-only": {
+    "legacy": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.observation.required",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "contract.observation.required",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "refund-settled"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.observation.required",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "strict",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "contract.observation.required",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "refund-settled"
+        ],
+        "selectionCount": 2,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 0,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "contract.observation.required",
+            "run.status"
+          ],
+          "coverage": "unknown",
+          "execution": {
+            "status": "pass"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "unassessed"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "requiredFields": [
+            "refund-settled"
+          ],
+          "runId": "migration",
+          "schemaVersion": "1.0",
+          "selectionCount": 2,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [],
+          "status": "satisfied"
+        },
+        "diagnostics": [],
+        "findings": [],
+        "format": "agent-inspect-v1.0-jsonl",
+        "ok": true,
+        "ruleExecutions": [
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "contract.observation.required",
+            "runId": "migration",
+            "status": "pass"
+          },
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "migration",
+            "status": "pass"
+          }
+        ],
+        "runId": "migration",
+        "status": "pass",
+        "summary": {
+          "errors": 0,
+          "failed": 0,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 2,
+          "rulesFailed": 0,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "failed-observation": {
+    "legacy": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 3,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "outcome.status",
+            "severity": "error",
+            "status": "fail",
+            "message": "Observed outcome count 1 matched [failed].",
+            "expected": {
+              "failOn": [
+                "failed"
+              ]
+            },
+            "actual": [
+              {
+                "name": "refund-settled",
+                "status": "failed",
+                "expectation": "refund-settled"
+              }
+            ],
+            "evidence": [
+              {
+                "runId": "migration",
+                "eventId": "out",
+                "kind": "OUTCOME",
+                "name": "refund-settled",
+                "status": "failed",
+                "path": "outcome.refund-settled"
+              }
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.observation.required",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "outcome.status",
+            "category": "run",
+            "status": "fail",
+            "findingCount": 1,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "violated",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [
+          "out"
+        ],
+        "activeRuleIds": [
+          "contract.observation.required",
+          "outcome.status",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "refund-settled"
+        ],
+        "selectionCount": 3,
+        "coverage": "unknown",
+        "missingFields": [],
+        "firstMismatch": {
+          "ruleId": "outcome.status",
+          "reasonCode": "outcome.status",
+          "message": "Observed outcome count 1 matched [failed].",
+          "path": "outcome.refund-settled"
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "denied"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 3,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "outcome.status",
+            "severity": "error",
+            "status": "fail",
+            "message": "Observed outcome count 1 matched [failed].",
+            "expected": {
+              "failOn": [
+                "failed"
+              ]
+            },
+            "actual": [
+              {
+                "name": "refund-settled",
+                "status": "failed",
+                "expectation": "refund-settled"
+              }
+            ],
+            "evidence": [
+              {
+                "runId": "migration",
+                "eventId": "out",
+                "kind": "OUTCOME",
+                "name": "refund-settled",
+                "status": "failed",
+                "path": "outcome.refund-settled"
+              }
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.observation.required",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "outcome.status",
+            "category": "run",
+            "status": "fail",
+            "findingCount": 1,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "violated",
+        "mode": "strict",
+        "runId": "migration",
+        "sourceEventIds": [
+          "out"
+        ],
+        "activeRuleIds": [
+          "contract.observation.required",
+          "outcome.status",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "refund-settled"
+        ],
+        "selectionCount": 3,
+        "coverage": "unknown",
+        "missingFields": [],
+        "firstMismatch": {
+          "ruleId": "outcome.status",
+          "reasonCode": "outcome.status",
+          "message": "Observed outcome count 1 matched [failed].",
+          "path": "outcome.refund-settled"
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "denied"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 1,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "contract.observation.required",
+            "outcome.status",
+            "run.status"
+          ],
+          "coverage": "unknown",
+          "execution": {
+            "status": "fail"
+          },
+          "firstMismatch": {
+            "message": "Observed outcome count 1 matched [failed].",
+            "path": "outcome.refund-settled",
+            "reasonCode": "outcome.status",
+            "ruleId": "outcome.status"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "denied"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+          "requiredFields": [
+            "refund-settled"
+          ],
+          "runId": "migration",
+          "schemaVersion": "1.0",
+          "selectionCount": 3,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [
+            "out"
+          ],
+          "status": "violated"
+        },
+        "diagnostics": [],
+        "findings": [
+          {
+            "actual": [
+              {
+                "expectation": "refund-settled",
+                "name": "refund-settled",
+                "status": "failed"
+              }
+            ],
+            "evidence": [
+              {
+                "eventId": "out",
+                "kind": "OUTCOME",
+                "name": "refund-settled",
+                "path": "outcome.refund-settled",
+                "runId": "migration",
+                "status": "failed"
+              }
+            ],
+            "expected": {
+              "failOn": [
+                "failed"
+              ]
+            },
+            "message": "Observed outcome count 1 matched [failed].",
+            "ruleId": "outcome.status",
+            "severity": "error",
+            "status": "fail"
+          }
+        ],
+        "format": "agent-inspect-v1.0-jsonl",
+        "ok": false,
+        "ruleExecutions": [
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "contract.observation.required",
+            "runId": "migration",
+            "status": "pass"
+          },
+          {
+            "category": "run",
+            "findingCount": 1,
+            "ruleId": "outcome.status",
+            "runId": "migration",
+            "status": "fail"
+          },
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "migration",
+            "status": "pass"
+          }
+        ],
+        "runId": "migration",
+        "status": "fail",
+        "summary": {
+          "errors": 0,
+          "failed": 1,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 3,
+          "rulesFailed": 1,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "unavailable-argument": {
+    "legacy": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 3,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "contract.tool.arguments.0",
+            "severity": "error",
+            "status": "fail",
+            "message": "Structured argument evidence unavailable for tool write_refund at /order.",
+            "expected": {
+              "tool": "write_refund",
+              "path": "/order",
+              "operator": "equals"
+            },
+            "actual": {
+              "code": "AI_CHECK_TOOL_ARGUMENT_EVIDENCE_UNAVAILABLE"
+            },
+            "evidence": [
+              {
+                "runId": "migration",
+                "eventId": "tool",
+                "kind": "TOOL",
+                "name": "tool:write_refund",
+                "path": "tool.write_refund/order"
+              }
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.tool.arguments",
+            "category": "tool",
+            "status": "fail",
+            "findingCount": 1,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "violated",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [
+          "tool"
+        ],
+        "activeRuleIds": [
+          "contract.tool.arguments",
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 3,
+        "coverage": "unknown",
+        "missingFields": [],
+        "firstMismatch": {
+          "ruleId": "contract.tool.arguments.0",
+          "reasonCode": "contract.tool.arguments.0",
+          "message": "Structured argument evidence unavailable for tool write_refund at /order.",
+          "path": "tool.write_refund/order"
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 3,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "contract.tool.arguments.0",
+            "severity": "error",
+            "status": "fail",
+            "message": "Structured argument evidence unavailable for tool write_refund at /order.",
+            "expected": {
+              "tool": "write_refund",
+              "path": "/order",
+              "operator": "equals"
+            },
+            "actual": {
+              "code": "AI_CHECK_TOOL_ARGUMENT_EVIDENCE_UNAVAILABLE"
+            },
+            "evidence": [
+              {
+                "runId": "migration",
+                "eventId": "tool",
+                "kind": "TOOL",
+                "name": "tool:write_refund",
+                "path": "tool.write_refund/order"
+              }
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.tool.arguments",
+            "category": "tool",
+            "status": "fail",
+            "findingCount": 1,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "violated",
+        "mode": "strict",
+        "runId": "migration",
+        "sourceEventIds": [
+          "tool"
+        ],
+        "activeRuleIds": [
+          "contract.tool.arguments",
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 3,
+        "coverage": "unknown",
+        "missingFields": [],
+        "firstMismatch": {
+          "ruleId": "contract.tool.arguments.0",
+          "reasonCode": "contract.tool.arguments.0",
+          "message": "Structured argument evidence unavailable for tool write_refund at /order.",
+          "path": "tool.write_refund/order"
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 1,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "contract.tool.arguments",
+            "run.status",
+            "tool.usage"
+          ],
+          "coverage": "unknown",
+          "execution": {
+            "status": "fail"
+          },
+          "firstMismatch": {
+            "message": "Structured argument evidence unavailable for tool write_refund at /order.",
+            "path": "tool.write_refund/order",
+            "reasonCode": "contract.tool.arguments.0",
+            "ruleId": "contract.tool.arguments.0"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "unassessed"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+          "requiredFields": [],
+          "runId": "migration",
+          "schemaVersion": "1.0",
+          "selectionCount": 3,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [
+            "tool"
+          ],
+          "status": "violated"
+        },
+        "diagnostics": [],
+        "findings": [
+          {
+            "actual": {
+              "code": "AI_CHECK_TOOL_ARGUMENT_EVIDENCE_UNAVAILABLE"
+            },
+            "evidence": [
+              {
+                "eventId": "tool",
+                "kind": "TOOL",
+                "name": "tool:write_refund",
+                "path": "tool.write_refund/order",
+                "runId": "migration"
+              }
+            ],
+            "expected": {
+              "operator": "equals",
+              "path": "/order",
+              "tool": "write_refund"
+            },
+            "message": "Structured argument evidence unavailable for tool write_refund at /order.",
+            "ruleId": "contract.tool.arguments.0",
+            "severity": "error",
+            "status": "fail"
+          }
+        ],
+        "format": "agent-inspect-v1.0-jsonl",
+        "ok": false,
+        "ruleExecutions": [
+          {
+            "category": "tool",
+            "findingCount": 1,
+            "ruleId": "contract.tool.arguments",
+            "runId": "migration",
+            "status": "fail"
+          },
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "migration",
+            "status": "pass"
+          },
+          {
+            "category": "tool",
+            "findingCount": 0,
+            "ruleId": "tool.usage",
+            "runId": "migration",
+            "status": "pass"
+          }
+        ],
+        "runId": "migration",
+        "status": "fail",
+        "summary": {
+          "errors": 0,
+          "failed": 1,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 3,
+          "rulesFailed": 1,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "available-argument": {
+    "legacy": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 3,
+          "rulesPassed": 3,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.tool.arguments",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "contract.tool.arguments",
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 3,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 3,
+          "rulesPassed": 3,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.tool.arguments",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "tool.usage",
+            "category": "tool",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "strict",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "contract.tool.arguments",
+          "run.status",
+          "tool.usage"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 3,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 0,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "contract.tool.arguments",
+            "run.status",
+            "tool.usage"
+          ],
+          "coverage": "unknown",
+          "execution": {
+            "status": "pass"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "unassessed"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "requiredFields": [],
+          "runId": "migration",
+          "schemaVersion": "1.0",
+          "selectionCount": 3,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [],
+          "status": "satisfied"
+        },
+        "diagnostics": [],
+        "findings": [],
+        "format": "agent-inspect-v1.0-jsonl",
+        "ok": true,
+        "ruleExecutions": [
+          {
+            "category": "tool",
+            "findingCount": 0,
+            "ruleId": "contract.tool.arguments",
+            "runId": "migration",
+            "status": "pass"
+          },
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "migration",
+            "status": "pass"
+          },
+          {
+            "category": "tool",
+            "findingCount": 0,
+            "ruleId": "tool.usage",
+            "runId": "migration",
+            "status": "pass"
+          }
+        ],
+        "runId": "migration",
+        "status": "pass",
+        "summary": {
+          "errors": 0,
+          "failed": 0,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 3,
+          "rulesFailed": 0,
+          "rulesPassed": 3,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "partial-trace": {
+    "legacy": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "run-prerequisite",
+        "summary": {
+          "passed": 1,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "contract.step.prerequisite",
+            "severity": "error",
+            "status": "fail",
+            "message": "No matching prerequisite was recorded for action answer-2. The recorded coverage does not establish absence.",
+            "actual": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "coverage_incomplete",
+              "coverageSource": "synthetic-serial-capture"
+            },
+            "evidence": [
+              {
+                "runId": "run-prerequisite",
+                "eventId": "answer-2",
+                "kind": "LLM",
+                "name": "answer",
+                "status": "ok"
+              }
+            ],
+            "prerequisite": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "coverage_incomplete",
+              "coverage": "partial"
+            }
+          },
+          {
+            "ruleId": "contract.step.prerequisite",
+            "severity": "info",
+            "status": "pass",
+            "message": "Action answer-1 started after its matching prerequisite completed successfully.",
+            "actual": {
+              "decision": "satisfied",
+              "reasonCode": "prerequisite_matched",
+              "coverageSource": "synthetic-serial-capture"
+            },
+            "evidence": [
+              {
+                "runId": "run-prerequisite",
+                "eventId": "answer-1",
+                "kind": "LLM",
+                "name": "answer",
+                "status": "ok"
+              },
+              {
+                "runId": "run-prerequisite",
+                "eventId": "lookup-1",
+                "kind": "RETRIEVER",
+                "name": "lookup",
+                "status": "ok"
+              },
+              {
+                "runId": "run-prerequisite",
+                "eventId": "receiver-1",
+                "kind": "LOGIC",
+                "name": "receiver",
+                "status": "ok"
+              }
+            ],
+            "prerequisite": {
+              "decision": "satisfied",
+              "reasonCode": "prerequisite_matched",
+              "coverage": "partial"
+            }
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.step.prerequisite",
+            "category": "structure",
+            "status": "fail",
+            "findingCount": 2,
+            "runId": "run-prerequisite"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "run-prerequisite"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "insufficient_evidence",
+        "mode": "legacy",
+        "runId": "run-prerequisite",
+        "sourceEventIds": [
+          "answer-2",
+          "answer-1",
+          "lookup-1",
+          "receiver-1"
+        ],
+        "activeRuleIds": [
+          "contract.step.prerequisite",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 2,
+        "coverage": "partial",
+        "missingFields": [],
+        "prerequisiteFindings": [
+          {
+            "actionEventId": "answer-2",
+            "decision": "insufficient_evidence",
+            "reasonCode": "coverage_incomplete",
+            "message": "No matching prerequisite was recorded for action answer-2. The recorded coverage does not establish absence."
+          },
+          {
+            "actionEventId": "answer-1",
+            "decision": "satisfied",
+            "reasonCode": "prerequisite_matched",
+            "message": "Action answer-1 started after its matching prerequisite completed successfully."
+          }
+        ],
+        "firstMismatch": {
+          "ruleId": "contract.step.prerequisite",
+          "reasonCode": "coverage_incomplete",
+          "message": "No matching prerequisite was recorded for action answer-2. The recorded coverage does not establish absence."
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "run-prerequisite",
+        "summary": {
+          "passed": 1,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "contract.step.prerequisite",
+            "severity": "error",
+            "status": "fail",
+            "message": "No matching prerequisite was recorded for action answer-2. The recorded coverage does not establish absence.",
+            "actual": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "coverage_incomplete",
+              "coverageSource": "synthetic-serial-capture"
+            },
+            "evidence": [
+              {
+                "runId": "run-prerequisite",
+                "eventId": "answer-2",
+                "kind": "LLM",
+                "name": "answer",
+                "status": "ok"
+              }
+            ],
+            "prerequisite": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "coverage_incomplete",
+              "coverage": "partial"
+            }
+          },
+          {
+            "ruleId": "contract.step.prerequisite",
+            "severity": "info",
+            "status": "pass",
+            "message": "Action answer-1 started after its matching prerequisite completed successfully.",
+            "actual": {
+              "decision": "satisfied",
+              "reasonCode": "prerequisite_matched",
+              "coverageSource": "synthetic-serial-capture"
+            },
+            "evidence": [
+              {
+                "runId": "run-prerequisite",
+                "eventId": "answer-1",
+                "kind": "LLM",
+                "name": "answer",
+                "status": "ok"
+              },
+              {
+                "runId": "run-prerequisite",
+                "eventId": "lookup-1",
+                "kind": "RETRIEVER",
+                "name": "lookup",
+                "status": "ok"
+              },
+              {
+                "runId": "run-prerequisite",
+                "eventId": "receiver-1",
+                "kind": "LOGIC",
+                "name": "receiver",
+                "status": "ok"
+              }
+            ],
+            "prerequisite": {
+              "decision": "satisfied",
+              "reasonCode": "prerequisite_matched",
+              "coverage": "partial"
+            }
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.step.prerequisite",
+            "category": "structure",
+            "status": "fail",
+            "findingCount": 2,
+            "runId": "run-prerequisite"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "run-prerequisite"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "insufficient_evidence",
+        "mode": "strict",
+        "runId": "run-prerequisite",
+        "sourceEventIds": [
+          "answer-2",
+          "answer-1",
+          "lookup-1",
+          "receiver-1"
+        ],
+        "activeRuleIds": [
+          "contract.step.prerequisite",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 2,
+        "coverage": "partial",
+        "missingFields": [],
+        "prerequisiteFindings": [
+          {
+            "actionEventId": "answer-2",
+            "decision": "insufficient_evidence",
+            "reasonCode": "coverage_incomplete",
+            "message": "No matching prerequisite was recorded for action answer-2. The recorded coverage does not establish absence."
+          },
+          {
+            "actionEventId": "answer-1",
+            "decision": "satisfied",
+            "reasonCode": "prerequisite_matched",
+            "message": "Action answer-1 started after its matching prerequisite completed successfully."
+          }
+        ],
+        "firstMismatch": {
+          "ruleId": "contract.step.prerequisite",
+          "reasonCode": "coverage_incomplete",
+          "message": "No matching prerequisite was recorded for action answer-2. The recorded coverage does not establish absence."
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 1,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "contract.step.prerequisite",
+            "run.status"
+          ],
+          "coverage": "partial",
+          "execution": {
+            "status": "fail"
+          },
+          "firstMismatch": {
+            "message": "No matching prerequisite was recorded for action answer-2. The recorded coverage does not establish absence.",
+            "reasonCode": "coverage_incomplete",
+            "ruleId": "contract.step.prerequisite"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "unassessed"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "prerequisiteFindings": [
+            {
+              "actionEventId": "answer-2",
+              "decision": "insufficient_evidence",
+              "message": "No matching prerequisite was recorded for action answer-2. The recorded coverage does not establish absence.",
+              "reasonCode": "coverage_incomplete"
+            },
+            {
+              "actionEventId": "answer-1",
+              "decision": "satisfied",
+              "message": "Action answer-1 started after its matching prerequisite completed successfully.",
+              "reasonCode": "prerequisite_matched"
+            }
+          ],
+          "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+          "requiredFields": [],
+          "runId": "run-prerequisite",
+          "schemaVersion": "1.0",
+          "selectionCount": 2,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [
+            "answer-2",
+            "answer-1",
+            "lookup-1",
+            "receiver-1"
+          ],
+          "status": "insufficient_evidence"
+        },
+        "diagnostics": [],
+        "findings": [
+          {
+            "actual": {
+              "coverageSource": "synthetic-serial-capture",
+              "decision": "insufficient_evidence",
+              "reasonCode": "coverage_incomplete"
+            },
+            "evidence": [
+              {
+                "eventId": "answer-2",
+                "kind": "LLM",
+                "name": "answer",
+                "runId": "run-prerequisite",
+                "status": "ok"
+              }
+            ],
+            "message": "No matching prerequisite was recorded for action answer-2. The recorded coverage does not establish absence.",
+            "prerequisite": {
+              "coverage": "partial",
+              "decision": "insufficient_evidence",
+              "reasonCode": "coverage_incomplete"
+            },
+            "ruleId": "contract.step.prerequisite",
+            "severity": "error",
+            "status": "fail"
+          },
+          {
+            "actual": {
+              "coverageSource": "synthetic-serial-capture",
+              "decision": "satisfied",
+              "reasonCode": "prerequisite_matched"
+            },
+            "evidence": [
+              {
+                "eventId": "answer-1",
+                "kind": "LLM",
+                "name": "answer",
+                "runId": "run-prerequisite",
+                "status": "ok"
+              },
+              {
+                "eventId": "lookup-1",
+                "kind": "RETRIEVER",
+                "name": "lookup",
+                "runId": "run-prerequisite",
+                "status": "ok"
+              },
+              {
+                "eventId": "receiver-1",
+                "kind": "LOGIC",
+                "name": "receiver",
+                "runId": "run-prerequisite",
+                "status": "ok"
+              }
+            ],
+            "message": "Action answer-1 started after its matching prerequisite completed successfully.",
+            "prerequisite": {
+              "coverage": "partial",
+              "decision": "satisfied",
+              "reasonCode": "prerequisite_matched"
+            },
+            "ruleId": "contract.step.prerequisite",
+            "severity": "info",
+            "status": "pass"
+          }
+        ],
+        "format": "agent-inspect-v1.0-jsonl",
+        "ok": false,
+        "ruleExecutions": [
+          {
+            "category": "structure",
+            "findingCount": 2,
+            "ruleId": "contract.step.prerequisite",
+            "runId": "run-prerequisite",
+            "status": "fail"
+          },
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "run-prerequisite",
+            "status": "pass"
+          }
+        ],
+        "runId": "run-prerequisite",
+        "status": "fail",
+        "summary": {
+          "errors": 0,
+          "failed": 1,
+          "passed": 1,
+          "rulesError": 0,
+          "rulesEvaluated": 2,
+          "rulesFailed": 1,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "failed-retry": {
+    "legacy": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 3,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "outcome.status",
+            "severity": "error",
+            "status": "fail",
+            "message": "Observed outcome count 1 matched [failed].",
+            "expected": {
+              "failOn": [
+                "failed"
+              ]
+            },
+            "actual": [
+              {
+                "name": "refund-settled",
+                "status": "failed",
+                "expectation": "refund-settled"
+              }
+            ],
+            "evidence": [
+              {
+                "runId": "migration",
+                "eventId": "out",
+                "kind": "OUTCOME",
+                "name": "refund-settled",
+                "status": "failed",
+                "path": "outcome.refund-settled"
+              }
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.observation.required",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "outcome.status",
+            "category": "run",
+            "status": "fail",
+            "findingCount": 1,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "violated",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [
+          "out"
+        ],
+        "activeRuleIds": [
+          "contract.observation.required",
+          "outcome.status",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "refund-settled"
+        ],
+        "selectionCount": 3,
+        "coverage": "unknown",
+        "missingFields": [],
+        "firstMismatch": {
+          "ruleId": "outcome.status",
+          "reasonCode": "outcome.status",
+          "message": "Observed outcome count 1 matched [failed].",
+          "path": "outcome.refund-settled"
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "denied"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 0,
+          "failed": 1,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 3,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "outcome.status",
+            "severity": "error",
+            "status": "fail",
+            "message": "Observed outcome count 1 matched [failed].",
+            "expected": {
+              "failOn": [
+                "failed"
+              ]
+            },
+            "actual": [
+              {
+                "name": "refund-settled",
+                "status": "failed",
+                "expectation": "refund-settled"
+              }
+            ],
+            "evidence": [
+              {
+                "runId": "migration",
+                "eventId": "out",
+                "kind": "OUTCOME",
+                "name": "refund-settled",
+                "status": "failed",
+                "path": "outcome.refund-settled"
+              }
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.observation.required",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "outcome.status",
+            "category": "run",
+            "status": "fail",
+            "findingCount": 1,
+            "runId": "migration"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "violated",
+        "mode": "strict",
+        "runId": "migration",
+        "sourceEventIds": [
+          "out"
+        ],
+        "activeRuleIds": [
+          "contract.observation.required",
+          "outcome.status",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [
+          "refund-settled"
+        ],
+        "selectionCount": 3,
+        "coverage": "unknown",
+        "missingFields": [],
+        "firstMismatch": {
+          "ruleId": "outcome.status",
+          "reasonCode": "outcome.status",
+          "message": "Observed outcome count 1 matched [failed].",
+          "path": "outcome.refund-settled"
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "denied"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 1,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "contract.observation.required",
+            "outcome.status",
+            "run.status"
+          ],
+          "coverage": "unknown",
+          "execution": {
+            "status": "fail"
+          },
+          "firstMismatch": {
+            "message": "Observed outcome count 1 matched [failed].",
+            "path": "outcome.refund-settled",
+            "reasonCode": "outcome.status",
+            "ruleId": "outcome.status"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "denied"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+          "requiredFields": [
+            "refund-settled"
+          ],
+          "runId": "migration",
+          "schemaVersion": "1.0",
+          "selectionCount": 3,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [
+            "out"
+          ],
+          "status": "violated"
+        },
+        "diagnostics": [],
+        "findings": [
+          {
+            "actual": [
+              {
+                "expectation": "refund-settled",
+                "name": "refund-settled",
+                "status": "failed"
+              }
+            ],
+            "evidence": [
+              {
+                "eventId": "out",
+                "kind": "OUTCOME",
+                "name": "refund-settled",
+                "path": "outcome.refund-settled",
+                "runId": "migration",
+                "status": "failed"
+              }
+            ],
+            "expected": {
+              "failOn": [
+                "failed"
+              ]
+            },
+            "message": "Observed outcome count 1 matched [failed].",
+            "ruleId": "outcome.status",
+            "severity": "error",
+            "status": "fail"
+          }
+        ],
+        "format": "agent-inspect-v1.0-jsonl",
+        "ok": false,
+        "ruleExecutions": [
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "contract.observation.required",
+            "runId": "migration",
+            "status": "pass"
+          },
+          {
+            "category": "run",
+            "findingCount": 1,
+            "ruleId": "outcome.status",
+            "runId": "migration",
+            "status": "fail"
+          },
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "migration",
+            "status": "pass"
+          }
+        ],
+        "runId": "migration",
+        "status": "fail",
+        "summary": {
+          "errors": 0,
+          "failed": 1,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 3,
+          "rulesFailed": 1,
+          "rulesPassed": 2,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "ambiguous-prerequisite": {
+    "legacy": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "run-prerequisite",
+        "summary": {
+          "passed": 0,
+          "failed": 2,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "contract.step.prerequisite",
+            "severity": "error",
+            "status": "fail",
+            "message": "Action write-A-3 has multiple eligible prerequisites.",
+            "actual": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "ambiguous_prerequisite",
+              "coverageSource": "synthetic-serial-capture"
+            },
+            "evidence": [
+              {
+                "runId": "run-prerequisite",
+                "eventId": "write-A-3",
+                "kind": "TOOL",
+                "name": "write_order",
+                "status": "ok"
+              },
+              {
+                "runId": "run-prerequisite",
+                "eventId": "approve-A",
+                "kind": "DECISION",
+                "name": "approval",
+                "status": "ok"
+              },
+              {
+                "runId": "run-prerequisite",
+                "eventId": "duplicate-approval",
+                "kind": "DECISION",
+                "name": "approval",
+                "status": "ok"
+              }
+            ],
+            "prerequisite": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "ambiguous_prerequisite",
+              "coverage": "complete"
+            }
+          },
+          {
+            "ruleId": "contract.step.prerequisite",
+            "severity": "error",
+            "status": "fail",
+            "message": "An earlier unbound action may have consumed the prerequisite for action write-B-7.",
+            "actual": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "previous_action_unbound",
+              "coverageSource": "synthetic-serial-capture"
+            },
+            "evidence": [
+              {
+                "runId": "run-prerequisite",
+                "eventId": "write-B-7",
+                "kind": "TOOL",
+                "name": "write_order",
+                "status": "ok"
+              },
+              {
+                "runId": "run-prerequisite",
+                "eventId": "approve-B",
+                "kind": "DECISION",
+                "name": "approval",
+                "status": "ok"
+              }
+            ],
+            "prerequisite": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "previous_action_unbound",
+              "coverage": "complete"
+            }
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.step.prerequisite",
+            "category": "structure",
+            "status": "fail",
+            "findingCount": 2,
+            "runId": "run-prerequisite"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "run-prerequisite"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "insufficient_evidence",
+        "mode": "legacy",
+        "runId": "run-prerequisite",
+        "sourceEventIds": [
+          "write-A-3",
+          "approve-A",
+          "duplicate-approval",
+          "write-B-7",
+          "approve-B"
+        ],
+        "activeRuleIds": [
+          "contract.step.prerequisite",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 2,
+        "coverage": "complete",
+        "missingFields": [],
+        "prerequisiteFindings": [
+          {
+            "actionEventId": "write-A-3",
+            "decision": "insufficient_evidence",
+            "reasonCode": "ambiguous_prerequisite",
+            "message": "Action write-A-3 has multiple eligible prerequisites."
+          },
+          {
+            "actionEventId": "write-B-7",
+            "decision": "insufficient_evidence",
+            "reasonCode": "previous_action_unbound",
+            "message": "An earlier unbound action may have consumed the prerequisite for action write-B-7."
+          }
+        ],
+        "firstMismatch": {
+          "ruleId": "contract.step.prerequisite",
+          "reasonCode": "ambiguous_prerequisite",
+          "message": "Action write-A-3 has multiple eligible prerequisites."
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": false,
+        "status": "fail",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "run-prerequisite",
+        "summary": {
+          "passed": 0,
+          "failed": 2,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 2,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "rulesFailed": 1,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "contract.step.prerequisite",
+            "severity": "error",
+            "status": "fail",
+            "message": "Action write-A-3 has multiple eligible prerequisites.",
+            "actual": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "ambiguous_prerequisite",
+              "coverageSource": "synthetic-serial-capture"
+            },
+            "evidence": [
+              {
+                "runId": "run-prerequisite",
+                "eventId": "write-A-3",
+                "kind": "TOOL",
+                "name": "write_order",
+                "status": "ok"
+              },
+              {
+                "runId": "run-prerequisite",
+                "eventId": "approve-A",
+                "kind": "DECISION",
+                "name": "approval",
+                "status": "ok"
+              },
+              {
+                "runId": "run-prerequisite",
+                "eventId": "duplicate-approval",
+                "kind": "DECISION",
+                "name": "approval",
+                "status": "ok"
+              }
+            ],
+            "prerequisite": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "ambiguous_prerequisite",
+              "coverage": "complete"
+            }
+          },
+          {
+            "ruleId": "contract.step.prerequisite",
+            "severity": "error",
+            "status": "fail",
+            "message": "An earlier unbound action may have consumed the prerequisite for action write-B-7.",
+            "actual": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "previous_action_unbound",
+              "coverageSource": "synthetic-serial-capture"
+            },
+            "evidence": [
+              {
+                "runId": "run-prerequisite",
+                "eventId": "write-B-7",
+                "kind": "TOOL",
+                "name": "write_order",
+                "status": "ok"
+              },
+              {
+                "runId": "run-prerequisite",
+                "eventId": "approve-B",
+                "kind": "DECISION",
+                "name": "approval",
+                "status": "ok"
+              }
+            ],
+            "prerequisite": {
+              "decision": "insufficient_evidence",
+              "reasonCode": "previous_action_unbound",
+              "coverage": "complete"
+            }
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "contract.step.prerequisite",
+            "category": "structure",
+            "status": "fail",
+            "findingCount": 2,
+            "runId": "run-prerequisite"
+          },
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "run-prerequisite"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "insufficient_evidence",
+        "mode": "strict",
+        "runId": "run-prerequisite",
+        "sourceEventIds": [
+          "write-A-3",
+          "approve-A",
+          "duplicate-approval",
+          "write-B-7",
+          "approve-B"
+        ],
+        "activeRuleIds": [
+          "contract.step.prerequisite",
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 2,
+        "coverage": "complete",
+        "missingFields": [],
+        "prerequisiteFindings": [
+          {
+            "actionEventId": "write-A-3",
+            "decision": "insufficient_evidence",
+            "reasonCode": "ambiguous_prerequisite",
+            "message": "Action write-A-3 has multiple eligible prerequisites."
+          },
+          {
+            "actionEventId": "write-B-7",
+            "decision": "insufficient_evidence",
+            "reasonCode": "previous_action_unbound",
+            "message": "An earlier unbound action may have consumed the prerequisite for action write-B-7."
+          }
+        ],
+        "firstMismatch": {
+          "ruleId": "contract.step.prerequisite",
+          "reasonCode": "ambiguous_prerequisite",
+          "message": "Action write-A-3 has multiple eligible prerequisites."
+        },
+        "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+        "execution": {
+          "status": "fail"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 1,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "contract.step.prerequisite",
+            "run.status"
+          ],
+          "coverage": "complete",
+          "execution": {
+            "status": "fail"
+          },
+          "firstMismatch": {
+            "message": "Action write-A-3 has multiple eligible prerequisites.",
+            "reasonCode": "ambiguous_prerequisite",
+            "ruleId": "contract.step.prerequisite"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "unassessed"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "prerequisiteFindings": [
+            {
+              "actionEventId": "write-A-3",
+              "decision": "insufficient_evidence",
+              "message": "Action write-A-3 has multiple eligible prerequisites.",
+              "reasonCode": "ambiguous_prerequisite"
+            },
+            {
+              "actionEventId": "write-B-7",
+              "decision": "insufficient_evidence",
+              "message": "An earlier unbound action may have consumed the prerequisite for action write-B-7.",
+              "reasonCode": "previous_action_unbound"
+            }
+          ],
+          "remediation": "Inspect the first mismatch against the saved trace. Do not rerun the agent to explain this decision.",
+          "requiredFields": [],
+          "runId": "run-prerequisite",
+          "schemaVersion": "1.0",
+          "selectionCount": 2,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [
+            "write-A-3",
+            "approve-A",
+            "duplicate-approval",
+            "write-B-7",
+            "approve-B"
+          ],
+          "status": "insufficient_evidence"
+        },
+        "diagnostics": [],
+        "findings": [
+          {
+            "actual": {
+              "coverageSource": "synthetic-serial-capture",
+              "decision": "insufficient_evidence",
+              "reasonCode": "ambiguous_prerequisite"
+            },
+            "evidence": [
+              {
+                "eventId": "write-A-3",
+                "kind": "TOOL",
+                "name": "write_order",
+                "runId": "run-prerequisite",
+                "status": "ok"
+              },
+              {
+                "eventId": "approve-A",
+                "kind": "DECISION",
+                "name": "approval",
+                "runId": "run-prerequisite",
+                "status": "ok"
+              },
+              {
+                "eventId": "duplicate-approval",
+                "kind": "DECISION",
+                "name": "approval",
+                "runId": "run-prerequisite",
+                "status": "ok"
+              }
+            ],
+            "message": "Action write-A-3 has multiple eligible prerequisites.",
+            "prerequisite": {
+              "coverage": "complete",
+              "decision": "insufficient_evidence",
+              "reasonCode": "ambiguous_prerequisite"
+            },
+            "ruleId": "contract.step.prerequisite",
+            "severity": "error",
+            "status": "fail"
+          },
+          {
+            "actual": {
+              "coverageSource": "synthetic-serial-capture",
+              "decision": "insufficient_evidence",
+              "reasonCode": "previous_action_unbound"
+            },
+            "evidence": [
+              {
+                "eventId": "write-B-7",
+                "kind": "TOOL",
+                "name": "write_order",
+                "runId": "run-prerequisite",
+                "status": "ok"
+              },
+              {
+                "eventId": "approve-B",
+                "kind": "DECISION",
+                "name": "approval",
+                "runId": "run-prerequisite",
+                "status": "ok"
+              }
+            ],
+            "message": "An earlier unbound action may have consumed the prerequisite for action write-B-7.",
+            "prerequisite": {
+              "coverage": "complete",
+              "decision": "insufficient_evidence",
+              "reasonCode": "previous_action_unbound"
+            },
+            "ruleId": "contract.step.prerequisite",
+            "severity": "error",
+            "status": "fail"
+          }
+        ],
+        "format": "agent-inspect-v1.0-jsonl",
+        "ok": false,
+        "ruleExecutions": [
+          {
+            "category": "structure",
+            "findingCount": 2,
+            "ruleId": "contract.step.prerequisite",
+            "runId": "run-prerequisite",
+            "status": "fail"
+          },
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "run-prerequisite",
+            "status": "pass"
+          }
+        ],
+        "runId": "run-prerequisite",
+        "status": "fail",
+        "summary": {
+          "errors": 0,
+          "failed": 2,
+          "passed": 0,
+          "rulesError": 0,
+          "rulesEvaluated": 2,
+          "rulesFailed": 1,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "alternatives": {
+    "legacy": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 1,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 1,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "contract.alternatives.anyOf",
+            "severity": "info",
+            "status": "pass",
+            "message": "Satisfied alternative branch(es): second.",
+            "expected": {
+              "anyOf": [
+                "first",
+                "second"
+              ]
+            },
+            "actual": {
+              "satisfied": [
+                "second"
+              ],
+              "failed": [
+                "first"
+              ]
+            },
+            "evidence": []
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "legacy",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 1,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "strict": {
+      "result": {
+        "ok": true,
+        "status": "pass",
+        "format": "agent-inspect-v1.0-jsonl",
+        "runId": "migration",
+        "summary": {
+          "passed": 1,
+          "failed": 0,
+          "warnings": 0,
+          "errors": 0,
+          "rulesEvaluated": 1,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "rulesFailed": 0,
+          "rulesError": 0
+        },
+        "findings": [
+          {
+            "ruleId": "contract.alternatives.anyOf",
+            "severity": "info",
+            "status": "pass",
+            "message": "Satisfied alternative branch(es): second.",
+            "expected": {
+              "anyOf": [
+                "first",
+                "second"
+              ]
+            },
+            "actual": {
+              "satisfied": [
+                "second"
+              ],
+              "failed": [
+                "first"
+              ]
+            },
+            "evidence": []
+          }
+        ],
+        "diagnostics": [],
+        "ruleExecutions": [
+          {
+            "ruleId": "run.status",
+            "category": "run",
+            "status": "pass",
+            "findingCount": 0,
+            "runId": "migration"
+          }
+        ]
+      },
+      "decision": {
+        "schemaVersion": "1.0",
+        "status": "satisfied",
+        "mode": "strict",
+        "runId": "migration",
+        "sourceEventIds": [],
+        "activeRuleIds": [
+          "run.status"
+        ],
+        "selectors": [],
+        "requiredFields": [],
+        "selectionCount": 1,
+        "coverage": "unknown",
+        "missingFields": [],
+        "execution": {
+          "status": "pass"
+        },
+        "policy": {
+          "status": "valid"
+        },
+        "observedEffect": {
+          "status": "unassessed"
+        },
+        "sharing": {
+          "status": "not_evaluated"
+        },
+        "integrity": {
+          "status": "not_evaluated"
+        }
+      }
+    },
+    "cli": {
+      "exit": 0,
+      "output": {
+        "decision": {
+          "activeRuleIds": [
+            "run.status"
+          ],
+          "coverage": "unknown",
+          "execution": {
+            "status": "pass"
+          },
+          "integrity": {
+            "status": "not_evaluated"
+          },
+          "missingFields": [],
+          "mode": "strict",
+          "observedEffect": {
+            "status": "unassessed"
+          },
+          "policy": {
+            "status": "valid"
+          },
+          "requiredFields": [],
+          "runId": "migration",
+          "schemaVersion": "1.0",
+          "selectionCount": 1,
+          "selectors": [],
+          "sharing": {
+            "status": "not_evaluated"
+          },
+          "sourceEventIds": [],
+          "status": "satisfied"
+        },
+        "diagnostics": [],
+        "findings": [
+          {
+            "actual": {
+              "failed": [
+                "first"
+              ],
+              "satisfied": [
+                "second"
+              ]
+            },
+            "evidence": [],
+            "expected": {
+              "anyOf": [
+                "first",
+                "second"
+              ]
+            },
+            "message": "Satisfied alternative branch(es): second.",
+            "ruleId": "contract.alternatives.anyOf",
+            "severity": "info",
+            "status": "pass"
+          }
+        ],
+        "format": "agent-inspect-v1.0-jsonl",
+        "ok": true,
+        "ruleExecutions": [
+          {
+            "category": "run",
+            "findingCount": 0,
+            "ruleId": "run.status",
+            "runId": "migration",
+            "status": "pass"
+          }
+        ],
+        "runId": "migration",
+        "status": "pass",
+        "summary": {
+          "errors": 0,
+          "failed": 0,
+          "passed": 1,
+          "rulesError": 0,
+          "rulesEvaluated": 1,
+          "rulesFailed": 0,
+          "rulesPassed": 1,
+          "rulesWarning": 0,
+          "warnings": 0
+        }
+      }
+    }
+  }
+}

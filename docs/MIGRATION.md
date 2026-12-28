@@ -89,3 +89,7 @@ v3.0 is a **linked npm major** for the public package family. **Persisted trace 
 3. For new third-party adapters, use `@agent-inspect/adapter-sdk` and follow the community registry checklist.
 
 See [V3-EXTENSION-CONTRACTS.md](./proposals/V3-EXTENSION-CONTRACTS.md) and [V3.0.0-RELEASE-READINESS.md](./implementation/release-trains/V3.0.0-RELEASE-READINESS.md).
+
+## From 6.x to 7.0
+
+See [Migrating from 6.x to 7.0](./TRACE-CONTRACTS.md#migrating-from-6x-to-70) for strict declared-check defaults, compatibility fallback, and rollback.

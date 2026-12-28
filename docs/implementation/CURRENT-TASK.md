@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.34.0; V7 strict defaults, migration, and release qualification next; Task D review-only"
+trainStatus: "Published 6.34.0; V7 strict defaults and migration implemented, release qualification pending; Task D review-only"
 currentChunk: "V7 — strict defaults, migration, and release qualification"
-nextAction: "Implement and qualify V7 strict defaults and migration; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+nextAction: "Qualify and release V7 strict defaults and migration; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -24,7 +24,7 @@ worktreeIgnoreOnly:
 
 ## Note
 
-Published **6.34.0** adds opt-in per-action prerequisite matching and retains opt-in strict TraceContract validation. 6.x JavaScript defaults still ignore unknown keys. Next is V7 strict defaults, migration, and release qualification. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
+Published **6.34.0** retains opt-in strict TraceContract validation. The 7.0 candidate makes declared TraceContract checks strict by default and includes the [migration guide](../TRACE-CONTRACTS.md#migrating-from-6x-to-70). Next is 7.0 release qualification and Trusted Publishing. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
 
 ## Completed
 

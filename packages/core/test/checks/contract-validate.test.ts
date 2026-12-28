@@ -222,12 +222,13 @@ describe("validateTraceContractDeclaration", () => {
     }
   });
 
-  it("keeps the legacy JS default: misspelled tools.forbiden can still pass evaluation", () => {
-    const contract = defineTraceContract({
-      tools: { forbiden: ["write_refund"] },
-    } as never);
-    const result = evaluateTraceContract({ read: readWithRefund() }, contract);
+  it("retains legacy behavior only when strict is explicitly false", () => {
+    const input = { tools: { forbiden: ["write_refund"] } } as never;
+    expect(() => defineTraceContract(input)).toThrow(/contract\.tools\.forbiden/);
+    const contract = defineTraceContract(input, { strict: false });
+    const result = evaluateTraceContract({ read: readWithRefund() }, contract, { strict: false });
     expect(result.status).toBe("pass");
+    expect(evaluateTraceContract({ read: readWithRefund() }, contract).status).toBe("error");
   });
 
   it("rejects misspelled keys when defineTraceContract is strict", () => {
@@ -242,7 +243,7 @@ describe("validateTraceContractDeclaration", () => {
   it("does not evaluate a strict invalid policy", () => {
     const contract = defineTraceContract({
       tools: { forbidden: ["search_docs"], forbiden: ["write_refund"] },
-    } as never);
+    } as never, { strict: false });
     const result = evaluateTraceContract({ read: readWithRefund() }, contract, {
       strict: true,
     });
@@ -258,7 +259,7 @@ describe("validateTraceContractDeclaration", () => {
     );
     const result = evaluateTraceContract(
       { read: readWithRefund() },
-      defineTraceContract({}),
+      {},
       { strict: true },
     );
     expect(result.status).toBe("error");

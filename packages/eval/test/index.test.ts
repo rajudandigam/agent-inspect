@@ -554,17 +554,20 @@ describe("@agent-inspect/eval", () => {
     expect(evaluated.decision.status).toBe("satisfied");
     expect(evaluated.decision.schemaVersion).toBe("1.0");
     expect(evaluated.decision.coverage).toBe("unknown");
-    expect(evaluated.decision.mode).toBe("legacy");
+    expect(evaluated.decision.mode).toBe("strict");
   });
 
-  it("keeps the 6.x eval default when a contract key is misspelled", async () => {
-    const evaluated = await evalTraceContract(read(), {
-      tools: { forbiden: ["searchDocs"] },
-    } as never);
+  it("rejects a misspelled contract key by default and retains an explicit legacy fallback", async () => {
+    const contract = { tools: { forbiden: ["searchDocs"] } } as never;
+    const evaluated = await evalTraceContract(read(), contract);
+    expect(evaluated.result.status).toBe("error");
+    expect(evaluated.decision.status).toBe("invalid_policy");
+    expect(evaluated.decision.mode).toBe("strict");
 
-    expect(evaluated.result.status).toBe("pass");
-    expect(evaluated.decision.status).toBe("satisfied");
-    expect(evaluated.decision.mode).toBe("legacy");
+    const legacy = await evalTraceContract(read(), contract, { strict: false });
+    expect(legacy.result.status).toBe("pass");
+    expect(legacy.decision.status).toBe("satisfied");
+    expect(legacy.decision.mode).toBe("legacy");
   });
 
   it("rejects a misspelled contract key before eval evaluation under strict mode", async () => {

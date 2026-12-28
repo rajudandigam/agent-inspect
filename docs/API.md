@@ -544,7 +544,7 @@ import type { TraceCheckRule, TraceCheckResult, TraceFacts } from "agent-inspect
 
 - **`runTraceChecks({ read }, { rules?, select?, runId? })`**: executes provided rules against a `TraceReadResult` from `agent-inspect/readers`.
 - **`buildTraceFacts(read | events)`**: experimental TraceFacts over logical projection; accepts `TraceReadResult` or normalized `PersistedInspectEvent[]`. Additive 6.19 fields: `failureFacts`, `failuresByRole`, `summary.failureRoleCounts`.
-- **`defineTraceContract` / `evaluateTraceContract` / `evaluateTraceContractRead`**: experimental contract helpers; `evaluateTraceContractRead(read, contract)` wraps `{ read }`. Pass `{ strict: true }` to reject unknown keys and empty declarations. The 6.x default keeps legacy ignore-unknown-key behavior.
+- **`defineTraceContract` / `evaluateTraceContract` / `evaluateTraceContractRead`**: experimental contract helpers; `evaluateTraceContractRead(read, contract)` wraps `{ read }`. In 7.0, these APIs reject unknown keys and empty declarations by default. Pass `{ strict: false }` to retain 6.x behavior; see [migration](./TRACE-CONTRACTS.md#migrating-from-6x-to-70).
 - **`validateTraceContractDeclaration` / `parseTraceContractDeclaration`**: experimental raw-declaration validation shared with `agent-inspect check --config`. Unknown nested keys such as `tools.forbiden` are reported with the exact path before `defineTraceContract` can ignore them.
 - **`evaluateTraceContractDecision` / `compareTraceContractModes` / `formatTraceContractDecisionReport`**: experimental versioned decision object (`schemaVersion: "1.0"`, independent of the trace schema). Compare legacy and strict outcomes on the same saved input without rerunning the agent. The HTML report is local and offline: skip links, escaped text, source event IDs, and a stale-binding `not_evaluated` banner.
 - **`formatProgrammaticDiagnostic` / `PROGRAMMATIC_DIAGNOSTIC_SPECS`**: stable `AI_*` codes with remediation hints.
@@ -569,7 +569,7 @@ import { checks, evalRun, evalTraceContract, renderEvalMarkdown } from "@agent-i
 ```
 
 - **`evalRun(input, options?)`**: runs selected eval rules over a local trace path or `TraceReadResult`. Eval rule lists stay separate from TraceContract JSON.
-- **`evalTraceContract(input, contract, options?)`**: evaluates a TraceContract on a saved trace and returns `{ result, decision }`. Pass `{ strict: true }` to reject unknown keys before evaluation.
+- **`evalTraceContract(input, contract, options?)`**: evaluates a TraceContract on a saved trace and returns `{ result, decision }`. In 7.0, this rejects unknown keys and empty declarations by default. Pass `{ strict: false }` to retain 6.x behavior.
 - **`checks`**: built-in deterministic rule factories for run status, tool usage, duration, depth, retries, token totals, failed steps, retrieval-before-generation, decision metadata, context overlap, quote overlap, citation presence, required source IDs, answer length bounds, and banned unsupported phrases.
 - **`renderEvalMarkdown(result)`**: renders a deterministic Markdown summary suitable for local CI logs, PR text, or artifact files after review.
 - Result types include **`EvalRunResult`**, **`EvalFinding`**, **`EvalDiagnostic`**, and **`EvalRule`**.

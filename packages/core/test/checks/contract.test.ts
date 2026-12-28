@@ -199,8 +199,11 @@ describe("trace contract", () => {
 
     it("rejects typo statuses instead of normalizing them to error", () => {
       expect(() => defineTraceContract({ run: { allowedStatuses: ["succes"] } })).toThrow(
-        /unknown status "succes"/i,
+        /contract\.run\.allowedStatuses\[0\]/,
       );
+      expect(() =>
+        defineTraceContract({ run: { allowedStatuses: ["succes"] } }, { strict: false }),
+      ).toThrow(/unknown status "succes"/i);
 
       const errorRead = readResult("error", [persisted("event-a", { status: "error" })]);
       const result = evaluateTraceContract(
@@ -211,8 +214,15 @@ describe("trace contract", () => {
       );
       expect(result.ok).toBe(false);
       expect(result.status).toBe("error");
+      expect(result.diagnostics?.[0]?.code).toBe("AI_CHECK_CONFIG_INVALID_VALUE");
+      expect(result.diagnostics?.[0]?.message).toContain("contract.run.allowedStatuses[0]");
+      const legacy = evaluateTraceContract(
+        { read: errorRead },
+        { run: { allowedStatuses: ["succes"] } },
+        { strict: false },
+      );
       expect(
-        result.diagnostics?.some((d) => d.ruleId === "contract.run.allowedStatuses.unknown"),
+        legacy.diagnostics?.some((d) => d.ruleId === "contract.run.allowedStatuses.unknown"),
       ).toBe(true);
     });
 
