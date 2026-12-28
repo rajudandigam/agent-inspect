@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 6.32.1; M1b starter landed (#640); M2 AI SDK and Vitest matrices implemented, pending 6.33.0 release; Task D review-only"
-currentChunk: "M2 — AI SDK and Vitest compatibility matrices"
-nextAction: "Publish 6.33.0 with AI SDK and Vitest matrices after CI; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+trainStatus: "Published 6.33.0; M3 opt-in per-action prerequisite matching next; Task D review-only"
+currentChunk: "M3 — opt-in per-action prerequisite matching"
+nextAction: "Define and implement M3 per-action prerequisite matching; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -24,7 +24,7 @@ worktreeIgnoreOnly:
 
 ## Note
 
-Published **6.32.1** ships opt-in strict TraceContract validation and the readable offline decision report. 6.x JavaScript defaults still ignore unknown keys. M1b landed the two-question starter in #640. M2 adds AI SDK 7 and Vitest 4/5 support and is pending the 6.33.0 release. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
+Published **6.33.0** adds AI SDK 7 and Vitest 4/5 support and retains opt-in strict TraceContract validation. 6.x JavaScript defaults still ignore unknown keys. Next is M3 opt-in per-action prerequisite matching. See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
 
 ## Completed
 
@@ -61,6 +61,7 @@ Published **6.32.1** ships opt-in strict TraceContract validation and the readab
 | 6.32.0 opt-in strict validation | **6.32.0** | `{ strict: true }`, versioned decision, CLI JSON `decision`; #637 → #638 → Publish `52162598188` (18/18 npm) |
 | M1b starter and offline report | main | Two-question starter, MCP argument cases, readable offline decision report; #640 |
 | 6.32.1 offline decision report | **6.32.1** | Skip links, failed-call event IDs, stale-binding banner; #641 → #642 → Publish `52180887325` (18/18 npm) |
+| M2 AI SDK and Vitest compatibility | **6.33.0** | AI SDK 6/7 and Vitest 2–5 packed matrices; #644 → #645 → Publish `52195152126` (18/18 npm) |
 
 ## Residual queue
 
@@ -72,4 +73,4 @@ Published **6.32.1** ships opt-in strict TraceContract validation and the readab
 | #513 | draft parked (historical evidence URLs) |
 | #571 | 0B landed contributor-guide reconcile; leave the issue open pending maintainer close |
 | Partner #484 / #437 / #450 | open (#437 C/D/E fixtures landed; field decisions remain) |
-| 6.32 / v7 | **6.32.1 published**; M2 AI SDK and Vitest matrices implemented, pending 6.33.0 release — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |
+| 6.32 / v7 | **6.33.0 published**; M3 opt-in per-action prerequisite matching next — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |
