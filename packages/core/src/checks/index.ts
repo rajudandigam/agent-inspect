@@ -206,6 +206,16 @@ export interface TraceCheckFinding {
    * @experimental
    */
   action?: string;
+  /**
+   * Decision details for the opt-in per-action prerequisite rule.
+   *
+   * @experimental Additive in 6.34.
+   */
+  prerequisite?: {
+    decision: "satisfied" | "violated" | "insufficient_evidence";
+    reasonCode: string;
+    coverage: "complete" | "partial" | "unknown";
+  };
 }
 
 /**
@@ -1076,6 +1086,7 @@ function normalizeFinding(rule: TraceCheckRule, finding: TraceCheckFinding): Tra
     ...(finding.confidence !== undefined ? { confidence: finding.confidence } : {}),
     ...(finding.detector !== undefined ? { detector: finding.detector } : {}),
     ...(finding.action !== undefined ? { action: finding.action } : {}),
+    ...(finding.prerequisite !== undefined ? { prerequisite: { ...finding.prerequisite } } : {}),
   };
 }
 
@@ -3992,6 +4003,8 @@ export {
   type TraceContractStepOrderRelation,
   type TraceContractStepRef,
   type TraceContractStepRules,
+  type TraceContractPrerequisiteRule,
+  type TraceContractPrerequisiteSelector,
   type TraceContractOptions,
   type TraceContractToolRules,
   type ControlStage,

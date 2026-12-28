@@ -388,7 +388,7 @@ Rich TraceContract JSON (6.30+):
 ```
 
 Supported `contract` fields: `run`, `tools` (including `arguments`, `orderRules`,
-`requiredOrder`, `requiredOrderMode`), `steps` (including `orderRelations`),
+`requiredOrder`, `requiredOrderMode`), `steps` (including `orderRelations` and `prerequisite`),
 `llm`, `observations` (including `requireProvenance`), `scope`, `alternatives.anyOf`,
 `controls`, and `retry`. Unknown keys fail closed (exit 2). With `--evidence-on`,
 contract mode writes `contract.resolved.json` and binds digests into check-results.
@@ -417,6 +417,10 @@ fail closed.
   }
 }
 ```
+
+`steps.prerequisite` (6.34+, experimental) checks every start of a protected action.
+See [Trace contracts](./TRACE-CONTRACTS.md#stepsprerequisite-experimental-634) for
+scope, reference matching, reuse, and coverage declarations.
 
 Examples:
 

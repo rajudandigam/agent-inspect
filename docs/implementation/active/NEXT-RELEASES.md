@@ -44,7 +44,7 @@
 35. **M1b** — 6.32.x starter, MCP argument case, offline report — **landed** (#640)
 36. **6.32.1** — offline decision report HTML (#641 → #642 → Publish `52180887325`, 18/18 npm) — **published**
 37. **M2** — 6.33.0 AI SDK and Vitest compatibility matrices (#644 → #645 → Publish `52195152126`, 18/18 npm) — **published**
-38. **M3** — opt-in per-action prerequisite matching — **next**
+38. **M3** — opt-in per-action prerequisite matching — **implemented; pending 6.34.0 release**
 39. **v7** — implementation authorized; 7.0 publication requires the V7 checklist
 
 ## Claim discipline
@@ -70,8 +70,8 @@
 ```text
 LAST_PUBLISHED_RELEASE: 6.33.0
 PENDING_PUBLISH: none
-ACTIVE: behavioral-testing sequence; 6.33.0 published; M3 opt-in per-action prerequisite matching next; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-NEXT: M3 opt-in per-action prerequisite matching; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527)
+ACTIVE: behavioral-testing sequence; 6.33.0 published; M3 opt-in per-action prerequisite matching implemented, pending 6.34.0 release; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+NEXT: Publish 6.34.0 with M3, then V7 migration and release qualification; Indu v3 blocked; Frank acceptance API awaiting decisions (PROPOSED-527)
 V7_IMPLEMENTATION: authorized
 V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
 EVIDENCE_GATE: not approved

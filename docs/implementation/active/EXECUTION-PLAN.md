@@ -12,7 +12,7 @@
 4. **M1b** 6.32.x starter, MCP argument case, and offline report — **landed** (#640)
 5. **6.32.1** offline decision report HTML — **published**
 6. **M2** AI SDK and Vitest compatibility matrices — **published in 6.33.0**
-7. **M3** opt-in per-action prerequisite matching — **next**
+7. **M3** opt-in per-action prerequisite matching — **implemented; pending 6.34.0 release**
 8. Implement the remaining authorized behavioral-testing sequence; 7.0 publication still requires the V7 checklist
 9. Routine maintainer patches, docs, and collaboration continue as usual
 

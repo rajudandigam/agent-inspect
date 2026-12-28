@@ -58,6 +58,17 @@ export interface TraceContractDecision {
     path?: string;
   };
   remediation?: string;
+  /**
+   * Per-action results for the opt-in prerequisite rule.
+   *
+   * @experimental Additive in 6.34.
+   */
+  prerequisiteFindings?: Array<{
+    actionEventId?: string;
+    decision: "satisfied" | "violated" | "insufficient_evidence";
+    reasonCode: string;
+    message: string;
+  }>;
   execution: { status: "pass" | "fail" | "error" | "not_evaluated" };
   policy: {
     status: "valid" | "invalid" | "omitted" | "empty";
@@ -268,7 +279,38 @@ export function decideTraceContract(
     });
   }
 
-  const fail = firstFinding(result);
+  const prerequisiteFindings = result.findings.filter(
+    (finding) => finding.prerequisite !== undefined,
+  );
+  if (prerequisiteFindings.length > 0 && input.input !== undefined) {
+    const trace = input.input.read;
+    const runIds = new Set([
+      ...trace.runs.map((run) => run.runId),
+      ...trace.events.map((event) => event.runId),
+    ]);
+    const eventKeys = new Set(
+      trace.events.map((event) => JSON.stringify([event.runId, event.eventId])),
+    );
+    const mismatched =
+      (result.runId !== undefined && !runIds.has(result.runId)) ||
+      prerequisiteFindings.some((finding) =>
+        finding.evidence.some(
+          (evidence) =>
+            (evidence.runId !== undefined && !runIds.has(evidence.runId)) ||
+            (evidence.eventId !== undefined &&
+              !eventKeys.has(JSON.stringify([evidence.runId, evidence.eventId]))),
+        ),
+      );
+    if (mismatched) {
+      return emptyDecision("not_evaluated", mode, {
+        ...(binding.runId !== undefined ? { runId: binding.runId } : {}),
+        remediation:
+          "Recompute the decision against the exact run, policy revision, and fixture revision.",
+      });
+    }
+  }
+
+  let fail = firstFinding(result);
   const missingRequired = result.findings.filter(
     (finding) =>
       finding.status === "fail" &&
@@ -289,6 +331,40 @@ export function decideTraceContract(
   } else if (fail !== undefined) {
     status = "violated";
   }
+
+  if (prerequisiteFindings.length > 0) {
+    const failures = result.findings.filter((finding) => finding.status === "fail");
+    const proven = failures.find((finding) => {
+      if (finding.prerequisite !== undefined) {
+        return finding.prerequisite.decision === "violated";
+      }
+      // The aggregate alternative failure only summarizes its branch findings.
+      if (finding.ruleId === "contract.alternatives.none-satisfied") return false;
+      return !(
+        finding.ruleId === "outcome.status" &&
+        /unknown|skipped/.test(JSON.stringify(finding.actual ?? ""))
+      );
+    });
+    if (failures.length > 0) {
+      if (proven !== undefined) {
+        status = "violated";
+        fail = proven;
+      } else {
+        status = "insufficient_evidence";
+        fail = failures.find((finding) => finding.prerequisite !== undefined) ?? failures[0];
+      }
+    }
+  }
+  const prerequisiteCoverage = prerequisiteFindings[0]?.prerequisite?.coverage;
+  const derivedCoverage =
+    prerequisiteCoverage !== undefined &&
+    prerequisiteFindings.every(
+      (finding) => finding.prerequisite?.coverage === prerequisiteCoverage,
+    )
+      ? prerequisiteCoverage
+      : prerequisiteFindings.length > 0
+        ? "partial"
+        : "unknown";
 
   const observedFailed = result.findings.some(
     (finding) => finding.ruleId === "outcome.status" && finding.status === "fail",
@@ -312,17 +388,35 @@ export function decideTraceContract(
     selectors: selectorsOf(input.contract),
     requiredFields: requiredFieldsOf(input.contract),
     selectionCount: result.summary.rulesEvaluated,
-    coverage: input.coverage ?? "unknown",
-    missingFields: unique(
-      missingRequired.flatMap((finding) =>
+    coverage: input.coverage ?? derivedCoverage,
+    missingFields: unique([
+      ...missingRequired.flatMap((finding) =>
         Array.isArray(finding.expected) ? finding.expected.map(String) : [],
       ),
-    ),
+      ...prerequisiteFindings.flatMap((finding) => {
+        const path = finding.evidence[0]?.path;
+        return finding.prerequisite?.decision === "insufficient_evidence" && path !== undefined
+          ? [path]
+          : [];
+      }),
+    ]),
+    ...(prerequisiteFindings.length > 0
+      ? {
+          prerequisiteFindings: prerequisiteFindings.map((finding) => ({
+            ...(finding.evidence[0]?.eventId !== undefined
+              ? { actionEventId: finding.evidence[0].eventId }
+              : {}),
+            decision: finding.prerequisite!.decision,
+            reasonCode: finding.prerequisite!.reasonCode,
+            message: redactText(finding.message),
+          })),
+        }
+      : {}),
     ...(fail !== undefined
       ? {
           firstMismatch: {
             ruleId: fail.ruleId,
-            reasonCode: fail.ruleId,
+            reasonCode: fail.prerequisite?.reasonCode ?? fail.ruleId,
             message: redactText(fail.message),
             ...(fail.evidence[0]?.path !== undefined ? { path: fail.evidence[0].path } : {}),
           },
@@ -530,6 +624,19 @@ export function formatTraceContractDecisionReport(
     "<h2>First mismatch</h2>",
     `<p>${escapeHtml(mismatch)}</p>`,
     "</section>",
+    ...(decision.prerequisiteFindings !== undefined
+      ? [
+          '<section id="prerequisites">',
+          "<h2>Prerequisites per action</h2>",
+          "<ul>",
+          ...decision.prerequisiteFindings.map(
+            (finding) =>
+              `<li><strong>${escapeHtml(finding.decision)}</strong> <code>${escapeHtml(finding.reasonCode)}</code>: ${escapeHtml(finding.message)}</li>`,
+          ),
+          "</ul>",
+          "</section>",
+        ]
+      : []),
     `<p>${escapeHtml(decision.remediation ?? "No remediation recorded.")}</p>`,
     "</main>",
     "</body></html>",

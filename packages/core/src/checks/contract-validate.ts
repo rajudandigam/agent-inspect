@@ -9,6 +9,11 @@ import type {
   TraceContractRetryRules,
   TraceContractScope,
 } from "./contract.js";
+import {
+  clonePrerequisiteRule,
+  validatePrerequisiteRule,
+  type TraceContractPrerequisiteRule,
+} from "./prerequisite.js";
 
 /**
  * Stable codes for raw TraceContract declaration validation.
@@ -165,7 +170,7 @@ const CONTRACT_ORDER_RULE_KEYS = new Set([
   "occurrenceMode",
   "requireEndpoints",
 ]);
-const CONTRACT_STEPS_KEYS = new Set(["orderRelations"]);
+const CONTRACT_STEPS_KEYS = new Set(["orderRelations", "prerequisite"]);
 const CONTRACT_STEP_ORDER_RELATION_KEYS = new Set([
   "before",
   "after",
@@ -635,6 +640,14 @@ function parseContractStepsSection(
     out.orderRelations = items.map((item, index) =>
       parseStepOrderRelation(item, `${pathPrefix}.orderRelations[${index}]`),
     );
+  }
+  if (record.prerequisite !== undefined) {
+    const issues = validatePrerequisiteRule(record.prerequisite, `${pathPrefix}.prerequisite`);
+    if (issues.length > 0) {
+      const issue = issues[0]!;
+      throw new TraceContractValidationError(issue.code, issue.message, issue.path);
+    }
+    out.prerequisite = clonePrerequisiteRule(record.prerequisite as TraceContractPrerequisiteRule);
   }
   return out;
 }

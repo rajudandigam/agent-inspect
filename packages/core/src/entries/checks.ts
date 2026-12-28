@@ -81,6 +81,8 @@ export type {
   TraceContractStepOrderRelation,
   TraceContractStepRef,
   TraceContractStepRules,
+  TraceContractPrerequisiteRule,
+  TraceContractPrerequisiteSelector,
   TraceContractToolRules,
   ControlStage,
   ToolArgumentCheck,

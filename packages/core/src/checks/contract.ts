@@ -26,6 +26,17 @@ import {
 } from "./contract-scope.js";
 import { resolveCanonicalToolName } from "./logical-events.js";
 import {
+  clonePrerequisiteRule,
+  createPrerequisiteRule,
+  validatePrerequisiteRule,
+  type TraceContractPrerequisiteRule,
+} from "./prerequisite.js";
+
+export type {
+  TraceContractPrerequisiteRule,
+  TraceContractPrerequisiteSelector,
+} from "./prerequisite.js";
+import {
   evaluateControlRules,
   type TraceContractControlRules,
 } from "./control-rules.js";
@@ -230,6 +241,12 @@ export interface TraceContractStepOrderRelation {
  */
 export interface TraceContractStepRules {
   orderRelations?: TraceContractStepOrderRelation[];
+  /**
+   * Require a successful prerequisite before every start of the selected action.
+   *
+   * @experimental Additive in 6.34.
+   */
+  prerequisite?: TraceContractPrerequisiteRule;
 }
 
 /**
@@ -423,6 +440,9 @@ function cloneBody(body: TraceContractBody): TraceContractBody {
                     after: { ...item.after },
                   })),
                 }
+              : {}),
+            ...(body.steps.prerequisite !== undefined
+              ? { prerequisite: clonePrerequisiteRule(body.steps.prerequisite) }
               : {}),
           },
         }
@@ -904,6 +924,10 @@ function contractToRules(contract: TraceContractBody): TraceCheckRule[] {
     );
   }
 
+  if (contract.steps?.prerequisite !== undefined) {
+    rules.push(createPrerequisiteRule(contract.steps.prerequisite));
+  }
+
   if (contract.observations) {
     const required = contract.observations.required ?? [];
     if (required.length > 0) {
@@ -1311,6 +1335,7 @@ export function defineTraceContract(
     ...validateAlternativesShape(input.alternatives),
     ...validateScopeShape(input.scope),
     ...validateProvenanceShape(input.observations),
+    ...validatePrerequisiteShapes(input),
   ].filter((item) => item.severity === "error");
   if (shapeErrors.length > 0) {
     throw new TypeError(shapeErrors.map((item) => item.message).join(" "));
@@ -1343,6 +1368,29 @@ export function defineTraceContract(
     ...(scope ? { scope } : {}),
     ...(alternatives ? { alternatives } : {}),
   };
+}
+
+function validatePrerequisiteShapes(contract: TraceContractInput): TraceContractLintDiagnostic[] {
+  const diagnostics: TraceContractLintDiagnostic[] = [];
+  const check = (body: TraceContractBody | undefined, prefix: string): void => {
+    const rule = body?.steps?.prerequisite;
+    if (rule === undefined) return;
+    for (const issue of validatePrerequisiteRule(rule, `${prefix}.steps.prerequisite`)) {
+      diagnostics.push({
+        code: "contract.step.prerequisite.invalid",
+        severity: "error",
+        message: issue.message,
+        path: issue.path,
+      });
+    }
+  };
+  check(contract, "contract");
+  if (Array.isArray(contract.alternatives?.anyOf)) {
+    contract.alternatives.anyOf.forEach((branch, index) => {
+      check(branch?.contract, `contract.alternatives.anyOf[${index}].contract`);
+    });
+  }
+  return diagnostics;
 }
 
 function isTraceReadLike(value: unknown): value is TraceReadResult {
@@ -1458,6 +1506,7 @@ export function evaluateTraceContract(
     ...validateAlternativesShape(contract.alternatives),
     ...validateScopeShape(contract.scope),
     ...validateProvenanceShape(contract.observations),
+    ...validatePrerequisiteShapes(contract),
   ].filter((item) => item.severity === "error");
   if (shapeErrors.length > 0) {
     return {
@@ -1643,6 +1692,7 @@ export function lintTraceContract(contract: TraceContract): TraceContractLintDia
     ...validateAlternativesShape(contract.alternatives),
     ...validateScopeShape(contract.scope),
     ...validateProvenanceShape(contract.observations),
+    ...validatePrerequisiteShapes(contract),
   ];
   const branches = contract.alternatives?.anyOf ?? [];
   if (branches.length === 1) {
@@ -1795,6 +1845,12 @@ export function explainTraceContract(contract: TraceContract): string[] {
       )
       .join("; ");
     lines.push(`Base: ${relations.length} steps.orderRelations [${summary}].`);
+  }
+  if (contract.steps?.prerequisite) {
+    const prerequisite = contract.steps.prerequisite;
+    lines.push(
+      `Base: every ${prerequisite.action.kind}:${prerequisite.action.name} start requires successful ${prerequisite.requires.kind}:${prerequisite.requires.name} (${prerequisite.reuse}).`,
+    );
   }
   if (contract.observations?.required?.length) {
     lines.push(`Base: required observations [${contract.observations.required.join(", ")}].`);
