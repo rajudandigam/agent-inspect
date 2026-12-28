@@ -35,6 +35,8 @@ export interface InitPlan {
 const CONFIG_FILE = "agent-inspect.config.ts";
 const TRACE_DIR = ".agent-inspect";
 const GITKEEP = ".agent-inspect/.gitkeep";
+/** Owner-only mode for the trace directory, matching core TRACE_DIR_MODE. */
+const TRACE_DIR_MODE = 0o700;
 
 function normalizeFramework(value: string | undefined): InitFramework {
   const raw = (value ?? "custom").trim();
@@ -407,7 +409,12 @@ async function writePlannedFiles(
       continue;
     }
 
-    await mkdir(path.dirname(abs), { recursive: true });
+    await mkdir(path.dirname(abs), {
+      recursive: true,
+      // The trace directory holds raw local traces; create it owner-only so
+      // `doctor` does not warn about group/other access right after `init`.
+      ...(entry.path === GITKEEP ? { mode: TRACE_DIR_MODE } : {}),
+    });
     const demoPath =
       plan.framework === "custom"
         ? "examples/agent-inspect-demo.mjs"
