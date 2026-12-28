@@ -79,3 +79,4 @@ from any registry version.
 - Trip Workbench integration runbook (application proof): `docs/AGENTINSPECT_WEBMCP.md` in that repository
 - Puppeteer WebMCP guide: https://pptr.dev/guides/webmcp
 - Spec issue #290 closed as application/tooling work — diagnostics belong in tooling, not new spec surface
+- [webmcp-refusal-replay](../webmcp-refusal-replay/): offline check of recorded call counts after a tool refuses an action
