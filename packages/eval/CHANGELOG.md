@@ -1,5 +1,18 @@
 # @agent-inspect/eval
 
+## 7.0.0
+
+### Major Changes
+
+- eb0d47b: Make strict validation the default for declared TraceContract checks, including evaluation and Vitest/Jest matchers. Unknown keys, malformed rules, and empty policies now fail before evaluation. Use `{ strict: false }` as a temporary migration fallback. Trace schemas, readers, writers, and CLI behavior remain compatible.
+
+### Patch Changes
+
+- Updated dependencies [eb0d47b]
+  - agent-inspect@7.0.0
+  - @agent-inspect/guardrails@7.0.0
+  - @agent-inspect/circuit@7.0.0
+
 ## 6.34.0
 
 ### Minor Changes
