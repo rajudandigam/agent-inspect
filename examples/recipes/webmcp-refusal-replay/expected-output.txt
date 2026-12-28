@@ -1,0 +1,20 @@
+baseline-success: smoke exit 0; handler passed; next passed; gate exit 0
+baseline-refused: smoke exit 0; handler passed; next failed; gate exit 1
+  site.expected_next_step: failed; expected 0, observed 1
+baseline-unexpected: smoke exit 0; handler passed; next failed; gate exit 1
+  site.expected_next_step: failed; expected 0, observed 1
+baseline-invalid: smoke exit 0; handler passed; next failed; gate exit 1
+  site.expected_next_step: failed; expected 0, observed 1
+baseline-message: smoke exit 1; handler passed; next passed; gate exit 0
+baseline-mixed: smoke exit 0; handler passed; next passed; gate exit 0
+candidate-success: smoke exit 0; handler passed; next passed; gate exit 0
+candidate-refused: smoke exit 1; handler passed; next passed; gate exit 0
+candidate-unexpected: smoke exit 1; handler passed; next passed; gate exit 0
+candidate-invalid: smoke exit 1; handler passed; next passed; gate exit 0
+candidate-message: smoke exit 1; handler passed; next passed; gate exit 0
+candidate-mixed: smoke exit 0; handler passed; next passed; gate exit 0
+missing-next-counter: smoke exit 1; handler passed; next missing; gate exit 1
+  site.expected_next_step: missing; required counter was not recorded
+missing-handler-counter: smoke exit 1; handler missing; next passed; gate exit 1
+  site.search_handler_count: missing; required counter was not recorded
+Verified 14 replays; both flag orders agree.

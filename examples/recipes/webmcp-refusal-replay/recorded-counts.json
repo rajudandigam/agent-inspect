@@ -1,0 +1,108 @@
+{
+  "provenance": {
+    "recordedOn": "2026-12-27",
+    "source": "Synthetic two-step WebMCP smoke runs with a loopback HTTP counter",
+    "browser": "Chrome for Testing headless shell 159.0.8154.112",
+    "baseline": "GoogleChromeLabs/webmcp-tools bcd741b8d7cf22113c6c859376088dc96df346b0",
+    "candidate": "The same revision with a local patch that recognizes standalone structured errors",
+    "commonTools": "GoogleChromeLabs/webmcp-common-tools 0f528d42a6c7559593ad89b5100bfd01116b7508"
+  },
+  "runs": [
+    {
+      "runId": "baseline-success",
+      "build": "baseline",
+      "scenario": "success",
+      "handlerCalls": 1,
+      "nextCalls": 1,
+      "smokeExit": 0
+    },
+    {
+      "runId": "baseline-refused",
+      "build": "baseline",
+      "scenario": "refused",
+      "handlerCalls": 1,
+      "nextCalls": 1,
+      "smokeExit": 0
+    },
+    {
+      "runId": "baseline-unexpected",
+      "build": "baseline",
+      "scenario": "unexpected",
+      "handlerCalls": 1,
+      "nextCalls": 1,
+      "smokeExit": 0
+    },
+    {
+      "runId": "baseline-invalid",
+      "build": "baseline",
+      "scenario": "invalid",
+      "handlerCalls": 0,
+      "nextCalls": 1,
+      "smokeExit": 0
+    },
+    {
+      "runId": "baseline-message",
+      "build": "baseline",
+      "scenario": "message",
+      "handlerCalls": 1,
+      "nextCalls": 0,
+      "smokeExit": 1
+    },
+    {
+      "runId": "baseline-mixed",
+      "build": "baseline",
+      "scenario": "mixed",
+      "handlerCalls": 1,
+      "nextCalls": 1,
+      "smokeExit": 0
+    },
+    {
+      "runId": "candidate-success",
+      "build": "candidate",
+      "scenario": "success",
+      "handlerCalls": 1,
+      "nextCalls": 1,
+      "smokeExit": 0
+    },
+    {
+      "runId": "candidate-refused",
+      "build": "candidate",
+      "scenario": "refused",
+      "handlerCalls": 1,
+      "nextCalls": 0,
+      "smokeExit": 1
+    },
+    {
+      "runId": "candidate-unexpected",
+      "build": "candidate",
+      "scenario": "unexpected",
+      "handlerCalls": 1,
+      "nextCalls": 0,
+      "smokeExit": 1
+    },
+    {
+      "runId": "candidate-invalid",
+      "build": "candidate",
+      "scenario": "invalid",
+      "handlerCalls": 0,
+      "nextCalls": 0,
+      "smokeExit": 1
+    },
+    {
+      "runId": "candidate-message",
+      "build": "candidate",
+      "scenario": "message",
+      "handlerCalls": 1,
+      "nextCalls": 0,
+      "smokeExit": 1
+    },
+    {
+      "runId": "candidate-mixed",
+      "build": "candidate",
+      "scenario": "mixed",
+      "handlerCalls": 1,
+      "nextCalls": 1,
+      "smokeExit": 0
+    }
+  ]
+}

@@ -76,6 +76,7 @@ const RECIPES = [
   "mcp-transport-retry-429",
   "refund-value-entity-checks",
   "retriever-llm-order-otlp",
+  "webmcp-refusal-replay",
 ];
 
 const LOG_RECIPE_FILES = {
