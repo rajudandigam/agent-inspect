@@ -31,7 +31,8 @@ Do **not** infer untested cells as supported.
 | macOS | Supported intent | Maintainer local Darwin; not GHA matrix | **PARTIAL** |
 | Windows | Supported intent | 2026-09-28 and 2026-10-31 manual native Windows evidence below; not in GHA matrix | **PASS** for the #209 root/subpath and packed MCP real-SDK harness; broader matrix **PARTIAL** |
 | Jest 29 / 30 | Reporters packed | pack smoke Jest reporter import | **PARTIAL** (import smoke, not full Jest version matrix) |
-| Vitest | Reporters packed | pack smoke Vitest reporter import | **PARTIAL** |
+| Vitest | 2.1.9 / 3.2.6 / 3.2.7 / 4.1.12 / 5.1.2 | `pnpm compat:vitest-matrix` on macOS: Node 24.24.0 (all rows), Node 22.22.3 (Vitest 2 and 3), Node 20.19.6 (Vitest 2.1.9) | **PASS** for the executed packed rows; Windows Vitest matrix **UNTESTED** this cut |
+| AI SDK | 6.0.111 / 6.0.210 / 6.0.354 / 7.0.0 / 7.1.20 / 7.1.21 | `pnpm compat:ai-sdk-matrix` on macOS: Node 22.22.3 and 24.24.0 (all rows), Node 20.19.6 (AI SDK 6) | **PASS** for the executed packed rows; Windows AI SDK matrix **UNTESTED** this cut |
 
 ## Dated evidence
 

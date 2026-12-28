@@ -1,13 +1,5 @@
-import { bindTelemetryIntegration } from "ai";
-import type {
-  OnFinishEvent,
-  OnStartEvent,
-  OnStepFinishEvent,
-  OnStepStartEvent,
-  OnToolCallFinishEvent,
-  OnToolCallStartEvent,
-  TelemetryIntegration,
-} from "ai";
+import { createRequire } from "node:module";
+
 import { createAdapterPreviewCapture } from "agent-inspect/advanced";
 import type {
   AdapterCaptureDiagnostics,
@@ -22,7 +14,7 @@ import type {
 import { fileWriter } from "agent-inspect/writers";
 import type { TraceWriter, TraceWriterStats } from "agent-inspect/writers";
 
-import { summarizeAiSdkUsage } from "./usage.js";
+import { summarizeAiSdkUsage, type AiSdkUsage } from "./usage.js";
 
 /**
  * Experimental capture mode for the AI SDK adapter.
@@ -99,17 +91,134 @@ export interface AgentInspectAiSdkDiagnostics {
   capture: AdapterCaptureDiagnostics;
 }
 
-export interface AgentInspectAiSdkIntegration extends TelemetryIntegration {
+type AiSdkModelInfo = {
+  provider?: string;
+  modelId?: string;
+};
+
+type AiSdkToolCall = {
+  toolCallId: string;
+  toolName: string;
+  input?: unknown;
+  dynamic?: boolean;
+  invalid?: boolean;
+  providerExecuted?: boolean;
+  providerMetadata?: unknown;
+  toolMetadata?: unknown;
+  error?: unknown;
+};
+
+type AiSdkStartEvent = {
+  model?: AiSdkModelInfo;
+  provider?: string;
+  modelId?: string;
+  functionId?: string;
+  tools?: unknown;
+  prompt?: unknown;
+  messages?: unknown;
+  metadata?: unknown;
+};
+
+type AiSdkStepStartEvent = {
+  stepNumber: number;
+  model?: AiSdkModelInfo;
+  provider?: string;
+  modelId?: string;
+  functionId?: string;
+  steps?: readonly unknown[];
+  activeTools?: readonly unknown[];
+  tools?: unknown;
+  messages?: unknown;
+  metadata?: unknown;
+};
+
+type AiSdkStepFinishEvent = {
+  stepNumber: number;
+  model?: AiSdkModelInfo;
+  provider?: string;
+  modelId?: string;
+  functionId?: string;
+  finishReason?: unknown;
+  warnings?: readonly unknown[];
+  content?: readonly unknown[];
+  toolCalls?: readonly unknown[];
+  toolResults?: readonly unknown[];
+  response?: { id?: string; modelId?: string; timestamp?: Date };
+  metadata?: unknown;
+  text?: string;
+  reasoning?: readonly unknown[];
+  files?: readonly unknown[];
+  sources?: readonly unknown[];
+  usage?: unknown;
+};
+
+type AiSdkToolStartEvent = {
+  stepNumber?: number;
+  model?: AiSdkModelInfo;
+  functionId?: string;
+  toolCall: AiSdkToolCall;
+  messages?: unknown;
+  metadata?: unknown;
+};
+
+type AiSdkToolFinishEvent = AiSdkToolStartEvent & {
+  durationMs?: number;
+  success?: boolean;
+  output?: unknown;
+  error?: unknown;
+  toolOutput?: { type?: string; output?: unknown; error?: unknown };
+  toolExecutionMs?: number;
+};
+
+type AiSdkFinishEvent = {
+  model?: AiSdkModelInfo;
+  provider?: string;
+  modelId?: string;
+  functionId?: string;
+  finishReason?: unknown;
+  steps?: readonly unknown[];
+  warnings?: readonly unknown[];
+  toolCalls?: readonly unknown[];
+  toolResults?: readonly unknown[];
+  metadata?: unknown;
+  text?: string;
+  content?: readonly unknown[];
+  reasoning?: readonly unknown[];
+  files?: readonly unknown[];
+  sources?: readonly unknown[];
+  usage?: unknown;
+  totalUsage?: unknown;
+};
+
+type AiSdkAbortEvent = {
+  callId?: string;
+  steps?: readonly unknown[];
+  reason?: unknown;
+};
+
+/** AI SDK 7 sends several operation types through the same telemetry callbacks. */
+type AiSdkV7FinishEvent = Omit<AiSdkFinishEvent, "reasoning"> & {
+  reasoning?: readonly unknown[] | string;
+};
+
+export interface AgentInspectAiSdkIntegration {
+  onStart?(event: AiSdkStartEvent): PromiseLike<void> | void;
+  onStepStart?(event: AiSdkStepStartEvent): PromiseLike<void> | void;
+  onStepFinish?(event: AiSdkStepFinishEvent): PromiseLike<void> | void;
+  onStepEnd?(event: AiSdkStepFinishEvent): PromiseLike<void> | void;
+  onToolCallStart?(event: AiSdkToolStartEvent): PromiseLike<void> | void;
+  onToolCallFinish?(event: AiSdkToolFinishEvent): PromiseLike<void> | void;
+  onToolExecutionStart?(event: AiSdkToolStartEvent): PromiseLike<void> | void;
+  onToolExecutionEnd?(event: AiSdkToolFinishEvent): PromiseLike<void> | void;
+  onFinish?(event: AiSdkFinishEvent): PromiseLike<void> | void;
+  onEnd?(event: AiSdkV7FinishEvent): PromiseLike<void> | void;
+  onAbort?(event: AiSdkAbortEvent): PromiseLike<void> | void;
+  onError?(event: unknown): PromiseLike<void> | void;
   getDiagnostics(): AgentInspectAiSdkDiagnostics;
   getWriterStats(): TraceWriterStats | undefined;
   flush(): Promise<void>;
   close(): Promise<void>;
 }
-
-type AiSdkModelInfo = {
-  provider?: string;
-  modelId?: string;
-};
 
 interface ActiveStep {
   eventId: string;
@@ -224,6 +333,31 @@ function summarizeModel(model: AiSdkModelInfo | undefined): Record<string, unkno
   };
 }
 
+function modelFrom(event: {
+  model?: AiSdkModelInfo;
+  provider?: string;
+  modelId?: string;
+}): AiSdkModelInfo | undefined {
+  if (event.model?.provider || event.model?.modelId) return event.model;
+  if (event.provider || event.modelId) {
+    return { provider: event.provider, modelId: event.modelId };
+  }
+  return event.model;
+}
+
+function arrayLength(value: unknown): number {
+  return Array.isArray(value) ? value.length : 0;
+}
+
+function textLength(value: unknown): number {
+  return typeof value === "string" ? value.length : 0;
+}
+
+function usageFrom(value: unknown): AiSdkUsage | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  return value as AiSdkUsage;
+}
+
 function summarizeFinishReason(
   finishReason: unknown,
 ): { finishReason?: string; rawFinishReason?: string } {
@@ -285,12 +419,13 @@ class AgentInspectAiSdkTelemetryIntegration {
    * therefore cannot be multiplexed safely — abandon and terminalize instead.
    */
   private async terminalizeActiveRun(
-    reason: "abandoned-overlap" | "abandoned-close",
+    reason: "abandoned-overlap" | "abandoned-close" | "aborted" | "error",
   ): Promise<void> {
     const run = this.activeRun;
     if (!run) return;
     const endedAt = nowIso();
-    const status = reason === "abandoned-overlap" ? "error" : "unknown";
+    const status =
+      reason === "abandoned-close" ? "unknown" : "error";
 
     for (const tool of run.tools.values()) {
       await this.write({
@@ -363,7 +498,7 @@ class AgentInspectAiSdkTelemetryIntegration {
     this.activeRun = undefined;
   }
 
-  async onStart(event: OnStartEvent): Promise<void> {
+  async onStart(event: AiSdkStartEvent): Promise<void> {
     await this.handleLifecycle("onStart", async () => {
       if (this.activeRun || this.suspendedReason) {
         if (this.activeRun) {
@@ -378,10 +513,11 @@ class AgentInspectAiSdkTelemetryIntegration {
       const startedAt = nowIso();
       const runId = createId("ai_sdk_run");
       const eventId = createId("event");
+      const model = modelFrom(event);
       const name =
         this.options.runName ??
         event.functionId ??
-        event.model.modelId ??
+        model?.modelId ??
         "ai-sdk-generation";
 
       this.activeRun = {
@@ -389,7 +525,7 @@ class AgentInspectAiSdkTelemetryIntegration {
         eventId,
         name,
         startedAt,
-        model: event.model,
+        model,
         steps: new Map(),
         tools: new Map(),
       };
@@ -407,7 +543,7 @@ class AgentInspectAiSdkTelemetryIntegration {
         source: AI_SDK_SOURCE,
         attributes: {
           legacyEvent: "run_started",
-          ...summarizeModel(event.model),
+          ...summarizeModel(model),
           functionId: event.functionId,
           capture: this.effectiveCapture,
           requestedCapture:
@@ -437,7 +573,7 @@ class AgentInspectAiSdkTelemetryIntegration {
     });
   }
 
-  async onStepStart(event: OnStepStartEvent): Promise<void> {
+  async onStepStart(event: AiSdkStepStartEvent): Promise<void> {
     await this.handleLifecycle("onStepStart", async () => {
       const run = this.getActiveRun("onStepStart");
       if (!run) return;
@@ -464,13 +600,13 @@ class AgentInspectAiSdkTelemetryIntegration {
         attributes: {
           legacyEvent: "step_started",
           stepId: stepEventId,
-          ...summarizeModel(event.model),
+          ...summarizeModel(modelFrom(event) ?? run.model),
           functionId: event.functionId,
           stepNumber: event.stepNumber,
-          priorStepCount: event.steps.length,
+          priorStepCount: arrayLength(event.steps),
           activeToolCount: event.activeTools?.length,
           toolCount: countRecordKeys(event.tools),
-          messageCount: event.messages.length,
+          messageCount: arrayLength(event.messages),
           metadataKeyCount: countRecordKeys(event.metadata),
           ...this.previewAttributes({ input: event.messages }),
         },
@@ -478,7 +614,7 @@ class AgentInspectAiSdkTelemetryIntegration {
     });
   }
 
-  async onStepFinish(event: OnStepFinishEvent): Promise<void> {
+  async onStepFinish(event: AiSdkStepFinishEvent): Promise<void> {
     await this.handleLifecycle("onStepFinish", async () => {
       const run = this.getActiveRun("onStepFinish");
       if (!run) return;
@@ -508,27 +644,27 @@ class AgentInspectAiSdkTelemetryIntegration {
         attributes: {
           legacyEvent: "step_completed",
           stepId: activeStep.eventId,
-          ...summarizeModel(event.model),
+          ...summarizeModel(modelFrom(event) ?? run.model),
           functionId: event.functionId,
           stepNumber: event.stepNumber,
           ...summarizeFinishReason(event.finishReason),
           warningCount: event.warnings?.length ?? 0,
-          contentPartCount: event.content.length,
-          toolCallCount: event.toolCalls.length,
-          toolResultCount: event.toolResults.length,
-          responseId: event.response.id,
-          responseModelId: event.response.modelId,
-          responseTimestamp: event.response.timestamp?.toISOString(),
+          contentPartCount: arrayLength(event.content),
+          toolCallCount: arrayLength(event.toolCalls),
+          toolResultCount: arrayLength(event.toolResults),
+          responseId: event.response?.id,
+          responseModelId: event.response?.modelId,
+          responseTimestamp: event.response?.timestamp?.toISOString(),
           metadataKeyCount: countRecordKeys(event.metadata),
           ...this.previewAttributes({ output: event.text }),
         },
-        tokenUsage: summarizeAiSdkUsage(event.usage),
+        tokenUsage: summarizeAiSdkUsage(usageFrom(event.usage)),
         outputSummary: {
-          contentPartCount: event.content.length,
-          textLength: event.text.length,
-          reasoningPartCount: event.reasoning.length,
-          fileCount: event.files.length,
-          sourceCount: event.sources.length,
+          contentPartCount: arrayLength(event.content),
+          textLength: textLength(event.text),
+          reasoningPartCount: arrayLength(event.reasoning),
+          fileCount: arrayLength(event.files),
+          sourceCount: arrayLength(event.sources),
         },
       });
       // Drop finished steps so overlap/close terminalization only touches open rows.
@@ -536,7 +672,11 @@ class AgentInspectAiSdkTelemetryIntegration {
     });
   }
 
-  async onToolCallStart(event: OnToolCallStartEvent): Promise<void> {
+  async onStepEnd(event: AiSdkStepFinishEvent): Promise<void> {
+    await this.onStepFinish(event);
+  }
+
+  async onToolCallStart(event: AiSdkToolStartEvent): Promise<void> {
     await this.handleLifecycle("onToolCallStart", async () => {
       const run = this.getActiveRun("onToolCallStart");
       if (!run) return;
@@ -572,7 +712,7 @@ class AgentInspectAiSdkTelemetryIntegration {
         attributes: {
           legacyEvent: "step_started",
           stepId: eventId,
-          ...summarizeModel(event.model),
+          ...summarizeModel(event.model ?? run.model),
           functionId: event.functionId,
           stepNumber: event.stepNumber,
           toolCallId: toolCall.toolCallId,
@@ -580,7 +720,7 @@ class AgentInspectAiSdkTelemetryIntegration {
           dynamic: toolCall.dynamic === true,
           invalid: toolCall.invalid === true,
           providerExecuted: toolCall.providerExecuted === true,
-          messageCount: event.messages.length,
+          messageCount: arrayLength(event.messages),
           metadataKeyCount: countRecordKeys(event.metadata),
           providerMetadataKeyCount: countRecordKeys(toolCall.providerMetadata),
           toolMetadataKeyCount: countRecordKeys(toolCall.toolMetadata),
@@ -592,7 +732,11 @@ class AgentInspectAiSdkTelemetryIntegration {
     });
   }
 
-  async onToolCallFinish(event: OnToolCallFinishEvent): Promise<void> {
+  async onToolExecutionStart(event: AiSdkToolStartEvent): Promise<void> {
+    await this.onToolCallStart(event);
+  }
+
+  async onToolCallFinish(event: AiSdkToolFinishEvent): Promise<void> {
     await this.handleLifecycle("onToolCallFinish", async () => {
       const run = this.getActiveRun("onToolCallFinish");
       if (!run) return;
@@ -606,6 +750,12 @@ class AgentInspectAiSdkTelemetryIntegration {
         return;
       }
 
+      const success =
+        event.success === true || event.toolOutput?.type === "tool-result";
+      const output = event.output ?? event.toolOutput?.output;
+      const error = event.error ?? event.toolOutput?.error;
+      const duration = event.durationMs ?? event.toolExecutionMs;
+
       await this.write({
         schemaVersion: "0.2",
         eventId: activeTool.eventId,
@@ -613,17 +763,17 @@ class AgentInspectAiSdkTelemetryIntegration {
         parentId: activeTool.parentId,
         kind: "TOOL",
         name: activeTool.toolName,
-        status: event.success ? "ok" : "error",
+        status: success ? "ok" : "error",
         timestamp: endedAt,
         startedAt: activeTool.startedAt,
         endedAt,
-        durationMs: event.durationMs,
+        durationMs: duration,
         confidence: "explicit",
         source: AI_SDK_SOURCE,
         attributes: {
           legacyEvent: "step_completed",
           stepId: activeTool.eventId,
-          ...summarizeModel(event.model),
+          ...summarizeModel(event.model ?? run.model),
           functionId: event.functionId,
           stepNumber: event.stepNumber,
           toolCallId: toolCall.toolCallId,
@@ -631,24 +781,28 @@ class AgentInspectAiSdkTelemetryIntegration {
           dynamic: toolCall.dynamic === true,
           invalid: toolCall.invalid === true,
           providerExecuted: toolCall.providerExecuted === true,
-          messageCount: event.messages.length,
+          messageCount: arrayLength(event.messages),
           metadataKeyCount: countRecordKeys(event.metadata),
           providerMetadataKeyCount: countRecordKeys(toolCall.providerMetadata),
           toolMetadataKeyCount: countRecordKeys(toolCall.toolMetadata),
           ...this.previewAttributes({
             input: toolCall.input,
-            ...(event.success ? { output: event.output } : {}),
+            ...(success ? { output } : {}),
           }),
         },
-        outputSummary: event.success ? summarizeUnknown(event.output) : undefined,
-        error: event.success ? undefined : summarizeError(event.error),
+        outputSummary: success ? summarizeUnknown(output) : undefined,
+        error: success ? undefined : summarizeError(error),
       });
       // Drop finished tools so overlap/close terminalization only touches open rows.
       run.tools.delete(toolCall.toolCallId);
     });
   }
 
-  async onFinish(event: OnFinishEvent): Promise<void> {
+  async onToolExecutionEnd(event: AiSdkToolFinishEvent): Promise<void> {
+    await this.onToolCallFinish(event);
+  }
+
+  async onFinish(event: AiSdkFinishEvent): Promise<void> {
     await this.handleLifecycle("onFinish", async () => {
       if (this.suspendedReason) {
         this.suspendedReason = undefined;
@@ -673,27 +827,54 @@ class AgentInspectAiSdkTelemetryIntegration {
         source: AI_SDK_SOURCE,
         attributes: {
           legacyEvent: "run_completed",
-          ...summarizeModel(event.model ?? run.model),
+          ...summarizeModel(modelFrom(event) ?? run.model),
           functionId: event.functionId,
           ...summarizeFinishReason(event.finishReason),
-          stepCount: event.steps.length,
+          stepCount: arrayLength(event.steps),
           warningCount: event.warnings?.length ?? 0,
-          toolCallCount: event.toolCalls.length,
-          toolResultCount: event.toolResults.length,
+          toolCallCount: arrayLength(event.toolCalls),
+          toolResultCount: arrayLength(event.toolResults),
           metadataKeyCount: countRecordKeys(event.metadata),
           ...this.previewAttributes({ output: event.text }),
         },
-        tokenUsage: summarizeAiSdkUsage(event.totalUsage),
+        tokenUsage: summarizeAiSdkUsage(usageFrom(event.totalUsage ?? event.usage)),
         outputSummary: {
-          contentPartCount: event.content.length,
-          textLength: event.text.length,
-          reasoningPartCount: event.reasoning.length,
-          fileCount: event.files.length,
-          sourceCount: event.sources.length,
+          contentPartCount: arrayLength(event.content),
+          textLength: textLength(event.text),
+          reasoningPartCount: arrayLength(event.reasoning),
+          fileCount: arrayLength(event.files),
+          sourceCount: arrayLength(event.sources),
         },
       });
 
       this.activeRun = undefined;
+    });
+  }
+
+  async onEnd(event: AiSdkV7FinishEvent): Promise<void> {
+    await this.onFinish({
+      ...event,
+      reasoning: typeof event.reasoning === "string" ? [event.reasoning] : event.reasoning,
+    });
+  }
+
+  async onAbort(_event: AiSdkAbortEvent): Promise<void> {
+    await this.handleLifecycle("onAbort", async () => {
+      if (this.suspendedReason) {
+        this.suspendedReason = undefined;
+        return;
+      }
+      await this.terminalizeActiveRun("aborted");
+    });
+  }
+
+  async onError(_event: unknown): Promise<void> {
+    await this.handleLifecycle("onError", async () => {
+      if (this.suspendedReason) {
+        this.suspendedReason = undefined;
+        return;
+      }
+      await this.terminalizeActiveRun("error");
     });
   }
 
@@ -790,15 +971,58 @@ class AgentInspectAiSdkTelemetryIntegration {
  * bounded, redacted preview attributes. Keep AI SDK telemetry configured with
  * `recordInputs: false` and `recordOutputs: false`.
  */
+function detectAiSdkGeneration(): "v6" | "v7" {
+  try {
+    const require = createRequire(import.meta.url);
+    try {
+      const pkg = require("ai/package.json") as { version?: string };
+      const major = Number.parseInt(String(pkg.version ?? "").split(".")[0] ?? "0", 10);
+      if (Number.isFinite(major) && major > 0) {
+        return major >= 7 ? "v7" : "v6";
+      }
+    } catch {
+      // Some installs may hide package.json; fall through to export detection.
+    }
+    const ai = require("ai") as { bindTelemetryIntegration?: unknown };
+    // AI SDK 7 removed bindTelemetryIntegration; keep 6.x callback names otherwise.
+    return typeof ai.bindTelemetryIntegration === "function" ? "v6" : "v7";
+  } catch {
+    return "v6";
+  }
+}
+
 export function agentInspect(
   options: AgentInspectAiSdkOptions = {},
 ): AgentInspectAiSdkIntegration {
   const integration = new AgentInspectAiSdkTelemetryIntegration(options);
-  return {
-    ...bindTelemetryIntegration(integration),
+  const helpers = {
     getDiagnostics: () => integration.getDiagnostics(),
     getWriterStats: () => integration.getWriterStats(),
     flush: () => integration.flush(),
     close: () => integration.close(),
+  };
+
+  if (detectAiSdkGeneration() === "v7") {
+    return {
+      onStart: integration.onStart.bind(integration),
+      onStepStart: integration.onStepStart.bind(integration),
+      onStepEnd: integration.onStepEnd.bind(integration),
+      onToolExecutionStart: integration.onToolExecutionStart.bind(integration),
+      onToolExecutionEnd: integration.onToolExecutionEnd.bind(integration),
+      onEnd: integration.onEnd.bind(integration),
+      onAbort: integration.onAbort.bind(integration),
+      onError: integration.onError.bind(integration),
+      ...helpers,
+    };
+  }
+
+  return {
+    onStart: integration.onStart.bind(integration),
+    onStepStart: integration.onStepStart.bind(integration),
+    onToolCallStart: integration.onToolCallStart.bind(integration),
+    onToolCallFinish: integration.onToolCallFinish.bind(integration),
+    onStepFinish: integration.onStepFinish.bind(integration),
+    onFinish: integration.onFinish.bind(integration),
+    ...helpers,
   };
 }

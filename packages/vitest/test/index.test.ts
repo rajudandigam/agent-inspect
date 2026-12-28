@@ -219,4 +219,118 @@ describe("@agent-inspect/vitest reporter", () => {
     expect(summary).toContain("Passing test artifacts retained: 1");
     expect(summary).not.toContain("/tmp/nested.jsonl");
   });
+
+  it("reads callable Vitest result and meta shapes", async () => {
+    const dir = await makeTmpDir();
+    const artifactDir = path.join(dir, "artifacts");
+    const reporter = createAgentInspectVitestReporter({
+      artifactDir,
+      resolveTrace: () => ({
+        artifactLabel: "callable-fail",
+        runId: "run-callable",
+        tracePath: path.join(dir, "callable.jsonl"),
+      }),
+    });
+
+    await reporter.onTestCaseResult({
+      id: "callable-fail",
+      name: "callable fail",
+      fullName: "suite > callable fail",
+      result: () => ({ state: "failed", retryCount: 1 }),
+      meta: () => ({}),
+      module: { moduleId: path.join(dir, "callable.test.ts") },
+    });
+
+    const artifacts = reporter.getArtifacts();
+    expect(artifacts).toHaveLength(1);
+    const summary = await readFile(artifacts[0]!.summaryPath, "utf-8");
+    expect(summary).toContain("callable fail");
+    expect(summary).toContain("Attempt: 2");
+    expect(summary).toContain("callable.test.ts");
+    expect(summary).toContain("run-callable");
+  });
+
+  it("collects Vitest 4/5 test modules from onTestRunEnd", async () => {
+    const artifactDir = path.join(await makeTmpDir(), "artifacts");
+    const reporter = createAgentInspectVitestReporter({
+      artifactDir,
+      resolveTrace: (test) => {
+        const name =
+          typeof test === "object" && test !== null && "name" in test
+            ? String(test.name)
+            : "";
+        return name === "run-end fail"
+          ? { artifactLabel: "run-end-fail", runId: "run-end" }
+          : undefined;
+      },
+    });
+
+    await reporter.onTestRunEnd([
+      {
+        type: "module",
+        moduleId: "/tmp/run-end.test.ts",
+        children: [
+          {
+            id: "run-end-fail",
+            name: "run-end fail",
+            result: () => ({ state: "failed", retryCount: 0 }),
+          },
+        ],
+      },
+    ]);
+
+    expect(reporter.getArtifacts()).toHaveLength(1);
+    expect(reporter.getArtifacts()[0]?.status).toBe("failed");
+  });
+  it("binds Vitest methods and reads retry metadata from diagnostics", async () => {
+    const dir = await makeTmpDir();
+    const reporter = createAgentInspectVitestReporter({
+      artifactDir: path.join(dir, "artifacts"),
+    });
+    const module: Record<string, unknown> = { moduleId: path.join(dir, "bound.test.ts") };
+    const testCase = {
+      id: "bound",
+      name: "bound methods",
+      module,
+      result() {
+        return { state: "failed" };
+      },
+      meta() {
+        return {
+          agentInspect: { artifactLabel: this.id, runId: "run-bound" },
+        };
+      },
+      diagnostic() {
+        return { retryCount: this.id === "bound" ? 2 : 0 };
+      },
+    };
+    module.suite = testCase;
+
+    await reporter.onTestCaseResult(testCase);
+    await reporter.onTestRunEnd([testCase]);
+
+    const artifacts = reporter.getArtifacts();
+    expect(artifacts).toHaveLength(1);
+    const summary = await readFile(artifacts[0]!.summaryPath, "utf-8");
+    expect(summary).toContain("Attempt: 3");
+    expect(summary).toContain("run-bound");
+    expect(summary).toContain("bound.test.ts");
+  });
+
+  it("terminates when test file parent references form a cycle", async () => {
+    const dir = await makeTmpDir();
+    const reporter = createAgentInspectVitestReporter({
+      artifactDir: path.join(dir, "artifacts"),
+    });
+    const testCase: Record<string, unknown> = {
+      id: "cycle",
+      name: "cycle",
+      result: { state: "failed" },
+      meta: { agentInspect: { runId: "run-cycle" } },
+    };
+    testCase.suite = testCase;
+
+    await reporter.onTestCaseResult(testCase);
+    expect(reporter.getArtifacts()).toHaveLength(1);
+  });
 });

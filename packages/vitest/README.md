@@ -22,7 +22,7 @@ Vitest reporter for local AgentInspect failure artifacts, plus **experimental** 
 npm install agent-inspect @agent-inspect/vitest vitest
 ```
 
-**Peer:** `vitest@^2.1.0 || ^3.2.6` (Vitest 2 remains supported for consumers; the monorepo test runner uses Vitest ≥3.2.6)
+**Peer:** `vitest@^2.1.0 || ^3.2.6 || ^4.1.12 || ^5.1.2`. Qualified rows: `2.1.9`, `3.2.6`, `3.2.7`, `4.1.12`, and `5.1.2`. Vitest 5 requires Node `>=22.12`. Vitest 4 currently installs with npm 11; npm 10.9.8 can crash while resolving Vitest 4 optional browser peers. The monorepo test runner stays on Vitest 3.2.x.
 
 ## Reporter example
 

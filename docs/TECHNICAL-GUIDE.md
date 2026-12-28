@@ -297,7 +297,7 @@ Built-in check rules include (non-exhaustive): run status/duration, max step dur
 
 ### 8.1 AI SDK (`@agent-inspect/ai-sdk`)
 
-- Explicit `experimental_telemetry.integrations` wiring — no monkey-patching  
+- Explicit AI SDK telemetry `integrations` wiring — no monkey-patching
 - **Required:** `recordInputs: false`, `recordOutputs: false` on AI SDK calls  
 - Metadata-only: model, timing, token counts, tool names — not raw prompts/outputs  
 - Guide: [AI-SDK-ADOPTION.md](./AI-SDK-ADOPTION.md)

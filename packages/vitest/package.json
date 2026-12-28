@@ -39,7 +39,7 @@
     "test": "vitest run -c ../../vitest.config.ts"
   },
   "peerDependencies": {
-    "vitest": "^2.1.0 || ^3.2.6"
+    "vitest": "^2.1.0 || ^3.2.6 || ^4.1.12 || ^5.1.2"
   },
   "dependencies": {
     "agent-inspect": "workspace:*"

@@ -109,7 +109,7 @@ const telemetry = {
   integrations: [agentInspect({ traceDir: "./.agent-inspect", capture: "metadata-only" })],
 };
 
-// Next.js route or local handler
+// Next.js route or local handler. AI SDK 7 uses `telemetry` instead of `experimental_telemetry`.
 await generateText({ model, prompt, experimental_telemetry: telemetry });
 
 // Streaming

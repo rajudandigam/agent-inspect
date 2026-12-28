@@ -11,7 +11,7 @@
 3. **6.32.0** opt-in strict contract validation — **published**
 4. **M1b** 6.32.x starter, MCP argument case, and offline report — **landed** (#640)
 5. **6.32.1** offline decision report HTML — **published**
-6. **M2** AI SDK and Vitest compatibility matrices — **next**
+6. **M2** AI SDK and Vitest compatibility matrices — **implemented; pending 6.33.0 release**
 7. Implement the remaining authorized behavioral-testing sequence; 7.0 publication still requires the V7 checklist
 8. Routine maintainer patches, docs, and collaboration continue as usual
 
