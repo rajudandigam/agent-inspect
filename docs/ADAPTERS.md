@@ -447,6 +447,8 @@ A future Nest helper remains demand-gated and must be narrower than a framework 
 
 ## MCP client telemetry (`@agent-inspect/mcp`)
 
+In the [Tenet UI MCP case study](./case-studies/tenet-ui-mcp.md), Apurv Khare used `metadata.arguments` to check which component Claude requested before writing a file.
+
 **Status:** experimental optional package — v2.4.0 train.
 
 `@agent-inspect/mcp` traces **MCP client** `tools/list` and `tools/call` as local AgentInspect tool steps. It records server identity (name + URL hash), tool name, bounded argument/result summaries, duration, errors, and optional session metadata (`sessionId`, `toolCallId`, `mcpToolCallId`).

@@ -3,6 +3,8 @@
 > Operational pointer only. Git state, package manifests, tests, npm, tags, GitHub releases, and CI are authoritative.
 >
 > **Canonical roadmap:** [ROADMAP.md](./ROADMAP.md)
+>
+> Tenet UI MCP case study at `/docs/case-studies/tenet-ui-mcp/` is verified for landing on `main`. YAML versions and 7.0.2 publication state stay unchanged. Website deploy after merge; no npm patch.
 
 ```yaml
 baselineVersion: "7.0.2"

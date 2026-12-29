@@ -26,6 +26,8 @@ worktreeIgnoreOnly:
 
 Published **7.0.2** ships the key-based local redaction README guidance and the offline Python OTLP recipe. **7.0.1** remains the 7.0.x stabilization patch. **7.0.0** remains the strict declared-check default with the [migration guide](../TRACE-CONTRACTS.md#migrating-from-6x-to-70). See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
 
+Tenet UI MCP case study at `/docs/case-studies/tenet-ui-mcp/` is ready to land on `main`. Docs index, MCP integrations, website nav/search/sitemap, and Markdown sync were verified locally. This is a website/docs change: deploy the site after merge. Do not cut an npm patch or Changeset for it.
+
 ## Completed
 
 | Chunk | Release | Notes |

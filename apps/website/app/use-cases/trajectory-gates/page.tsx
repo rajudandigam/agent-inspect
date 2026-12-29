@@ -29,6 +29,17 @@ export default function TrajectoryGatesPage() {
             On failure, <code className="text-sm">--evidence-on fail</code> writes a local
             Evidence v2 package your CI provider can upload as an ordinary artifact.
           </p>
+          <p>
+            In Apurv Khare’s{" "}
+            <HardLink
+              className="text-accent underline-offset-4 hover:underline"
+              href="/docs/case-studies/tenet-ui-mcp/"
+            >
+              Tenet UI MCP case study
+            </HardLink>
+            , a status pill passed its code audit. The trace showed three lookups for{" "}
+            <code>Badge</code> and none for <code>Tag</code>.
+          </p>
         </div>
         <p className="mt-12 text-sm">
           <HardLink className="text-accent underline-offset-4 hover:underline" href="/case-study/langgraph">
