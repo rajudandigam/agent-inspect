@@ -4,9 +4,9 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 7.0.1; behavioral-testing sequence complete; 7.0.x stabilization; Task D review-only"
-currentChunk: "7.0.x stabilization"
-nextAction: "Maintain 7.0.x with proven regression fixes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
+trainStatus: "Published 7.0.1; README redaction guidance and Python OTLP recipe landed (#670–#671); 7.0.2 patch next; Task D review-only"
+currentChunk: "7.0.2 — publish remaining 7.0.x docs and recipe"
+nextAction: "Publish 7.0.2 so standalone installs get the key-based local redaction README guidance; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
 activePlan: docs/implementation/active/NEXT-RELEASES.md
 sequenceDecision: docs/implementation/active/V7-SEQUENCE-DECISION.md
@@ -24,7 +24,7 @@ worktreeIgnoreOnly:
 
 ## Note
 
-Published **7.0.1** ships the 7.0.x stabilization from #656–#666. **7.0.0** remains the strict declared-check default with the [migration guide](../TRACE-CONTRACTS.md#migrating-from-6x-to-70). See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
+Published **7.0.1** ships the 7.0.x stabilization from #656–#666. README redaction guidance and the Python OTLP recipe landed in #670–#671; 7.0.2 publishes that patch. **7.0.0** remains the strict declared-check default with the [migration guide](../TRACE-CONTRACTS.md#migrating-from-6x-to-70). See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
 
 ## Completed
 
@@ -66,6 +66,7 @@ Published **7.0.1** ships the 7.0.x stabilization from #656–#666. **7.0.0** re
 | V7 strict defaults and migration | **7.0.0** | Strict declared-check defaults, migration, and rollback; #650 → #651 → #652 → Publish `52229843944` (18/18 npm) |
 | 7.0.x stabilization | main | Contract flags, eval options, adapter status/usage, CLI outcomes, retrieval observations, quiet disabled tracing, starter tool, adapter characterization, SkillCI recipe; #656–#666 |
 | 7.0.1 stabilization patch | **7.0.1** | #667 → #668 → Publish `52476396412` (18/18 npm) |
+| 7.0.x remaining docs and recipe | main | Key-based local redaction README guidance and offline Python OTLP recipe; #670–#671 |
 
 ## Residual queue
 
@@ -77,4 +78,4 @@ Published **7.0.1** ships the 7.0.x stabilization from #656–#666. **7.0.0** re
 | #513 | draft parked (historical evidence URLs) |
 | #571 | 0B landed contributor-guide reconcile; leave the issue open pending maintainer close |
 | Partner #484 / #437 / #450 | open (#437 C/D/E fixtures landed; field decisions remain) |
-| 6.32 / v7 | **7.0.1 published**; behavioral-testing sequence complete — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |
+| 6.32 / v7 | **7.0.1 published**; 7.0.2 patch next — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |
