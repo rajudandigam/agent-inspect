@@ -1,5 +1,11 @@
 # @agent-inspect/redact
 
+## 7.0.1
+
+### Patch Changes
+
+- 76a90ed: Ship 7.0.1 stabilization: reject dropped CLI contract flags and ignored evalRun rules, record AI SDK error finishes and OpenAI Responses usage, close unfinished OpenAI Agents work as unknown, show failed observed outcomes in the CLI, require named retrieval observations, keep disabled tracing quiet, record the default nested lookup tool, characterize adapter recovery, and add the offline SkillCI routing recipe.
+
 ## 7.0.0
 
 ### Major Changes

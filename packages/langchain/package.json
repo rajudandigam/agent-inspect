@@ -1,6 +1,6 @@
 {
   "name": "@agent-inspect/langchain",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "license": "MIT",
   "type": "module",
   "private": false,

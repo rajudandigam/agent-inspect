@@ -1,6 +1,6 @@
 {
   "name": "@agent-inspect/mcp-server",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "license": "MIT",
   "type": "module",
   "description": "Read-only MCP server for local AgentInspect TraceFacts, causal failure, and Evidence tools",

@@ -3,7 +3,7 @@
  * Keep in sync with docs/product/PUBLIC-PRODUCT-FACTS.json and root package.json.
  */
 export const product = {
-  version: "7.0.0",
+  version: "7.0.1",
   publicPackageCount: 18,
   releaseStatus: "Actively maintained · schema 1.0 · Node.js 20+ · MIT",
   v7Scheduled: false,
