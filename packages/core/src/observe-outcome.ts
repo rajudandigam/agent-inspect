@@ -1,5 +1,6 @@
 import {
   getCurrentContext,
+  inDisabledBoundary,
   getParentStepId,
   getTraceSafetyFromContext,
 } from "./context.js";
@@ -22,7 +23,7 @@ async function safeWrite(label: string, op: () => Promise<void>): Promise<void> 
 
 /**
  * Records an observed real-world outcome inside an active `inspectRun` context.
- * Outside a run, logs a warning and returns without throwing.
+ * Outside a run, warns unless tracing was disabled by the enclosing run boundary.
  */
 export async function observeOutcome(
   name: string,
@@ -30,7 +31,9 @@ export async function observeOutcome(
 ): Promise<void> {
   const context = getCurrentContext();
   if (!context) {
-    warn("observeOutcome() called outside inspectRun(); skipping");
+    if (!inDisabledBoundary()) {
+      warn("observeOutcome() called outside inspectRun(); skipping");
+    }
     return;
   }
 

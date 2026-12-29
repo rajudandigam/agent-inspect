@@ -236,7 +236,7 @@ export interface InspectRunOptions extends TraceCorrelationMetadata {
   silent?: boolean;
   metadata?: Record<string, unknown>;
   /**
-   * When `false`, runs `fn` with no trace file, no execution context, and no terminal output.
+   * When `false`, runs `fn` without starting a new trace or hiding an active parent run.
    * Omitted or `true` preserves default tracing behavior.
    */
   enabled?: boolean;
