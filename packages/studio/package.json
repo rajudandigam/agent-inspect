@@ -1,6 +1,6 @@
 {
   "name": "@agent-inspect/studio",
-  "version": "7.0.1",
+  "version": "7.0.2",
   "license": "MIT",
   "type": "module",
   "description": "Optional self-hosted read-only Studio analyzer for multi-project AgentInspect workspaces",

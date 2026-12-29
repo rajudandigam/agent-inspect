@@ -1,6 +1,6 @@
 {
   "name": "@agent-inspect/jest",
-  "version": "7.0.1",
+  "version": "7.0.2",
   "license": "MIT",
   "type": "module",
   "description": "Jest reporter and experimental TraceContract matchers for AgentInspect local evidence",

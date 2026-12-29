@@ -1,6 +1,6 @@
 {
   "name": "@agent-inspect/index-sqlite",
-  "version": "7.0.1",
+  "version": "7.0.2",
   "license": "MIT",
   "type": "module",
   "description": "Optional, disposable local SQLite index for faster queries over AgentInspect JSONL traces",
