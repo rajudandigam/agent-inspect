@@ -25,6 +25,7 @@ Core boundary frozen; evidence-backed **security, correctness, compatibility, in
 | **6.34.0** | Opt-in per-action prerequisite matching | Published |
 | **7.0.0** | Strict declared-check defaults | Published |
 | **7.0.1** | 7.0.x stabilization | Published |
+| **7.0.2** | Key-based local redaction guidance and Python OTLP recipe | Published |
 
 ```text
 LAST_PUBLISHED_RELEASE: 7.0.2

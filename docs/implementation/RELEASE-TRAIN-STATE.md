@@ -7,16 +7,16 @@
 ```yaml
 baselineVersion: "7.0.2"
 publishedVersion: "7.0.2"
-pendingPublishVersion: "7.0.2"
+pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 7.0.1; README redaction guidance and Python OTLP recipe landed (#670–#671); 7.0.2 patch next; Task D review-only; #496/#506 left red"
+trainStatus: "Published 7.0.2; remaining 7.0.x docs and recipe published; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
 branch: "main"
-currentChunk: "7.0.2 — publish remaining 7.0.x docs and recipe"
-lastConfirmedCommit: "1d468315"
-lastValidationLevel: "main 1d468315: serial vitest 348/2910, serial coverage 345/2886, typecheck, fixtures, recipes 69, repo:health, pack:smoke, compat:smoke, pack-and-qualify 18/18; main CI 52574141657 green; 7.0.1 remains published"
-nextAction: "Publish 7.0.2 for the merged README redaction guidance; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
+currentChunk: "7.0.x stabilization"
+lastConfirmedCommit: "192d7bb3"
+lastValidationLevel: "Trusted Publish 52585934750; 18/18 npm 7.0.2 with provenance; published CLI 7.0.2 smoke install passed"
+nextAction: "Maintain 7.0.x with proven regression fixes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -111,8 +111,9 @@ completedChunks:
   - "7.0.x stabilization (#656–#666)"
   - "7.0.1 stabilization patch (#667 → #668 → Publish 52476396412; 18/18 npm)"
   - "7.0.x remaining docs and recipe (#670–#671)"
+  - "7.0.2 remaining docs/recipe patch (#672 → #673 → Publish 52585934750; 18/18 npm)"
 queuedChunks:
-  - "7.0.2 remaining docs/recipe patch; Task D remains review-only"
+  - "7.0.x stabilization; Task D remains review-only"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
   - "W22 C10 Elastic / Collector Docker when credentials"
@@ -152,14 +153,15 @@ amendments:
   - "2026-12-27 6.34.0 published (Trusted Publish 52214837849, PR #647, Version Packages PR #648, SHA eae69742; 18/18 npm verified with provenance); opt-in per-action prerequisite matching"
   - "2026-12-27 7.0.0 published (Trusted Publish 52229843944, PR #650, PR #651, Version Packages PR #652, SHA 00f86b34; 18/18 npm verified with provenance); strict declared-check defaults and migration"
   - "2026-12-28 7.0.1 published (Trusted Publish 52476396412, PR #667, Version Packages PR #668, SHA 74f0eba6; 18/18 npm verified with provenance); 7.0.x stabilization"
+  - "2026-12-29 7.0.2 published (Trusted Publish 52585934750, PR #672, Version Packages PR #673, SHA 192d7bb3; 18/18 npm verified with provenance); key-based local redaction guidance and Python OTLP recipe"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 7.0.1
-  PENDING_PUBLISH: 7.0.2
-  ACTIVE: behavioral-testing sequence complete; 7.0.1 published; README redaction guidance and Python OTLP recipe landed (#670–#671); Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: 7.0.2 remaining docs/recipe patch
+  LAST_PUBLISHED_RELEASE: 7.0.2
+  PENDING_PUBLISH: none
+  ACTIVE: behavioral-testing sequence complete; 7.0.2 published; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: 7.0.x stabilization
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved

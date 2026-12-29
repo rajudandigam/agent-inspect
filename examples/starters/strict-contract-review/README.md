@@ -75,11 +75,11 @@ Replace workspace dependencies with the published release:
 
 ```json
 "dependencies": {
-  "agent-inspect": "7.0.1",
-  "@agent-inspect/mcp": "7.0.1"
+  "agent-inspect": "7.0.2",
+  "@agent-inspect/mcp": "7.0.2"
 }
 ```
 
-Published **7.0.1** includes the readable offline decision report: skip links, failed-call event IDs, and a stale-binding banner.
+Published **7.0.2** includes the readable offline decision report: skip links, failed-call event IDs, and a stale-binding banner.
 
 Adoption: [docs/TRACE-CONTRACTS.md](../../../docs/TRACE-CONTRACTS.md)
