@@ -45,7 +45,7 @@ console.log(result.summary);
 if (!result.ok) process.exitCode = 1;
 ```
 
-Runnable copies: [packages/eval/examples/readme-example.mjs](https://github.com/rajudandigam/agent-inspect/blob/main/packages/eval/examples/readme-example.mjs). Omit the lookup (`--missing-lookup`) and expect `eval.requiredTools` with exit `1`. `{ rules: [...] }` is ignored and falls back to `requireSuccess()`.
+Runnable copies: [packages/eval/examples/readme-example.mjs](https://github.com/rajudandigam/agent-inspect/blob/main/packages/eval/examples/readme-example.mjs). Omit the lookup (`--missing-lookup`) and expect `eval.requiredTools` with exit `1`. `{ rules: [...] }` is rejected with `AI_EVAL_INVALID_ARGUMENTS`. Use `{ checks }`.
 
 ## Privacy
 

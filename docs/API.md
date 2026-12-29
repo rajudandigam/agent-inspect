@@ -568,7 +568,7 @@ Import from `@agent-inspect/eval`:
 import { checks, evalRun, evalTraceContract, renderEvalMarkdown } from "@agent-inspect/eval";
 ```
 
-- **`evalRun(input, options?)`**: runs selected eval rules over a local trace path or `TraceReadResult`. Eval rule lists stay separate from TraceContract JSON.
+- **`evalRun(input, options?)`**: runs selected eval rules over a local trace path or `TraceReadResult`. Pass `{ checks }`. `{ rules }` and other unknown option keys return `AI_EVAL_INVALID_ARGUMENTS` instead of falling back to the default `requireSuccess()` check. Eval rule lists stay separate from TraceContract JSON.
 - **`evalTraceContract(input, contract, options?)`**: evaluates a TraceContract on a saved trace and returns `{ result, decision }`. In 7.0, this rejects unknown keys and empty declarations by default. Pass `{ strict: false }` to retain 6.x behavior.
 - **`checks`**: built-in deterministic rule factories for run status, tool usage, duration, depth, retries, token totals, failed steps, retrieval-before-generation, decision metadata, context overlap, quote overlap, citation presence, required source IDs, answer length bounds, and banned unsupported phrases.
 - **`renderEvalMarkdown(result)`**: renders a deterministic Markdown summary suitable for local CI logs, PR text, or artifact files after review.
