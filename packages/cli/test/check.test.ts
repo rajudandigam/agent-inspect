@@ -1103,6 +1103,271 @@ describe("check command", () => {
     expect(checkResults.contract?.bindingStatus).toBe("complete");
     expect(checkResults.contract?.origin?.source).toBe("file");
   });
+
+  async function writeOrderTrace(
+    name: string,
+    outcome?: "failed" | "passed",
+  ): Promise<string> {
+    const rows: Record<string, unknown>[] = [
+      event("event-run"),
+      event("event-lookup", {
+        eventId: "tool-lookup",
+        kind: "TOOL",
+        name: "tool:lookup",
+        timestamp: "2026-06-26T00:00:01.000Z",
+        attributes: { toolName: "lookup" },
+      }),
+      event("event-write", {
+        eventId: "tool-write",
+        kind: "TOOL",
+        name: "tool:write",
+        timestamp: "2026-06-26T00:00:02.000Z",
+        attributes: { toolName: "write" },
+      }),
+    ];
+    if (outcome !== undefined) {
+      rows.push(
+        event("event-outcome", {
+          eventId: "outcome-1",
+          kind: "OUTCOME",
+          name: "source-returned",
+          timestamp: "2026-06-26T00:00:03.000Z",
+          attributes: { outcomeStatus: outcome },
+        }),
+      );
+    }
+    return writeTrace(tmp, name, rows);
+  }
+
+  async function writeJson(name: string, value: unknown): Promise<string> {
+    const file = path.join(tmp, name);
+    await writeFile(file, JSON.stringify(value), "utf-8");
+    return file;
+  }
+
+  async function runCheckHuman(
+    target: string,
+    options: Parameters<typeof checkCommand>[1] = {},
+  ): Promise<string> {
+    const lines: string[] = [];
+    const logSpy = vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => {
+      lines.push(args.map(String).join(" "));
+    });
+    await checkCommand(target, options);
+    logSpy.mockRestore();
+    return lines.join("\n");
+  }
+
+  it("keeps a contract-only order check satisfied on a matching failed-observation trace", async () => {
+    const file = await writeOrderTrace("order-failed.jsonl", "failed");
+    const config = await writeJson("order.json", {
+      contract: { tools: { requiredOrder: ["lookup", "write"] } },
+    });
+
+    const result = await runCheck(file, { config });
+
+    expect(process.exitCode).toBe(0);
+    expect(result.status).toBe("pass");
+    expect(result.ruleExecutions?.some((item) => item.ruleId === "outcome.status")).toBe(false);
+  });
+
+  it("rejects --config contract combined with --fail-on-observation instead of dropping the flag", async () => {
+    const file = await writeOrderTrace("order-failed.jsonl", "failed");
+    const config = await writeJson("order.json", {
+      contract: { tools: { requiredOrder: ["lookup", "write"] } },
+    });
+
+    const result = await runCheck(file, { config, failOnObservation: "failed" });
+
+    expect(process.exitCode).toBe(2);
+    expect(result.status).toBe("error");
+    expect(result.diagnostics?.[0]?.code).toBe("AI_CHECK_INVALID_ARGUMENTS");
+    expect(result.diagnostics?.[0]?.message).toMatch(/--fail-on-observation/);
+    expect(result.diagnostics?.[0]?.message).not.toMatch(/failed/);
+    expect(result.summary?.rulesEvaluated ?? 0).toBe(0);
+    expect(result.ruleExecutions ?? []).toEqual([]);
+    expect(result.decision?.status).not.toBe("satisfied");
+  });
+
+  it("still fails when the observation rule is declared inside the contract", async () => {
+    const file = await writeOrderTrace("order-failed.jsonl", "failed");
+    const config = await writeJson("full.json", {
+      contract: {
+        tools: { requiredOrder: ["lookup", "write"] },
+        observations: { failOn: ["failed"] },
+      },
+    });
+
+    const result = await runCheck(file, { config });
+
+    expect(process.exitCode).toBe(1);
+    expect(result.status).toBe("fail");
+    expect(result.findings?.some((item) => item.ruleId === "outcome.status")).toBe(true);
+  });
+
+  it("rejects mixed contract and CLI rule flags even when the trace would pass", async () => {
+    const passed = await writeOrderTrace("order-passed.jsonl", "passed");
+    const none = await writeOrderTrace("order-none.jsonl");
+    const config = await writeJson("order.json", {
+      contract: { tools: { requiredOrder: ["lookup", "write"] } },
+    });
+
+    const passedResult = await runCheck(passed, { config, failOnObservation: "failed" });
+    expect(process.exitCode).toBe(2);
+    expect(passedResult.status).toBe("error");
+
+    process.exitCode = 0;
+    const noneResult = await runCheck(none, { config, failOnObservation: "failed" });
+    expect(process.exitCode).toBe(2);
+    expect(noneResult.diagnostics?.[0]?.code).toBe("AI_CHECK_INVALID_ARGUMENTS");
+  });
+
+  it("rejects contract configs combined with tool flags, aliases, presets, and rule selectors", async () => {
+    const file = await writeOrderTrace("order-failed.jsonl", "failed");
+    const config = await writeJson("order.json", {
+      contract: { tools: { requiredOrder: ["lookup", "write"] } },
+    });
+
+    const cases: Array<Parameters<typeof checkCommand>[1]> = [
+      { config, forbiddenTool: ["write"] },
+      { config, forbidTool: ["write"] },
+      { config, requiredTool: ["missing_tool"] },
+      { config, preset: "trajectory" },
+      { config, rule: ["outcome.status"] },
+      { config, maxDurationMs: "0" },
+      { config, requireCompleted: true },
+      { config, detectStalls: true },
+    ];
+
+    for (const options of cases) {
+      process.exitCode = 0;
+      const result = await runCheck(file, options);
+      expect(process.exitCode, JSON.stringify(options)).toBe(2);
+      expect(result.diagnostics?.[0]?.code).toBe("AI_CHECK_INVALID_ARGUMENTS");
+      expect(result.summary?.rulesEvaluated ?? 0).toBe(0);
+    }
+  });
+
+  it("does not treat empty CLI rule defaults as mixed contract flags", async () => {
+    const file = await writeOrderTrace("order-failed.jsonl", "failed");
+    const config = await writeJson("order.json", {
+      contract: { tools: { requiredOrder: ["lookup", "write"] } },
+    });
+
+    const result = await runCheck(file, {
+      config,
+      rule: [],
+      requiredTool: [],
+      forbiddenTool: [],
+      forbidTool: [],
+      allowedModel: [],
+      requireCompleted: false,
+      detectStalls: false,
+    });
+
+    expect(process.exitCode).toBe(0);
+    expect(result.status).toBe("pass");
+  });
+
+  it("keeps ordinary checks config combined with CLI shorthands", async () => {
+    const file = await writeOrderTrace("order-failed.jsonl", "failed");
+    const config = await writeJson("checks.json", {
+      checks: { run: { maxDurationMs: 60_000 } },
+    });
+
+    const result = await runCheck(file, { config, failOnObservation: "failed" });
+
+    expect(process.exitCode).toBe(1);
+    expect(result.status).toBe("fail");
+    expect(result.findings?.some((item) => item.ruleId === "outcome.status")).toBe(true);
+  });
+
+  it("keeps malformed contract diagnostics ahead of mixed CLI rule flags", async () => {
+    const file = await writeOrderTrace("order-failed.jsonl", "failed");
+    const config = await writeJson("typo.json", {
+      contract: { tools: { forbiden: ["write"] } },
+    });
+
+    const result = await runCheck(file, { config, failOnObservation: "failed" });
+
+    expect(process.exitCode).toBe(2);
+    expect(result.diagnostics?.[0]?.code).toBe("AI_CHECK_CONFIG_UNKNOWN_KEY");
+  });
+
+  it("rejects mixed contract flags before reading a missing trace path", async () => {
+    const config = await writeJson("order.json", {
+      contract: { tools: { requiredOrder: ["lookup", "write"] } },
+    });
+
+    const result = await runCheck(path.join(tmp, "missing.jsonl"), {
+      config,
+      failOnObservation: "failed",
+    });
+
+    expect(process.exitCode).toBe(2);
+    expect(result.diagnostics?.[0]?.code).toBe("AI_CHECK_INVALID_ARGUMENTS");
+  });
+
+  it("prints a human mixed-flag diagnostic without implying a preset ran", async () => {
+    const file = await writeOrderTrace("order-failed.jsonl", "failed");
+    const config = await writeJson("order.json", {
+      contract: { tools: { requiredOrder: ["lookup", "write"] } },
+    });
+
+    const output = await runCheckHuman(file, {
+      config,
+      preset: "trajectory",
+      failOnObservation: "failed",
+    });
+
+    expect(process.exitCode).toBe(2);
+    expect(output).toContain("AI_CHECK_INVALID_ARGUMENTS");
+    expect(output).toContain("--preset");
+    expect(output).toContain("--fail-on-observation");
+    expect(output).not.toMatch(/Trajectory:/);
+    expect(output).not.toMatch(/Behavioral session:/);
+  });
+
+  it("rejects mixed contract flags in session and group scope before evaluation", async () => {
+    const config = await writeJson("order.json", {
+      contract: { tools: { requiredOrder: ["lookup", "write"] } },
+    });
+
+    const session = await runCheck(".", {
+      dir: tmp,
+      session: "sess-missing",
+      config,
+      failOnObservation: "failed",
+    });
+    expect(process.exitCode).toBe(2);
+    expect(session.diagnostics?.[0]?.code).toBe("AI_CHECK_INVALID_ARGUMENTS");
+    expect(session.diagnostics?.[0]?.message).toMatch(/--fail-on-observation/);
+    expect(session.summary?.rulesEvaluated ?? 0).toBe(0);
+
+    process.exitCode = 0;
+    const group = await runCheck(".", {
+      dir: tmp,
+      group: "group-missing",
+      config,
+      requiredTool: ["lookup"],
+    });
+    expect(process.exitCode).toBe(2);
+    expect(group.diagnostics?.[0]?.code).toBe("AI_CHECK_INVALID_ARGUMENTS");
+    expect(group.diagnostics?.[0]?.message).toMatch(/--required-tool/);
+  });
+
+  it("keeps contract-only guardrail composition available", async () => {
+    const file = await writeOrderTrace("order-failed.jsonl", "failed");
+    const config = await writeJson("order.json", {
+      contract: { tools: { requiredOrder: ["lookup", "write"] } },
+    });
+
+    const result = await runCheck(file, { config, guardrails: ["banned-phrase"] });
+
+    expect(process.exitCode).toBe(0);
+    expect(result.status).toBe("pass");
+    expect(result.ruleExecutions?.some((item) => item.ruleId?.startsWith("guardrail."))).toBe(true);
+  });
 });
 
 describe.skipIf(!builtCliHasCheckCommand)("built check CLI", () => {
@@ -1306,6 +1571,92 @@ describe.skipIf(!builtCliHasCheckCommand)("built check CLI", () => {
         ),
       ).toBe(true);
       expect(parsed.summary?.rulesEvaluated).toBeGreaterThanOrEqual(1);
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a contract config plus --fail-on-observation from the packed CLI", async () => {
+    const tmp = await mkdtemp(path.join(os.tmpdir(), "agent-inspect-packed-contract-flags-"));
+    try {
+      const file = path.join(tmp, "order.jsonl");
+      await writeFile(
+        file,
+        jsonl(
+          event("event-run"),
+          event("event-lookup", {
+            eventId: "tool-lookup",
+            kind: "TOOL",
+            name: "tool:lookup",
+            timestamp: "2026-06-26T00:00:01.000Z",
+            attributes: { toolName: "lookup" },
+          }),
+          event("event-write", {
+            eventId: "tool-write",
+            kind: "TOOL",
+            name: "tool:write",
+            timestamp: "2026-06-26T00:00:02.000Z",
+            attributes: { toolName: "write" },
+          }),
+          event("event-outcome", {
+            eventId: "outcome-1",
+            kind: "OUTCOME",
+            name: "source-returned",
+            timestamp: "2026-06-26T00:00:03.000Z",
+            attributes: { outcomeStatus: "failed" },
+          }),
+        ),
+        "utf-8",
+      );
+      const config = path.join(tmp, "order.json");
+      await writeFile(
+        config,
+        JSON.stringify({ contract: { tools: { requiredOrder: ["lookup", "write"] } } }),
+        "utf-8",
+      );
+      const jsConfig = path.join(tmp, "order.mjs");
+      await writeFile(
+        jsConfig,
+        'export default { contract: { tools: { requiredOrder: ["lookup", "write"] } } };\n',
+        "utf-8",
+      );
+
+      const mixed = spawnSync(
+        process.execPath,
+        [cliDist, "check", file, "--config", config, "--fail-on-observation", "failed", "--json"],
+        {
+          encoding: "utf-8",
+          env: { ...process.env, NODE_OPTIONS: "" },
+          maxBuffer: 4 * 1024 * 1024,
+        },
+      );
+      expect(mixed.error, mixed.stderr).toBeUndefined();
+      expect(mixed.status, `${mixed.stdout}\n${mixed.stderr}`).toBe(2);
+      const mixedJson = JSON.parse(mixed.stdout) as {
+        status?: string;
+        diagnostics?: { code?: string; message?: string }[];
+        summary?: { rulesEvaluated?: number };
+        decision?: { status?: string };
+      };
+      expect(mixedJson.status).toBe("error");
+      expect(mixedJson.diagnostics?.[0]?.code).toBe("AI_CHECK_INVALID_ARGUMENTS");
+      expect(mixedJson.summary?.rulesEvaluated ?? 0).toBe(0);
+      expect(mixedJson.decision?.status).not.toBe("satisfied");
+
+      const jsMixed = spawnSync(
+        process.execPath,
+        [cliDist, "check", file, "--config", jsConfig, "--forbid-tool", "write", "--json"],
+        {
+          encoding: "utf-8",
+          env: { ...process.env, NODE_OPTIONS: "" },
+          maxBuffer: 4 * 1024 * 1024,
+        },
+      );
+      expect(jsMixed.status, `${jsMixed.stdout}\n${jsMixed.stderr}`).toBe(2);
+      const jsJson = JSON.parse(jsMixed.stdout) as {
+        diagnostics?: { message?: string }[];
+      };
+      expect(jsJson.diagnostics?.[0]?.message).toMatch(/--forbid-tool/);
     } finally {
       await rm(tmp, { recursive: true, force: true });
     }

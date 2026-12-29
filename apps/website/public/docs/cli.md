@@ -328,7 +328,7 @@ Options:
 - `--dir <path>`: trace directory for run-id lookup
 - `--format <agent-inspect-jsonl|openinference-json|otlp-json>`: explicit reader format override
 - `--run <run-id>`: select a run when input contains multiple runs
-- `--config <path>`: check config (`.json`, `.js`, `.mjs`, or `.cjs`)
+- `--config <path>`: check config (`.json`, `.js`, `.mjs`, or `.cjs`). When the file supplies an effective TraceContract, CLI rule flags such as `--fail-on-observation`, `--required-tool`, `--forbidden-tool` / `--forbid-tool`, `--rule`, and `--preset` are rejected with exit 2. Put those rules in the contract, or use the ordinary `checks` flow without a contract config.
 - `--json`: print deterministic `TraceCheckResult` JSON. When `--config` loads a contract, the payload also includes a versioned `decision` object. Render that decision locally with `formatTraceContractDecisionReport` from `agent-inspect/checks`.
 - `--rule <id>`: select a rule id; repeatable
 - `--max-duration-ms <number>`: add `run.duration`
@@ -346,7 +346,7 @@ Options:
   - `trajectory`: completion/structure/relationship focus; excludes share-safety findings
   - `safety`: raw-content / secret / redaction focus
   - `comprehensive`: union of trajectory and safety
-  - Presets are a base select set. CLI shorthands on the same invocation (`--fail-on-observation`, `--required-tool`, `--forbidden-tool` / `--forbid-tool`, `--allowed-model`, `--max-total-tokens`, `--max-duration-ms`, `--max-step-duration`, `--detect-stalls`) extend that set; they are not dropped because the preset already selected rules. Config `checks.select` is not silently expanded with unrelated configured rules.
+  - Presets are a base select set. CLI shorthands on the same invocation (`--fail-on-observation`, `--required-tool`, `--forbidden-tool` / `--forbid-tool`, `--allowed-model`, `--max-total-tokens`, `--max-duration-ms`, `--max-step-duration`, `--detect-stalls`) extend that set; they are not dropped because the preset already selected rules. Config `checks.select` is not silently expanded with unrelated configured rules. An effective `--config` contract does not merge those CLI flags; that combination exits 2.
 - `--evidence-on <fail|always|never>`: write local Evidence v2 (no upload); omitted = never
 - `--evidence-dir <path>`: Evidence output directory or base path
 - `--evidence-profile <local|share|strict>`: redaction profile for Evidence (default `share`)
@@ -357,7 +357,26 @@ Evidence `assessment.status` is residual `verify-safe` of the redacted artifact 
 By default, `check` runs `run.status`. Additional built-in rules can be selected with `--rule` or config when their options are available. Prefer `--preset trajectory` in CI, then `verify-safe` before sharing.
 
 Config files use either `checks` (flat rule options) or top-level `contract`
-(TraceContract vocabulary). Do not combine both in one file.
+(TraceContract vocabulary). Do not combine both in one file. Do not combine an
+effective contract `--config` with CLI rule flags. Declare the rule in the
+contract instead:
+
+```json
+{
+  "contract": {
+    "tools": { "requiredOrder": ["lookup", "write"] },
+    "observations": {
+      "required": ["source-returned"],
+      "failOn": ["failed", "unknown", "skipped"]
+    }
+  }
+}
+```
+
+A named observation and `--fail-on-observation` answer different questions.
+`--fail-on-observation` requires at least one OUTCOME and fails on the listed
+statuses. `observations.required` plus `failOn` names the observation the
+contract expects.
 
 ```json
 {

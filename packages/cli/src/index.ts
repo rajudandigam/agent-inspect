@@ -371,7 +371,10 @@ export function createCliProgram(): Command {
       ]),
     )
     .option("--run <run-id>", "select a run when the trace contains multiple runs")
-    .option("--config <path>", "path to check config (.json, .js, .mjs, .cjs)")
+    .option(
+      "--config <path>",
+      "path to check config (.json, .js, .mjs, .cjs); contract configs cannot be combined with CLI rule flags",
+    )
     .option("--json", "print deterministic JSON check result")
     .option("--rule <id>", "select a rule id (repeatable)", (value, previous: string[] = []) => [
       ...previous,

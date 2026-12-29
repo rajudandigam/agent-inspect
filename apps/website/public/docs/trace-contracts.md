@@ -374,8 +374,14 @@ explainTraceContract(contract); // human-readable intent lines
 ## CLI relationship
 
 ```bash
-npx agent-inspect check <run-id> --dir .agent-inspect
+npx agent-inspect check <run-id> --dir .agent-inspect --config contract.json
 ```
+
+`check --config` with an effective `contract` evaluates that TraceContract only.
+CLI rule flags such as `--fail-on-observation` or `--forbidden-tool` are not
+merged into the contract and exit 2. Declare the rule in the contract, for
+example `observations.failOn` or `tools.forbidden`. Ordinary `checks` configs
+and presets still accept those CLI flags.
 
 Suites and gates can consume check results; see [SUITES-COHORTS-GATES.md](./SUITES-COHORTS-GATES.md).
 

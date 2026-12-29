@@ -173,6 +173,43 @@ export function withResolvedForbiddenTools(
   };
 }
 
+function hasExplicitOptionText(value: string | undefined): boolean {
+  return value !== undefined && value.trim() !== "";
+}
+
+function hasExplicitOptionNames(values: readonly string[] | undefined): boolean {
+  return (values ?? []).some((value) => value.trim() !== "");
+}
+
+/**
+ * CLI rule selectors and modifiers that an effective `--config` contract would
+ * otherwise drop. Detect explicit provenance, not Commander default emptiness.
+ */
+export function explicitContractCliRuleFlags(
+  options: CheckCommandOptions,
+): string[] {
+  const flags: string[] = [];
+  if (hasExplicitOptionNames(options.rule)) flags.push("--rule");
+  if (hasExplicitOptionText(options.preset)) flags.push("--preset");
+  if (hasExplicitOptionNames(options.requiredTool)) flags.push("--required-tool");
+  if (hasExplicitOptionNames(options.forbiddenTool)) flags.push("--forbidden-tool");
+  if (hasExplicitOptionNames(options.forbidTool)) flags.push("--forbid-tool");
+  if (hasExplicitOptionNames(options.allowedModel)) flags.push("--allowed-model");
+  if (hasExplicitOptionText(options.maxTotalTokens)) flags.push("--max-total-tokens");
+  if (hasExplicitOptionText(options.maxDurationMs)) flags.push("--max-duration-ms");
+  if (hasExplicitOptionText(options.maxStepDuration)) flags.push("--max-step-duration");
+  if (options.requireCompleted === true) flags.push("--require-completed");
+  if (options.detectStalls === true) flags.push("--detect-stalls");
+  if (hasExplicitOptionText(options.failOnObservation)) flags.push("--fail-on-observation");
+  return flags;
+}
+
+export function contractCliRuleConflictMessage(flags: readonly string[]): string {
+  const listed = flags.join(", ");
+  const noun = flags.length === 1 ? "option" : "options";
+  return `Contract --config cannot be combined with CLI rule ${noun}: ${listed}. Put the requested rule in the contract, or use the ordinary checks flow without a contract config.`;
+}
+
 export function cliShorthandSelectIds(options: CheckCommandOptions): string[] {
   const ids: string[] = [];
   if (options.failOnObservation !== undefined && options.failOnObservation.trim() !== "") {
@@ -1206,8 +1243,11 @@ export async function checkCommand(
   options: CheckCommandOptions = {},
   stdin: NodeJS.ReadableStream = process.stdin,
 ): Promise<void> {
+  const suppliedContractCliFlags = explicitContractCliRuleFlags(options);
   options = withResolvedForbiddenTools(options);
-  let result: TraceCheckResult;
+  let result!: TraceCheckResult;
+  let humanOptions = options;
+  let skipEvaluation = false;
   let phase: "config" | "read" = "config";
   let evidenceRead: TraceReadResult | undefined;
   let evidenceRunIds: string[] = [];
@@ -1247,8 +1287,18 @@ export async function checkCommand(
           issue.message,
         );
       }
-      evidenceContract = defineTraceContract(config.contract!, { strict: true });
+      if (suppliedContractCliFlags.length > 0) {
+        result = errorResult(
+          "AI_CHECK_INVALID_ARGUMENTS",
+          contractCliRuleConflictMessage(suppliedContractCliFlags),
+        );
+        humanOptions = { ...options, preset: undefined };
+        skipEvaluation = true;
+      } else {
+        evidenceContract = defineTraceContract(config.contract!, { strict: true });
+      }
     }
+    if (!skipEvaluation) {
     const resolved = useContract
       ? undefined
       : resolvePreset(options.preset, {
@@ -1380,6 +1430,7 @@ export async function checkCommand(
         ...(options.run !== undefined ? { runId: options.run } : {}),
       });
     }
+    }
   } catch (error) {
     if (phase === "config") {
       if (error instanceof CheckConfigError) {
@@ -1478,7 +1529,7 @@ export async function checkCommand(
 
   if (options.json) printJson(result, decision);
   else {
-    printHuman(result, options);
+    printHuman(result, humanOptions);
     if (decision !== undefined) {
       console.log(`Decision: ${decision.status}`);
     }
