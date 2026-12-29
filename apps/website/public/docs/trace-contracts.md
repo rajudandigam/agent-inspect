@@ -239,6 +239,45 @@ Constraints:
 
 Requires externally observed or effect evidence (for example HTTP status, file write, cache key) rather than a specific tool call. Prefer this when the invariant is about **outcome** rather than **which tool ran**.
 
+#### Check that a lookup returned the expected document
+
+A required tool can return an empty array or the wrong source. For a single lookup with a known answer, record the application’s check inside the tool step. This synthetic example records only a count. Substitute `[{ id: "travel-v1" }]` or `[]` for the expected result to test the two failure cases.
+
+```js
+import { inspectRun, observeOutcome, step } from "agent-inspect";
+
+const retrieve = async () => [{ id: "leave-v3" }];
+await inspectRun("policy-qa", async () => {
+  await step.tool("retrieve-documents", async () => {
+    const docs = await retrieve();
+    await observeOutcome("expected-source-returned", {
+      expectation: "The leave policy was returned",
+      status: docs.some((doc) => doc.id === "leave-v3") ? "passed" : "failed",
+      method: "custom",
+      actual: { count: docs.length },
+    });
+    return docs;
+  });
+  return step.llm("answer", () => "See the employee portal.");
+}, { traceDir: ".agent-inspect", silent: true });
+```
+
+Save this as `lookup.json` and run `agent-inspect check <run-id> --dir .agent-inspect --config lookup.json`.
+
+```json
+{
+  "contract": {
+    "tools": { "required": ["retrieve-documents"] },
+    "observations": {
+      "required": ["expected-source-returned"],
+      "failOn": ["failed", "unknown", "skipped"]
+    }
+  }
+}
+```
+
+`required` checks for the named observation. `failOn` checks statuses across all observations in scope. With this policy, an unrelated pass cannot replace a missing source check. The expected source passes with exit 0. A wrong or empty result fails with exit 1 even though the answer stays the same. If a no-match is valid, choose an expectation that allows it. This example checks only the returned results for a single lookup. Verifying what reached the model requires a separate observation at the model boundary.
+
 ### `scope` (shipped — experimental)
 
 Select one actor before evaluation using **explicit** metadata only:

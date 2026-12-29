@@ -1,5 +1,6 @@
 import {
   getCurrentContext,
+  inDisabledBoundary,
   getCurrentDepth,
   getParentStepId,
   getTraceSafetyFromContext,
@@ -42,7 +43,9 @@ async function stepImpl<T>(
   const context = getCurrentContext();
 
   if (!context) {
-    warn("step() called outside inspectRun(); executing without instrumentation");
+    if (!inDisabledBoundary()) {
+      warn("step() called outside inspectRun(); executing without instrumentation");
+    }
     return Promise.resolve(fn());
   }
 
@@ -188,7 +191,7 @@ async function stepTool<T>(
 
 /**
  * Traces a named unit of work inside `inspectRun` (`step_started` / `step_completed`, optional terminal).
- * Outside a run, executes `fn` with a warn only. Preserves return values and rethrows user errors unchanged.
+ * Outside a run, warns unless the enclosing run boundary disabled tracing. Preserves return values and rethrows user errors unchanged.
  *
  * - `step.llm(model, fn)` — `type: "llm"`, `metadata.model` (no SDK calls or token counting).
  * - `step.tool(toolName, fn)` — `type: "tool"`, `metadata.toolName` (no framework interception).

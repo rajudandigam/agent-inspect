@@ -1,5 +1,5 @@
 import { buildRunStartedMetadata } from "./correlation-metadata.js";
-import { runWithContext } from "./context.js";
+import { runWithContext, runWithTracingDisabled } from "./context.js";
 import { formatProgrammaticDiagnostic } from "./diagnostics/programmatic.js";
 import type { ExecutionContext, InspectRunOptions, TraceEvent } from "./types.js";
 import { initializeTraceFile, writeTraceEvent } from "./storage.js";
@@ -69,7 +69,7 @@ export async function inspectRun<T>(
   warnUnsupportedInspectRunOptions(options);
 
   if (options?.enabled === false) {
-    return Promise.resolve(fn());
+    return Promise.resolve(runWithTracingDisabled(fn));
   }
 
   const runName = normalizeRunName(name);

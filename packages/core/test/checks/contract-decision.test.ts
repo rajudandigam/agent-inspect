@@ -169,6 +169,55 @@ describe("trace contract decisions", () => {
     expect(result.status).toBe(expected);
   });
 
+  it.each([
+    ["expected source", "expected-source-returned", "passed", "pass"],
+    ["wrong or empty", "expected-source-returned", "failed", "fail"],
+    ["unrelated pass", "fixture-ready", "passed", "fail"],
+  ] as const)("requires the named lookup outcome for %s", (_label, name, status, expected) => {
+    const read = readResult([tool("retrieve-documents"), outcome(name, status)]);
+    const { result } = evaluateTraceContractDecision(
+      { read },
+      {
+        tools: { required: ["retrieve-documents"] },
+        observations: {
+          required: ["expected-source-returned"],
+          failOn: ["failed", "unknown", "skipped"],
+        },
+      },
+      { strict: true },
+    );
+    expect(result.status).toBe(expected);
+    if (name === "fixture-ready") {
+      expect(result.findings.some((finding) => finding.ruleId === "contract.observation.required")).toBe(
+        true,
+      );
+    }
+  });
+
+  it("lets a required retrieval tool pass when the named source observation is absent", () => {
+    const read = readResult([tool("retrieve-documents")]);
+    const requiredTool = evaluateTraceContract(
+      { read },
+      defineTraceContract({ tools: { required: ["retrieve-documents"] } }),
+    );
+    expect(requiredTool.status).toBe("pass");
+
+    const named = evaluateTraceContract(
+      { read },
+      defineTraceContract({
+        tools: { required: ["retrieve-documents"] },
+        observations: {
+          required: ["expected-source-returned"],
+          failOn: ["failed", "unknown", "skipped"],
+        },
+      }),
+    );
+    expect(named.status).toBe("fail");
+    expect(named.findings.some((finding) => finding.ruleId === "contract.observation.required")).toBe(
+      true,
+    );
+  });
+
   it("does not treat a finished run as complete coverage", () => {
     const read = readResult([tool("write_refund")], "ok");
     const { decision } = evaluateTraceContractDecision(

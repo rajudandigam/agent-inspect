@@ -1,3 +1,4 @@
+import { runWithTracingDisabled } from "./context.js";
 import { inspectRun } from "./inspect-run.js";
 import type { InspectRunOptions } from "./types.js";
 
@@ -15,7 +16,7 @@ export function isAgentInspectEnabled(value?: string): boolean {
 }
 
 /**
- * Runs `fn` with tracing when enabled; otherwise passthrough (no trace file, no context).
+ * Runs `fn` with tracing when enabled; otherwise a quiet passthrough. No new run is created. An active parent remains visible.
  *
  * Enablement order: explicit `options.enabled` wins; when omitted, reads `process.env.AGENT_INSPECT`.
  * Unset or unrecognized env values disable tracing.
@@ -35,7 +36,7 @@ export async function maybeInspectRun<T>(
       : isAgentInspectEnabled(process.env.AGENT_INSPECT);
 
   if (!enabled) {
-    return Promise.resolve(fn());
+    return Promise.resolve(runWithTracingDisabled(fn));
   }
 
   return inspectRun(name, fn, options);

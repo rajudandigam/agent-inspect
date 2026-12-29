@@ -37,6 +37,23 @@ function getSharedContextStorage(): AsyncLocalStorage<RuntimeExecutionContext> {
 
 const storage = getSharedContextStorage();
 
+// A disabled boundary is a passthrough, including when nested in an active run.
+// Keep its diagnostic flag separate from the public execution context. Like the
+// run store, this must work across independently bundled CJS and ESM entries.
+const DISABLED_KEY = "agent-inspect:disabled-boundary-als:v1";
+const disabledHost = globalThis as typeof globalThis & {
+  [DISABLED_KEY]?: AsyncLocalStorage<true>;
+};
+
+export function runWithTracingDisabled<T>(fn: () => T): T {
+  const disabled = (disabledHost[DISABLED_KEY] ??= new AsyncLocalStorage<true>());
+  return disabled.run(true, fn);
+}
+
+export function inDisabledBoundary(): boolean {
+  return disabledHost[DISABLED_KEY]?.getStore() === true;
+}
+
 function toPublicContext(ctx: RuntimeExecutionContext): ExecutionContext {
   return {
     runId: ctx.runId,
