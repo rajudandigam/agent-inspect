@@ -375,6 +375,24 @@ function summarizeFinishReason(
   };
 }
 
+const ERROR_FINISH_MESSAGE = "AI SDK reported an error finish.";
+
+function completionFromFinishReason(finishReason: unknown): {
+  finish: { finishReason?: string; rawFinishReason?: string };
+  status: "ok" | "error";
+  error?: PersistedInspectError;
+} {
+  const finish = summarizeFinishReason(finishReason);
+  if (finish.finishReason === "error") {
+    return {
+      finish,
+      status: "error",
+      error: { message: ERROR_FINISH_MESSAGE },
+    };
+  }
+  return { finish, status: "ok" };
+}
+
 class AgentInspectAiSdkTelemetryIntegration {
   private readonly writer: TraceWriter | undefined;
   private readonly requestedCapture: AgentInspectAiSdkCaptureMode;
@@ -627,6 +645,7 @@ class AgentInspectAiSdkTelemetryIntegration {
         return;
       }
 
+      const completion = completionFromFinishReason(event.finishReason);
       await this.write({
         schemaVersion: "0.2",
         eventId: activeStep.eventId,
@@ -634,7 +653,7 @@ class AgentInspectAiSdkTelemetryIntegration {
         parentId: activeStep.parentId,
         kind: "LLM",
         name: `ai-sdk-step-${event.stepNumber}`,
-        status: "ok",
+        status: completion.status,
         timestamp: endedAt,
         startedAt: activeStep.startedAt,
         endedAt,
@@ -647,7 +666,7 @@ class AgentInspectAiSdkTelemetryIntegration {
           ...summarizeModel(modelFrom(event) ?? run.model),
           functionId: event.functionId,
           stepNumber: event.stepNumber,
-          ...summarizeFinishReason(event.finishReason),
+          ...completion.finish,
           warningCount: event.warnings?.length ?? 0,
           contentPartCount: arrayLength(event.content),
           toolCallCount: arrayLength(event.toolCalls),
@@ -666,6 +685,7 @@ class AgentInspectAiSdkTelemetryIntegration {
           fileCount: arrayLength(event.files),
           sourceCount: arrayLength(event.sources),
         },
+        ...(completion.error ? { error: completion.error } : {}),
       });
       // Drop finished steps so overlap/close terminalization only touches open rows.
       run.steps.delete(event.stepNumber);
@@ -812,13 +832,14 @@ class AgentInspectAiSdkTelemetryIntegration {
       if (!run) return;
       const endedAt = nowIso();
 
+      const completion = completionFromFinishReason(event.finishReason);
       await this.write({
         schemaVersion: "0.2",
         eventId: run.eventId,
         runId: run.runId,
         kind: "RUN",
         name: run.name,
-        status: "ok",
+        status: completion.status,
         timestamp: endedAt,
         startedAt: run.startedAt,
         endedAt,
@@ -829,7 +850,7 @@ class AgentInspectAiSdkTelemetryIntegration {
           legacyEvent: "run_completed",
           ...summarizeModel(modelFrom(event) ?? run.model),
           functionId: event.functionId,
-          ...summarizeFinishReason(event.finishReason),
+          ...completion.finish,
           stepCount: arrayLength(event.steps),
           warningCount: event.warnings?.length ?? 0,
           toolCallCount: arrayLength(event.toolCalls),
@@ -845,6 +866,7 @@ class AgentInspectAiSdkTelemetryIntegration {
           fileCount: arrayLength(event.files),
           sourceCount: arrayLength(event.sources),
         },
+        ...(completion.error ? { error: completion.error } : {}),
       });
 
       this.activeRun = undefined;

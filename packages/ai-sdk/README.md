@@ -54,6 +54,8 @@ try {
 
 **Required:** `recordInputs: false` and `recordOutputs: false` — AgentInspect does not upload to Vercel; traces stay local.
 
+An explicit stream or generation finish reason of `error` is recorded as a failed step and run. Trajectory checks then fail that run. Ordinary successful completions stay green.
+
 On AI SDK 6, pass the integration through `experimental_telemetry.integrations`. On AI SDK 7, pass it through `telemetry.integrations` (`experimental_telemetry` remains accepted). There are no `getTelemetryMetadata()` / `getTelemetryHandlers()` helpers.
 
 ## Concurrent generations

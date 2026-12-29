@@ -83,6 +83,8 @@ try {
 
 Streaming lifecycle metadata is captured; raw token streams are not persisted by default.
 
+An explicit AI SDK finish reason of `error` (string or `{ unified: "error" }`) is persisted as an `error` status on the owning step and run, with a fixed summary and no provider payload. Ordinary `stop`, `tool-calls`, missing, and unknown finish reasons stay successful unless a later callback reports abort or error. A failed child tool does not by itself mark a recovered successful run as failed. `agent-inspect check --preset trajectory` then fails that run through `run.status`.
+
 ## Concurrent generations
 
 Create a **new** `agentInspect()` instance for each concurrent generation. Do not share one integration across overlapping `generateText` / `streamText` calls.

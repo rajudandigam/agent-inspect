@@ -13,7 +13,7 @@ AgentInspect records **execution trees** from framework callbacks and manual `st
 
 | Area | Limitation |
 | ---- | ---------- |
-| **Vercel AI SDK** | `streamText` partial output is not persisted by default; only metadata-safe fields are stored. See [AI-SDK-ADOPTION.md](./AI-SDK-ADOPTION.md). |
+| **Vercel AI SDK** | `streamText` partial output is not persisted by default; only metadata-safe fields are stored. An explicit finish reason of `error` is recorded as a failed step and run. See [AI-SDK-ADOPTION.md](./AI-SDK-ADOPTION.md). |
 | **OpenAI Agents JS** | Span lifecycle depends on processor mode; replacement vs additional processors changes what is visible. See [OPENAI-AGENTS-LOCAL.md](./OPENAI-AGENTS-LOCAL.md). |
 | **LangChain / LangGraph** | Callback propagation may drop parentage across async boundaries; attribution confidence may be `heuristic`. |
 | **Long-running streams** | No live “typing” view in traces; use terminal/TUI while running, inspect JSONL after completion. |
