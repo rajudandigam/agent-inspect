@@ -119,6 +119,26 @@ describe("explain CLI", () => {
     expect(out).toContain("Generated locally without provider or network calls.");
   });
 
+  it("leads with the named step and labels the raw completion in human output only", async () => {
+    await writeTrace();
+    await explainCommand("explain-run", { dir: tmpDir });
+    const text = logSpy.mock.calls.flat().join("\n");
+    const logical = text.indexOf("Slowest step (run.slowestLogicalStep)");
+    const raw = text.indexOf("Raw event (run.slowestNode)");
+    expect(logical).toBeGreaterThanOrEqual(0);
+    expect(raw).toBeGreaterThan(logical);
+    expect(text.slice(logical, raw)).toContain("call-tool");
+    expect(text.match(/run\.slowestLogicalStep/g)).toHaveLength(1);
+
+    logSpy.mockClear();
+    await explainCommand("explain-run", { dir: tmpDir, json: true });
+    const parsed = JSON.parse(String(logSpy.mock.calls[0]?.[0]));
+    expect(parsed.explanation.facts.some((fact: { id: string }) => fact.id === "run.slowestLogicalStep")).toBe(
+      true,
+    );
+    expect(JSON.stringify(parsed)).not.toContain("Slowest step (");
+  });
+
   it("reports a completed run as success, matching list/view", async () => {
     await writeTrace();
 

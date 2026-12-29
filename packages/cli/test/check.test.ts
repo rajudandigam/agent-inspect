@@ -377,6 +377,16 @@ describe("check command", () => {
     expect(result.findings?.some((item) => item.ruleId === "outcome.status")).toBe(true);
   });
 
+  it("keeps pass counts on the rules line when there are no passing findings", async () => {
+    const file = await writeTrace(tmp, "ok.jsonl", [event("event-a")]);
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    await checkCommand(file, { requireCompleted: true });
+    const out = log.mock.calls.map(([line]) => String(line)).join("\n");
+    log.mockRestore();
+    expect(out).toMatch(/^Rules: [1-9]\d* evaluated \([1-9]\d* passed/m);
+    expect(out).not.toMatch(/^Findings: .*0 passed/m);
+  });
+
   it("includes rulesEvaluated in JSON output", async () => {
     const file = await writeTrace(tmp, "ok.jsonl", [event("event-a")]);
 

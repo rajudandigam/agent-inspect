@@ -63,7 +63,17 @@ function renderHuman(result: ExplainResult): string {
     "",
     "Facts:",
   ];
+  const logical = result.facts.find((fact) => fact.id === "run.slowestLogicalStep");
+  const raw = result.facts.find((fact) => fact.id === "run.slowestNode");
   for (const fact of result.facts) {
+    if (logical && raw) {
+      if (fact === logical) continue;
+      if (fact === raw) {
+        lines.push(`- Slowest step (${logical.id}): ${JSON.stringify(logical.value)}`);
+        lines.push(`- Raw event (${raw.id}): ${JSON.stringify(raw.value)}`);
+        continue;
+      }
+    }
     lines.push(`- ${fact.id}: ${JSON.stringify(fact.value)}`);
   }
   lines.push("", "Inferences:");

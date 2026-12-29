@@ -50,6 +50,59 @@ describe("what CLI", () => {
     const out = logSpy.mock.calls.flat().join("\n");
     expect(out).toContain("What: minimal-success");
     expect(out).toContain("Execution: Completed successfully.");
+    expect(out).not.toContain("Observed outcomes:");
+  });
+
+  it("shows failed observed outcomes beside a successful execution", async () => {
+    const runId = "what-outcome";
+    await writeFile(
+      path.join(tmpDir, `${runId}.jsonl`),
+      [
+        {
+          schemaVersion: "0.1",
+          event: "run_started",
+          timestamp: 1,
+          runId,
+          name: runId,
+          startTime: 1,
+        },
+        {
+          schemaVersion: "0.1",
+          event: "outcome_observed",
+          timestamp: 2,
+          runId,
+          outcomeId: "outcome-fail",
+          name: "expected-source-returned",
+          expectation: "answer cites the selected policy",
+          status: "failed",
+          actual: { documentIds: ["private-doc"] },
+          observedAt: 2,
+        },
+        {
+          schemaVersion: "0.1",
+          event: "run_completed",
+          timestamp: 3,
+          runId,
+          status: "success",
+          endTime: 3,
+          durationMs: 2,
+        },
+      ]
+        .map((event) => JSON.stringify(event))
+        .join("\n") + "\n",
+    );
+
+    await whatCommand(runId, { dir: tmpDir });
+    const out = logSpy.mock.calls.flat().join("\n");
+    expect(out).toContain("Execution: Completed successfully.");
+    expect(out).toContain("Observed outcomes: 1 failed");
+    expect(out).not.toContain("private-doc");
+
+    logSpy.mockClear();
+    await whatCommand(runId, { dir: tmpDir, json: true });
+    const parsed = JSON.parse(String(logSpy.mock.calls[0]?.[0]));
+    expect(parsed.status).toBe("success");
+    expect(JSON.stringify(parsed)).not.toContain("Observed outcomes");
   });
 
   it("emits valid JSON", async () => {

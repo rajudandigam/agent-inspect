@@ -100,6 +100,7 @@ describe("list", () => {
     await list({ dir: traceDir });
     const out = logSpy.mock.calls.map((c) => String(c[0])).join("\n");
     expect(out).toContain("Recent AgentInspect Runs");
+    expect(out).toContain("✓ means the run completed successfully");
     expect(out).toContain(runId);
     expect(out).toContain("my-run");
     expect(out).toContain("✓");
