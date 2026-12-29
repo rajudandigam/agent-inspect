@@ -303,6 +303,52 @@ function summarizeUsage(usage: unknown): PersistedTokenUsage | undefined {
   return Object.keys(tokenUsage).length > 0 ? tokenUsage : undefined;
 }
 
+// Read only numeric usage metadata. Do not retain the response or invoke accessors.
+function usageField(value: unknown, key: string): unknown {
+  if (value === null || typeof value !== "object") return undefined;
+  try {
+    if (Array.isArray(value)) return undefined;
+    const item = Object.getOwnPropertyDescriptor(value, key);
+    return item && "value" in item ? item.value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function readSafeCount(value: unknown, key: string): number | undefined {
+  const count = usageField(value, key);
+  return typeof count === "number" && Number.isSafeInteger(count) && count >= 0
+    ? count
+    : undefined;
+}
+
+function responseTokenUsage(data: SpanData): PersistedTokenUsage | undefined {
+  const source = usageField(usageField(data, "_response"), "usage");
+  const input = readSafeCount(source, "input_tokens");
+  const output = readSafeCount(source, "output_tokens");
+  // Incomplete counts are not a reliable total. Never turn missing evidence into zero.
+  if (input === undefined || output === undefined || !Number.isSafeInteger(input + output)) {
+    return undefined;
+  }
+  const declared = usageField(source, "total_tokens");
+  if (declared !== undefined && declared !== input + output) return undefined;
+  const cached = readSafeCount(usageField(source, "input_tokens_details"), "cached_tokens");
+  const reasoning = readSafeCount(
+    usageField(source, "output_tokens_details"),
+    "reasoning_tokens",
+  );
+  return summarizeUsage({
+    input_tokens: input,
+    output_tokens: output,
+    input_tokens_details: {
+      cached_tokens: cached !== undefined && cached <= input ? cached : undefined,
+    },
+    output_tokens_details: {
+      reasoning_tokens: reasoning !== undefined && reasoning <= output ? reasoning : undefined,
+    },
+  });
+}
+
 function spanKind(type: SpanDataType): PersistedInspectEvent["kind"] {
   switch (type) {
     case "agent":
@@ -789,9 +835,12 @@ class AgentInspectOpenAiAgentsTracingProcessor implements AgentInspectOpenAiAgen
         inputSummary: spanInputSummary(span.spanData),
         outputSummary: spanOutputSummary(span.spanData),
         error,
-        tokenUsage: summarizeUsage(
-          span.spanData.type === "generation" ? span.spanData.usage : undefined,
-        ),
+        tokenUsage:
+          span.spanData.type === "response"
+            ? responseTokenUsage(span.spanData)
+            : summarizeUsage(
+                span.spanData.type === "generation" ? span.spanData.usage : undefined,
+              ),
         trace: {
           traceId: span.traceId,
           spanId: span.spanId,

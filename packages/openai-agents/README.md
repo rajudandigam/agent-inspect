@@ -44,6 +44,7 @@ Use **`setTraceProcessors` replacement** for local-only mode. Avoid `addTracePro
 - Local JSONL files only
 - AgentInspect does not upload traces to OpenAI
 - Metadata-only by default
+- Completed Responses spans persist numeric token counts from `_response.usage` when the SDK supplies them; missing, partial, or inconsistent counts stay unavailable
 - `capture: "preview"` is opt-in and persists bounded `inputPreview` / `outputPreview` span attributes, redacted before they reach disk and truncated at `maxPreviewChars`; there is no full-content mode
 - Redaction is key-based, so a preview can still contain sensitive free text — run `agent-inspect redact` before sharing
 

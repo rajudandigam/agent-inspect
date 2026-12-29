@@ -26,6 +26,7 @@ setTraceProcessors([
 ## What maps to AgentInspect steps
 
 - Agent runs → run / step spans
+- Generation and completed Responses spans → `LLM` steps; completed Responses spans persist numeric `_response.usage` counts when the supported peer supplies them
 - Tool calls → `TOOL` steps with metadata
 - Handoffs → correlated steps when metadata is present
 - Guardrails → bounded metadata (no certification claims)
