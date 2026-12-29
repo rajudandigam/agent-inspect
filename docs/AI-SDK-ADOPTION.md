@@ -102,6 +102,8 @@ Use `onDiagnostic` in options for live callbacks. Failures degrade locally; they
 
 Tool spans appear when the model invokes tools. Keep `recordInputs` / `recordOutputs` false unless you explicitly accept content capture risk.
 
+`tools.required`, `tools.forbidden`, and tool counts use persisted execution evidence. An attempted call that the SDK rejects before `execute` must not satisfy a required tool. Empty `toolCalls` or `content` arrays on a telemetry callback are not proof that no attempt happened. When the application knows the outcome, record a named observation such as `tool-request-accepted` rather than inferring identity from counts. A recovered tool throw stays visible as a failed TOOL row; a later successful answer does not by itself mark that child successful. Changing whether a recovered LangChain run stays `error` is a separate compatibility decision.
+
 ## Next.js route handler
 
 See [examples/recipes/ai-sdk-next-route](../../examples/recipes/ai-sdk-next-route/) — one `agentInspect()` integration per request, no network, metadata-only defaults.

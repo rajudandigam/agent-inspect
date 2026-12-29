@@ -9,7 +9,7 @@ This document is the public contract for standalone LangGraph-shaped (and LangCh
 
 ## Scope
 
-Applies to **one standalone adapter invocation** (one logical agent/graph call that owns a single AgentInspect envelope run).
+Applies to **one standalone adapter invocation** (one logical agent/graph call that owns a single AgentInspect envelope run). Give each overlapping top-level `invoke` its own `AgentInspectCallback`. A shared handler across concurrent graph calls currently writes one envelope that can mix those roots. Sequential reuse of one handler after `flush()` / `close()` remains supported.
 
 Does **not** require:
 
@@ -139,6 +139,8 @@ A synthetic group node may be created only when:
 
 Late ends after finalize produce diagnostics, not a second `run_completed`.
 
+A tool error currently marks the LangChain envelope `error`, including when the graph catches that tool failure and still returns a result. The failed tool stays visible. Treating a handled child failure as a successful run would change previously failing checks and needs a separate design decision.
+
 `getDiagnostics()` returns **counts only** (late events, pending/known relationships, synthetic groups, finalized flag). No absolute paths or payloads — suitable for CLI/MCP summaries.
 
 ## Persist-by-intent
@@ -160,6 +162,8 @@ Metadata-oriented capture remains the recommended default for shared traces.
 |--------|------|
 | `fixtures/langgraph/*.jsonl` | Synthetic shapes mapped to classes A–E (local, no provider) |
 | `packages/langchain/test/langgraph-no-provider-app.test.ts` | Real `@langchain/langgraph` StateGraph + tools |
+| `packages/langchain/test/langgraph-independent-handlers.test.ts` | Three overlapping invokes with one handler each |
+| `packages/langchain/test/langgraph-recovered-failure.test.ts` | Handled and propagated tool failures keep the failed tool visible |
 | `packages/langchain/test/langgraph-fixture-matrix.test.ts` | Parallel / stream / subgraph / error / supervisor→worker swarm matrix |
 | `packages/core/test/langgraph-fidelity-matrix.test.ts` | Class A–E fixture shape assertions (incl. D nested + E swarm) |
 | `examples/recipes/langgraph-callback-local` | Deterministic callback metadata recipe |
