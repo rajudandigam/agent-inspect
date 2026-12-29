@@ -31,6 +31,7 @@ setTraceProcessors([
 - Handoffs → correlated steps when metadata is present
 - Guardrails → bounded metadata (no certification claims)
 - MCP tool calls → tool steps when the Agents SDK exposes MCP spans
+- `forceFlush()` drains accepted writes and leaves live work running. `shutdown()` finalizes unfinished spans and traces as `unknown` with `lifecycle: "abandoned-close"`
 
 ## Privacy
 

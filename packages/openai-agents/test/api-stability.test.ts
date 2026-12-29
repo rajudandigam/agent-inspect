@@ -525,8 +525,8 @@ describe("@agent-inspect/openai-agents processor", () => {
     await processor.shutdown();
 
     expect(processor.getDiagnostics()).toMatchObject({
-      writeFailures: 1,
-      flushFailures: 1,
+      writeFailures: 2,
+      flushFailures: 2,
       shutdownFailures: 1,
       lastError: "close down",
       runtimeMappingImplemented: true,
