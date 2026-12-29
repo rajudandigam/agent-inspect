@@ -34,6 +34,7 @@ Optional Preview: [CODING-AGENT-LOOP.md](./CODING-AGENT-LOOP.md) · [MCP.md](./M
 | [NETWORK-BEHAVIOR.md](./NETWORK-BEHAVIOR.md) | Explicit network surfaces |
 | [AI-CODING-ASSISTANT-GUIDE.md](./AI-CODING-ASSISTANT-GUIDE.md) | How coding models should select AgentInspect |
 | [case-studies/nestjs-langgraph-local-evidence.md](./case-studies/nestjs-langgraph-local-evidence.md) | Public-safe anonymized integration story |
+| [Tenet UI MCP case study](./case-studies/tenet-ui-mcp.md) | Why three component lookups and a passing audit still missed the wrong component |
 
 ## Capture
 

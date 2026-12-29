@@ -54,6 +54,11 @@ export const docsManifest: DocsManifestEntry[] = [
     section: "Prevent regressions",
   },
   {
+    slug: ["case-studies", "tenet-ui-mcp"],
+    source: "docs/case-studies/tenet-ui-mcp.md",
+    section: "Prevent regressions",
+  },
+  {
     slug: ["test-matchers"],
     source: "docs/TEST-MATCHERS.md",
     section: "Prevent regressions",

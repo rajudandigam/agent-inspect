@@ -68,6 +68,11 @@ const PAGE_META: Record<string, { title: string; description: string }> = {
     title: "Trace contracts",
     description: "Typed TraceContract expectations (Beta) and experimental matchers.",
   },
+  "case-studies/tenet-ui-mcp": {
+    title: "The audit passed. The agent never looked up Tag.",
+    description:
+      "Apurv Khare used AgentInspect to see which Tenet UI component Claude looked up before writing a status pill that passed the original code audit.",
+  },
   "test-matchers": {
     title: "Test matchers",
     description: "Experimental Vitest/Jest TraceContract matchers (canonical details on Trace contracts).",
@@ -222,6 +227,7 @@ function navLabel(page: DocPage): string {
   if (page.slug === "") return "Overview";
   if (page.slug === "getting-started") return "Five-minute path";
   if (page.slug === "getting-started/guide") return "Full getting started";
+  if (page.slug === "case-studies/tenet-ui-mcp") return "Tenet UI MCP case study";
   if (page.slug === "integrations") return "Overview";
   if (page.slug === "safe-sharing") return "Safe sharing";
   if (page.slug === "ci") return "CI artifacts";
