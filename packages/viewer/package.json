@@ -1,6 +1,6 @@
 {
   "name": "@agent-inspect/viewer",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "license": "MIT",
   "type": "module",
   "description": "Optional localhost read-only trace viewer for AgentInspect",

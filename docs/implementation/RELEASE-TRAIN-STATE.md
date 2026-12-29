@@ -5,8 +5,8 @@
 > **Canonical roadmap:** [ROADMAP.md](./ROADMAP.md)
 
 ```yaml
-baselineVersion: "7.0.0"
-publishedVersion: "7.0.0"
+baselineVersion: "7.0.1"
+publishedVersion: "7.0.1"
 pendingPublishVersion: "7.0.1"
 currentTrain: "behavioral-testing-v7-sequence"
 trainStatus: "Published 7.0.0; 7.0.x stabilization landed (#656–#666); 7.0.1 patch next; Task D review-only; #496/#506 left red"
