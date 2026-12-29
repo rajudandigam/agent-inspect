@@ -120,6 +120,11 @@ export async function list(options: ListOptions = {}): Promise<void> {
     }
 
     console.log("Recent AgentInspect Runs");
+    if (shown.length > 0) {
+      console.log(
+        "✓ means the run completed successfully. Use 'agent-inspect check' to evaluate a contract.",
+      );
+    }
     for (const s of shown) {
       const icon = statusIcon(s.status);
       const dur = durationCell(s.status, s.durationMs);

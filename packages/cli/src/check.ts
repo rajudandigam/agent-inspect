@@ -1205,7 +1205,8 @@ function printHuman(
   console.log(`Format: ${result.format}`);
   if (result.runId !== undefined) console.log(`Run: ${result.runId}`);
   console.log(
-    `Findings: ${result.summary.failed} failed, ${result.summary.warnings} warning(s), ${result.summary.errors} error(s), ${result.summary.passed} passed`,
+    `Findings: ${result.summary.failed} failed, ${result.summary.warnings} warning(s), ${result.summary.errors} error(s)` +
+      (result.summary.passed > 0 ? `, ${result.summary.passed} passing finding(s)` : ""),
   );
   console.log(
     `Rules: ${result.summary.rulesEvaluated ?? result.ruleExecutions?.length ?? 0} evaluated` +

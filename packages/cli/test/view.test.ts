@@ -620,4 +620,48 @@ describe("view", () => {
     expect(out).toContain("Status: error");
     expect(out).toContain("Lifecycle: abandoned-overlap");
   });
+
+  it("shows failed observed outcomes without changing execution status or JSON", async () => {
+    const runId = "run_outcome";
+    const body = jsonl(
+      runStarted(runId, "outcome-run", 1, 1),
+      JSON.stringify({
+        schemaVersion: "0.1",
+        event: "outcome_observed",
+        timestamp: 2,
+        runId,
+        outcomeId: "outcome-fail",
+        name: "expected-source-returned",
+        expectation: "answer cites the selected policy",
+        status: "failed",
+        method: "custom",
+        actual: { documentIds: ["private-doc"] },
+        observedAt: 2,
+      }),
+      runCompleted(runId, "success", 3, 2),
+    );
+    await writeFile(path.join(traceDir, `${runId}.jsonl`), body, "utf-8");
+
+    const human = vi.spyOn(console, "log").mockImplementation(() => {});
+    await view(runId, { dir: traceDir });
+    const out = human.mock.calls.map((c) => String(c[0])).join("\n");
+    human.mockRestore();
+    expect(out).toContain("Status: success");
+    expect(out).toContain("Observed outcomes: 1 failed");
+    expect(out).not.toContain("private-doc");
+    expect(out).not.toContain("expected-source-returned");
+
+    const summary = vi.spyOn(console, "log").mockImplementation(() => {});
+    await view(runId, { dir: traceDir, summary: true });
+    const summaryOut = summary.mock.calls.map((c) => String(c[0])).join("\n");
+    summary.mockRestore();
+    expect(summaryOut).toContain("Observed outcomes: 1 failed");
+
+    const json = vi.spyOn(console, "log").mockImplementation(() => {});
+    await view(runId, { dir: traceDir, json: true });
+    const parsed = JSON.parse(String(json.mock.calls[0]?.[0]));
+    json.mockRestore();
+    expect(Array.isArray(parsed)).toBe(true);
+    expect(JSON.stringify(parsed)).toContain("private-doc");
+  });
 });

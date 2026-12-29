@@ -10,6 +10,7 @@ import {
   resolveTraceDir,
 } from "@agent-inspect/core/advanced";
 
+import { printObservedOutcomeCounts } from "./observed-outcomes.js";
 import { readRunTraceEvents } from "./read-run.js";
 
 import type {
@@ -353,6 +354,7 @@ export async function view(
         console.log(JSON.stringify(summary, null, 2));
       } else {
         printSummary(summary, lifecycleReason);
+        printObservedOutcomeCounts(events, id);
       }
       return;
     }
@@ -369,6 +371,7 @@ export async function view(
         console.log(JSON.stringify(meta, null, 2));
       } else {
         printMetadata(meta, lifecycleReason);
+        printObservedOutcomeCounts(events, id);
       }
       return;
     }
@@ -382,6 +385,7 @@ export async function view(
       }
       if (errEvents.length === 0) {
         console.log("No errors found in trace");
+        printObservedOutcomeCounts(events, id);
         return;
       }
 
@@ -439,6 +443,7 @@ export async function view(
       } else {
         printStepTree(pruned, 0, options.verbose === true);
       }
+      printObservedOutcomeCounts(events, id);
       return;
     }
 
@@ -499,6 +504,7 @@ export async function view(
     }
 
     console.log("");
+    printObservedOutcomeCounts(events, id);
     console.log(`Trace file: ${filePath}`);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

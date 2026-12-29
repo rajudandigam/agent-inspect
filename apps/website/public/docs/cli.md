@@ -155,6 +155,8 @@ Options:
 - `--json`: print raw trace events as JSON
 - `--tui`: open optional interactive TUI viewer (requires `@agent-inspect/tui`)
 
+Human `view` and `what` output keep the execution status (`success` / `error`) and add an `Observed outcomes:` count line when the run recorded observations. The line reports counts only; it does not print observation names or payloads. `--json` stays unchanged.
+
 ### 6.3 `clean`
 
 Safely delete old local trace files. This is safety-critical: the CLI verifies trace files before deletion.

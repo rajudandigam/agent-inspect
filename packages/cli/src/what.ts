@@ -4,6 +4,7 @@ import {
   resolveTraceDir,
 } from "@agent-inspect/core/advanced";
 
+import { printObservedOutcomeCounts } from "./observed-outcomes.js";
 import { readRunTraceEvents } from "./read-run.js";
 
 export interface WhatCommandOptions {
@@ -52,4 +53,5 @@ export async function whatCommand(
   }
 
   console.log(renderRunWhat(summary, { correlation: !options.noCorrelation }));
+  printObservedOutcomeCounts(events, id);
 }
