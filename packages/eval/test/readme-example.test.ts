@@ -24,7 +24,8 @@ describe("@agent-inspect/eval README example", () => {
     expect(readme).toContain("evalRun");
     expect(readme).toContain("checks:");
     expect(readme).toContain("process.exitCode");
-    expect(readme).toContain("is ignored and falls back to");
+    expect(readme).toContain("is rejected with");
+    expect(readme).toContain("AI_EVAL_INVALID_ARGUMENTS");
     expect(readme).not.toContain("rules: [/*");
   });
 

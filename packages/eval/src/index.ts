@@ -331,6 +331,46 @@ function defaultRules(): EvalRule[] {
   return [checks.requireSuccess()];
 }
 
+const EVAL_RUN_OPTION_KEYS = new Set(["checks", "runId", "format"]);
+
+function invalidEvalRunOptions(message: string): EvalDiagnostic {
+  return {
+    code: "AI_EVAL_INVALID_ARGUMENTS",
+    severity: "error",
+    message,
+  };
+}
+
+function validateEvalRunOptions(options: unknown): EvalDiagnostic | undefined {
+  if (options === undefined) {
+    return undefined;
+  }
+  if (options === null || typeof options !== "object" || Array.isArray(options)) {
+    return invalidEvalRunOptions(
+      "evalRun options must be an object with checks, runId, or format.",
+    );
+  }
+  const record = options as Record<string, unknown>;
+  if (Object.prototype.hasOwnProperty.call(record, "rules")) {
+    return invalidEvalRunOptions("evalRun expects checks, not rules.");
+  }
+  const unknown = Object.keys(record)
+    .filter((key) => !EVAL_RUN_OPTION_KEYS.has(key))
+    .sort((a, b) => a.localeCompare(b));
+  if (unknown[0] !== undefined) {
+    return invalidEvalRunOptions(
+      `Unknown evalRun option: ${unknown[0]}. Use checks, runId, or format.`,
+    );
+  }
+  if (
+    Object.prototype.hasOwnProperty.call(record, "checks") &&
+    !Array.isArray(record.checks)
+  ) {
+    return invalidEvalRunOptions("evalRun checks must be an array.");
+  }
+  return undefined;
+}
+
 function unreadableTraceCheckResult(message: string): TraceCheckResult {
   return {
     ok: false,
@@ -418,6 +458,10 @@ export async function evalRun(
   input: EvalRunInput,
   options: EvalRunOptions = {},
 ): Promise<EvalRunResult> {
+  const optionError = validateEvalRunOptions(options);
+  if (optionError !== undefined) {
+    return errorResult("unknown", [optionError]);
+  }
   const resolved = await resolveRead(input, options);
   if (resolved.read === undefined) {
     return errorResult("unknown", resolved.diagnostics);

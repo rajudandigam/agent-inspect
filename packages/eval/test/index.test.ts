@@ -545,6 +545,80 @@ describe("@agent-inspect/eval", () => {
     expect(result.diagnostics[0]?.code).toBe("AI_EVAL_UNSUPPORTED_FORMAT");
   });
 
+  it("keeps omitted evalRun options on the requireSuccess default", async () => {
+    const result = await evalRun(read());
+
+    expect(result.ok).toBe(true);
+    expect(result.status).toBe("pass");
+    expect(result.findings).toEqual([]);
+  });
+
+  it("fails a missing required tool when checks uses the documented key", async () => {
+    const result = await evalRun(read(), {
+      checks: [checks.requiredTools(["deliberately-missing"])],
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe("fail");
+    expect(findingIds(result)).toEqual(["eval.requiredTools"]);
+  });
+
+  it("rejects evalRun rules instead of falling back to default checks", async () => {
+    const result = await evalRun(read(), {
+      rules: [checks.requiredTools(["deliberately-missing"])],
+    } as never);
+
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe("error");
+    expect(result.diagnostics[0]?.code).toBe("AI_EVAL_INVALID_ARGUMENTS");
+    expect(result.diagnostics[0]?.message).toBe("evalRun expects checks, not rules.");
+    expect(result.diagnostics[0]?.message).not.toContain("deliberately-missing");
+    expect(result.findings).toEqual([]);
+  });
+
+  it("rejects evalRun options that mix checks with rules", async () => {
+    const result = await evalRun(read(), {
+      checks: [checks.requireSuccess()],
+      rules: [checks.requiredTools(["deliberately-missing"])],
+    } as never);
+
+    expect(result.status).toBe("error");
+    expect(result.diagnostics[0]?.message).toBe("evalRun expects checks, not rules.");
+  });
+
+  it("rejects null, non-array, and unknown evalRun options", async () => {
+    const nullOptions = await evalRun(read(), null as never);
+    expect(nullOptions.status).toBe("error");
+    expect(nullOptions.diagnostics[0]?.code).toBe("AI_EVAL_INVALID_ARGUMENTS");
+
+    const nonArray = await evalRun(read(), { checks: null } as never);
+    expect(nonArray.status).toBe("error");
+    expect(nonArray.diagnostics[0]?.message).toBe("evalRun checks must be an array.");
+
+    const unknown = await evalRun(read(), { selects: ["eval.requireSuccess"] } as never);
+    expect(unknown.status).toBe("error");
+    expect(unknown.diagnostics[0]?.message).toBe(
+      "Unknown evalRun option: selects. Use checks, runId, or format.",
+    );
+  });
+
+  it("keeps an explicit empty checks array distinct from omitted defaults", async () => {
+    const result = await evalRun(read({ status: "error" }), { checks: [] });
+
+    expect(result.ok).toBe(true);
+    expect(result.status).toBe("pass");
+    expect(result.findings).toEqual([]);
+  });
+
+  it("rejects invalid evalRun options before reading a missing trace", async () => {
+    const result = await evalRun("/definitely/missing/trace.jsonl", {
+      rules: [checks.requireSuccess()],
+    } as never);
+
+    expect(result.status).toBe("error");
+    expect(result.diagnostics[0]?.code).toBe("AI_EVAL_INVALID_ARGUMENTS");
+  });
+
   it("evaluates a TraceContract through the shared decision object", async () => {
     const evaluated = await evalTraceContract(read(), {
       run: { allowedStatuses: ["ok"] },
