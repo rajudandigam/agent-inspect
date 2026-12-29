@@ -5,8 +5,8 @@
 > **Canonical roadmap:** [ROADMAP.md](./ROADMAP.md)
 
 ```yaml
-baselineVersion: "7.0.1"
-publishedVersion: "7.0.1"
+baselineVersion: "7.0.2"
+publishedVersion: "7.0.2"
 pendingPublishVersion: "7.0.2"
 currentTrain: "behavioral-testing-v7-sequence"
 trainStatus: "Published 7.0.1; README redaction guidance and Python OTLP recipe landed (#670–#671); 7.0.2 patch next; Task D review-only; #496/#506 left red"

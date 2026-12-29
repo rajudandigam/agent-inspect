@@ -1,5 +1,11 @@
 # @agent-inspect/circuit
 
+## 7.0.2
+
+### Patch Changes
+
+- 924dcdb: Ship 7.0.2: clarify that default local redaction is key-based, and add the offline Python OTLP recipe for distinct page-read and forbidden send-attempt checks.
+
 ## 7.0.1
 
 ### Patch Changes
