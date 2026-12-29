@@ -7,16 +7,16 @@
 ```yaml
 baselineVersion: "7.0.0"
 publishedVersion: "7.0.0"
-pendingPublishVersion: null
+pendingPublishVersion: "7.0.1"
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 7.0.0; behavioral-testing sequence complete; 7.0.x stabilization; Task D review-only; #496/#506 left red"
+trainStatus: "Published 7.0.0; 7.0.x stabilization landed (#656–#666); 7.0.1 patch next; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
 branch: "main"
-currentChunk: "7.0.x stabilization"
-lastConfirmedCommit: "00f86b34"
-lastValidationLevel: "Trusted Publish 52229843944; 18/18 npm 7.0.0 with provenance; published migration and 16-case prerequisite corpus passed"
-nextAction: "Maintain 7.0.x with proven regression fixes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
+currentChunk: "7.0.1 — publish 7.0.x stabilization"
+lastConfirmedCommit: "bf0d6196"
+lastValidationLevel: "main bf0d6196: serial vitest 347/2905, serial coverage 344/2881, typecheck, fixtures, recipes 68, repo:health, pack:smoke, compat:smoke; main CI 52470750102 green; 7.0.0 remains published"
+nextAction: "Publish 7.0.1 for the merged 7.0.x stabilization; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
 githubIssues:
@@ -108,8 +108,9 @@ completedChunks:
   - "6.33.0 AI SDK and Vitest compatibility (#644 → #645 → Publish 52195152126; 18/18 npm)"
   - "6.34.0 opt-in per-action prerequisite matching (#647 → #648 → Publish 52214837849; 18/18 npm)"
   - "7.0.0 strict declared-check defaults and migration (#650 → #651 → #652 → Publish 52229843944; 18/18 npm)"
+  - "7.0.x stabilization (#656–#666)"
 queuedChunks:
-  - "7.0.x stabilization; Task D remains review-only"
+  - "7.0.1 stabilization patch; Task D remains review-only"
   - "W04/#484 partner acceptance of -003 packet"
   - "W05/#485 residual if any after Om diagnostics"
   - "W22 C10 Elastic / Collector Docker when credentials"
@@ -153,12 +154,12 @@ worktreeIgnoreOnly:
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
   LAST_PUBLISHED_RELEASE: 7.0.0
-  PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence complete; 7.0.0 published; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
-  NEXT: 7.0.x stabilization
+  PENDING_PUBLISH: 7.0.1
+  ACTIVE: behavioral-testing sequence complete; 7.0.0 published; 7.0.x stabilization landed (#656–#666); Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  NEXT: 7.0.1 stabilization patch
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
   EVIDENCE_GATE: not approved
   ADOPTION_FREEZE: excluded
-updatedAt: "2026-12-27"
+updatedAt: "2026-12-28"
 ```
