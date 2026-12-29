@@ -598,6 +598,28 @@ function spanEventId(spanId: string): string {
   return `openai_agents_span:${spanId}`;
 }
 
+const INTERRUPT_LIFECYCLE = "abandoned-close";
+const INTERRUPT_MESSAGE = "OpenAI Agents processor shut down before completion.";
+
+async function withTimeout<T>(work: Promise<T>, timeoutMs?: number): Promise<T> {
+  if (timeoutMs === undefined || !Number.isFinite(timeoutMs) || timeoutMs < 0) {
+    return work;
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      work,
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error("OpenAI Agents processor shutdown timed out."));
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 class AgentInspectOpenAiAgentsTracingProcessor implements AgentInspectOpenAiAgentsProcessor {
   readonly installMode = "setTraceProcessors" as const;
   readonly localOnly = true as const;
@@ -619,6 +641,8 @@ class AgentInspectOpenAiAgentsTracingProcessor implements AgentInspectOpenAiAgen
   private readonly activeTraces = new Map<string, ActiveTrace>();
   private readonly activeSpans = new Map<string, ActiveSpan>();
   private closed = false;
+  private inflight = 0;
+  private shutdownPromise: Promise<void> | undefined;
 
   constructor(private readonly options: AgentInspectOpenAiAgentsOptions) {
     this.requestedCapture = options.capture ?? "metadata-only";
@@ -640,6 +664,8 @@ class AgentInspectOpenAiAgentsTracingProcessor implements AgentInspectOpenAiAgen
       "activeTraces",
       "activeSpans",
       "closed",
+      "inflight",
+      "shutdownPromise",
     ] as const) {
       Object.defineProperty(this, key, { enumerable: false });
     }
@@ -652,11 +678,6 @@ class AgentInspectOpenAiAgentsTracingProcessor implements AgentInspectOpenAiAgen
 
   async onTraceStart(trace: Trace): Promise<void> {
     await this.handleLifecycle("onTraceStart", async () => {
-      if (this.closed) {
-        this.recordLifecycleWarning("onTraceStart ignored because processor is shut down.");
-        return;
-      }
-
       const startedAt = nowIso();
       const name = this.options.workflowName ?? trace.name ?? "openai-agents-run";
       const eventId = traceEventId(trace.traceId);
@@ -702,11 +723,6 @@ class AgentInspectOpenAiAgentsTracingProcessor implements AgentInspectOpenAiAgen
 
   async onTraceEnd(trace: Trace): Promise<void> {
     await this.handleLifecycle("onTraceEnd", async () => {
-      if (this.closed) {
-        this.recordLifecycleWarning("onTraceEnd ignored because processor is shut down.");
-        return;
-      }
-
       const active = this.activeTraces.get(trace.traceId);
       if (!active) {
         this.recordLifecycleWarning(
@@ -745,11 +761,6 @@ class AgentInspectOpenAiAgentsTracingProcessor implements AgentInspectOpenAiAgen
 
   async onSpanStart(span: Span<SpanData>): Promise<void> {
     await this.handleLifecycle("onSpanStart", async () => {
-      if (this.closed) {
-        this.recordLifecycleWarning("onSpanStart ignored because processor is shut down.");
-        return;
-      }
-
       const startedAt = span.startedAt ?? nowIso();
       const eventId = spanEventId(span.spanId);
       const parentId = this.resolveParentEventId(span);
@@ -796,11 +807,6 @@ class AgentInspectOpenAiAgentsTracingProcessor implements AgentInspectOpenAiAgen
 
   async onSpanEnd(span: Span<SpanData>): Promise<void> {
     await this.handleLifecycle("onSpanEnd", async () => {
-      if (this.closed) {
-        this.recordLifecycleWarning("onSpanEnd ignored because processor is shut down.");
-        return;
-      }
-
       const active = this.activeSpans.get(span.spanId);
       if (!active) {
         this.recordLifecycleWarning(
@@ -860,18 +866,10 @@ class AgentInspectOpenAiAgentsTracingProcessor implements AgentInspectOpenAiAgen
     }
   }
 
-  async shutdown(_timeout?: number): Promise<void> {
-    if (this.closed) return;
-    try {
-      await this.writer?.close?.();
-    } catch (error) {
-      this.diagnostics.shutdownFailures += 1;
-      this.diagnostics.lastError = normalizeError(error);
-    } finally {
-      this.closed = true;
-      this.activeTraces.clear();
-      this.activeSpans.clear();
-    }
+  async shutdown(timeout?: number): Promise<void> {
+    if (this.shutdownPromise) return this.shutdownPromise;
+    this.shutdownPromise = this.shutdownOnce(timeout);
+    return this.shutdownPromise;
   }
 
   getDiagnostics(): AgentInspectOpenAiAgentsDiagnostics {
@@ -899,14 +897,116 @@ class AgentInspectOpenAiAgentsTracingProcessor implements AgentInspectOpenAiAgen
     return this.activeTraces.get(span.traceId)?.eventId;
   }
 
+  private async shutdownOnce(timeout?: number): Promise<void> {
+    this.closed = true;
+    const deadline =
+      timeout !== undefined && Number.isFinite(timeout) && timeout >= 0
+        ? Date.now() + timeout
+        : undefined;
+    const remaining = (): number | undefined =>
+      deadline === undefined ? undefined : Math.max(0, deadline - Date.now());
+
+    try {
+      await withTimeout(this.waitForInflight(), remaining());
+      await this.settleAbandonedWork();
+    } catch (error) {
+      this.diagnostics.shutdownFailures += 1;
+      this.diagnostics.lastError = normalizeError(error);
+    }
+
+    try {
+      await withTimeout(Promise.resolve(this.writer?.flush?.()), remaining());
+    } catch (error) {
+      this.diagnostics.flushFailures += 1;
+      this.diagnostics.lastError = normalizeError(error);
+    }
+
+    try {
+      await withTimeout(Promise.resolve(this.writer?.close?.()), remaining());
+    } catch (error) {
+      this.diagnostics.shutdownFailures += 1;
+      this.diagnostics.lastError = normalizeError(error);
+    } finally {
+      this.activeTraces.clear();
+      this.activeSpans.clear();
+    }
+  }
+
+  private async waitForInflight(): Promise<void> {
+    while (this.inflight > 0) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+  }
+
+  private async settleAbandonedWork(): Promise<void> {
+    const endedAt = nowIso();
+    for (const active of this.activeSpans.values()) {
+      await this.write({
+        schemaVersion: "0.2",
+        eventId: active.eventId,
+        runId: active.runId,
+        parentId: active.parentId,
+        kind: active.kind,
+        name: active.name,
+        status: "unknown",
+        timestamp: endedAt,
+        startedAt: active.startedAt,
+        endedAt,
+        durationMs: durationMs(active.startedAt, endedAt),
+        confidence: "explicit",
+        source: OPENAI_AGENTS_SOURCE,
+        attributes: {
+          legacyEvent: "step_completed",
+          lifecycle: INTERRUPT_LIFECYCLE,
+        },
+        error: { message: INTERRUPT_MESSAGE },
+      });
+    }
+    this.activeSpans.clear();
+
+    for (const [traceId, active] of this.activeTraces) {
+      await this.write({
+        schemaVersion: "0.2",
+        eventId: active.eventId,
+        runId: traceId,
+        kind: "RUN",
+        name: active.name,
+        status: "unknown",
+        timestamp: endedAt,
+        startedAt: active.startedAt,
+        endedAt,
+        durationMs: durationMs(active.startedAt, endedAt),
+        confidence: "explicit",
+        source: OPENAI_AGENTS_SOURCE,
+        attributes: {
+          legacyEvent: "run_completed",
+          installMode: this.installMode,
+          lifecycle: INTERRUPT_LIFECYCLE,
+        },
+        error: { message: INTERRUPT_MESSAGE },
+        trace: {
+          traceId,
+        },
+      });
+    }
+    this.activeTraces.clear();
+  }
+
   private async handleLifecycle(
     callbackName: string,
     run: () => Promise<void>,
   ): Promise<void> {
+    this.inflight += 1;
     try {
+      if (this.closed) {
+        this.recordLifecycleWarning(`${callbackName} ignored because processor is shut down.`);
+        return;
+      }
       await run();
     } catch (error) {
       this.recordLifecycleWarning(`${callbackName}: ${normalizeError(error)}`);
+    } finally {
+      this.inflight -= 1;
     }
   }
 
