@@ -24,6 +24,7 @@ Core boundary frozen; evidence-backed **security, correctness, compatibility, in
 | **6.33.0** | AI SDK and Vitest qualification | Published |
 | **6.34.0** | Opt-in per-action prerequisite matching | Published |
 | **7.0.0** | Strict declared-check defaults | Published |
+| **7.0.1** | 7.0.x stabilization | Published |
 
 ```text
 LAST_PUBLISHED_RELEASE: 7.0.1
