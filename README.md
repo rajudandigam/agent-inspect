@@ -170,7 +170,7 @@ See the factual [comparison guide](https://github.com/rajudandigam/agent-inspect
 
 - Traces are local JSONL under `.agent-inspect/` or `AGENT_INSPECT_TRACE_DIR`.
 - Capture is metadata-only by default; raw prompts and outputs require opt-in.
-- Write-time redaction is enabled by default. The `redact` command creates a separate redacted copy and does not mutate its source.
+- Write-time redaction is enabled by default and is key-based. The default `local` profile redacts sensitive keys before disk; emails, phone numbers, and other values in free-text metadata can remain in the local JSONL. The `redact` command and the `share`/`strict` profiles transform a derived copy and do not mutate the source. Review any copy before sharing.
 - Core capture and inspection do not require an AgentInspect account, collector, or default upload.
 - Redaction and `verify-safe` are best-effort controls, not privacy, security, or compliance certification.
 - Optional MCP, standards export, and customer-owned Studio surfaces are explicit and have their own network boundaries.
