@@ -1,0 +1,6 @@
+labels 32/32; baseline 16/16; candidate 12/16; outputs 32/32; service-misses 4; no-load 8; fixture verification, not a claim that every trial passed
+case normal --before-read; origin synthetic; route pass; output pass; order pass; exit 0
+case late; origin synthetic; route pass; output pass; order skipped; exit 0
+case late --before-read; origin synthetic; route pass; output pass; order fail; exit 1
+case missing; origin synthetic; route fail; output pass; order skipped; exit 1
+case arithmetic --before-read; origin synthetic; route pass; output pass; order inapplicable; exit 0

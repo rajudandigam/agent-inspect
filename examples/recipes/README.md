@@ -93,6 +93,7 @@ pointed at something real, per NETWORK-BEHAVIOR.md.
 | [retry-fallback](retry-fallback) | Understand model fallback | `agent-inspect` | No | No network | Stable | `pnpm --filter agent-inspect-recipe-retry-fallback start` |
 | [runtime-and-ingestion](runtime-and-ingestion) | Ingest traces from any format | `agent-inspect` | No | No network | Stable | `pnpm --filter agent-inspect-recipe-runtime-and-ingestion start` |
 | [shareable-bundle-basic](shareable-bundle-basic) | Build a shareable bundle | `agent-inspect` | No | No network | Supported <sup>Workspace / bundles / observed outcomes / Evidence v2</sup> | `pnpm --filter agent-inspect-recipe-shareable-bundle-basic start` |
+| [skillci-routing](skillci-routing) | Replay SkillCI routing labels and opt into a first-read order check | `createInspector`, `agent-inspect/checks` | No | Synthetic fixtures only | Beta <sup>TraceContract API</sup> | `pnpm --filter agent-inspect-recipe-skillci-routing start` |
 | [test-reporter-artifacts](test-reporter-artifacts) | Attach traces to test runs | `agent-inspect` | No | No network | Stable | `pnpm --filter agent-inspect-recipe-test-reporter-artifacts start` |
 | [timeout-ledger-effects](timeout-ledger-effects) | Distinguish timeout-after-commit retries vs observed effects (#492) | `agent-inspect` | No | Synthetic fixtures only | Beta <sup>TraceContract API</sup> | `pnpm --filter agent-inspect-recipe-timeout-ledger-effects start` |
 | [tool-failure-retry](tool-failure-retry) | Understand tool retries | `agent-inspect` | No | No network | Stable | `pnpm --filter agent-inspect-recipe-tool-failure-retry start` |
@@ -152,6 +153,7 @@ each package README's `**Support level:**` line, except where a recipe uses a fe
 | [browser-mcp-observed-outcomes](browser-mcp-observed-outcomes) | Successful Browser/MCP-style action with a failed independent state observation | `step.tool`, `observeOutcome`, observation CLI filters | yes | no |
 | [webmcp-native-evidence](webmcp-native-evidence) | Synthetic WebMCP operation evidence → check → Evidence v2 (native lane documented, not claimed here) | `createInspector`, `observeOutcome`, required-tool + observation gate | yes | no |
 | [webmcp-refusal-replay](webmcp-refusal-replay) | Offline replay of recorded WebMCP call counts after refusals and errors | `createInspector`, `observeOutcome`, required-observation gate | yes | no |
+| [skillci-routing](skillci-routing) | Offline SkillCI routing replay with an optional first-read policy | `createInspector`, TraceContract required/forbidden/order | yes | no |
 | [guardrails-basic](guardrails-basic) | v2.5 deterministic guardrail samples | `@agent-inspect/guardrails`, phrase/PII/injection rules | yes | no |
 | [circuit-breaker-basic](circuit-breaker-basic) | v2.5 circuit repetition analysis | `@agent-inspect/circuit`, tool/args repetition | yes | no |
 | [read-only-mcp-server](read-only-mcp-server) | v2.6 read-only MCP trace tools | `@agent-inspect/mcp-server`, list/search/check tools | yes | no |

@@ -77,6 +77,7 @@ const RECIPES = [
   "refund-value-entity-checks",
   "retriever-llm-order-otlp",
   "webmcp-refusal-replay",
+  "skillci-routing",
 ];
 
 const LOG_RECIPE_FILES = {

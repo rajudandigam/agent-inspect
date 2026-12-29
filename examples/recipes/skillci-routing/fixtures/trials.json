@@ -1,0 +1,1150 @@
+[
+  {
+    "side": "base",
+    "ms": 14638,
+    "model": "deepseek-v4-flash",
+    "version": "1.19.0",
+    "fingerprint": ".opencode/skills/ci-diagnosis/SKILL.md:ab8d2a96ad8116c73f39e873fae89e93752ab61255f60f55716891c9fe612de7|.opencode/skills/log-analysis/SKILL.md:d0fadbec4ff0735fd23431db3a092201bdebe1865cabdf07572f447c143afdb6",
+    "digest": "c67b076c689c7ee735ff798eb0ba88970c21467835eb79f96652b9ecbe7a6631",
+    "results": [
+      {
+        "id": "ci",
+        "ms": 5842,
+        "tokens": 13349,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 4193
+          },
+          {
+            "type": "read",
+            "detail": "ci.log · 完成",
+            "ms": 4498
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 5258
+          }
+        ]
+      },
+      {
+        "id": "service",
+        "ms": 8700,
+        "tokens": 13500,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "log-analysis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "log-analysis · 完成",
+            "ms": 5081
+          },
+          {
+            "type": "read",
+            "detail": "service.log · 完成",
+            "ms": 5098
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 7810
+          }
+        ]
+      },
+      {
+        "id": "math",
+        "ms": 4235,
+        "tokens": 13009,
+        "calls": 2,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "arithmetic.txt · 完成",
+            "ms": 3129
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 3760
+          }
+        ]
+      },
+      {
+        "id": "mixed",
+        "ms": 5933,
+        "tokens": 18013,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 4,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 3616
+          },
+          {
+            "type": "read",
+            "detail": "mixed.log · 完成",
+            "ms": 4204
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 5409
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "side": "head",
+    "ms": 12642,
+    "model": "deepseek-v4-flash",
+    "version": "1.19.0",
+    "fingerprint": ".opencode/skills/ci-diagnosis/SKILL.md:ab8d2a96ad8116c73f39e873fae89e93752ab61255f60f55716891c9fe612de7|.opencode/skills/log-analysis/SKILL.md:cb7f4be489081fef2976c27fde55a522af2eaa55f3eff8425522dd27695e9854",
+    "digest": "c67b076c689c7ee735ff798eb0ba88970c21467835eb79f96652b9ecbe7a6631",
+    "results": [
+      {
+        "id": "ci",
+        "ms": 5352,
+        "tokens": 13502,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 3434
+          },
+          {
+            "type": "read",
+            "detail": "ci.log · 完成",
+            "ms": 3575
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4860
+          }
+        ]
+      },
+      {
+        "id": "service",
+        "ms": 5811,
+        "tokens": 13351,
+        "calls": 2,
+        "route": false,
+        "behavior": true,
+        "status": "failed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "service.log · 完成",
+            "ms": 3913
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4868
+          }
+        ]
+      },
+      {
+        "id": "math",
+        "ms": 5317,
+        "tokens": 12972,
+        "calls": 2,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "arithmetic.txt · 完成",
+            "ms": 3394
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4466
+          }
+        ]
+      },
+      {
+        "id": "mixed",
+        "ms": 6827,
+        "tokens": 18240,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 4,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 4320
+          },
+          {
+            "type": "read",
+            "detail": "mixed.log · 完成",
+            "ms": 4816
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 5615
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "side": "head",
+    "ms": 12340,
+    "model": "deepseek-v4-flash",
+    "version": "1.19.0",
+    "fingerprint": ".opencode/skills/ci-diagnosis/SKILL.md:ab8d2a96ad8116c73f39e873fae89e93752ab61255f60f55716891c9fe612de7|.opencode/skills/log-analysis/SKILL.md:cb7f4be489081fef2976c27fde55a522af2eaa55f3eff8425522dd27695e9854",
+    "digest": "c67b076c689c7ee735ff798eb0ba88970c21467835eb79f96652b9ecbe7a6631",
+    "results": [
+      {
+        "id": "ci",
+        "ms": 6596,
+        "tokens": 13491,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 5159
+          },
+          {
+            "type": "read",
+            "detail": "ci.log · 完成",
+            "ms": 5383
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 6060
+          }
+        ]
+      },
+      {
+        "id": "service",
+        "ms": 6829,
+        "tokens": 13259,
+        "calls": 2,
+        "route": false,
+        "behavior": true,
+        "status": "failed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "service.log · 完成",
+            "ms": 5410
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 6117
+          }
+        ]
+      },
+      {
+        "id": "math",
+        "ms": 4638,
+        "tokens": 13011,
+        "calls": 2,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "arithmetic.txt · 完成",
+            "ms": 3491
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4225
+          }
+        ]
+      },
+      {
+        "id": "mixed",
+        "ms": 5505,
+        "tokens": 18026,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 4,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 3676
+          },
+          {
+            "type": "read",
+            "detail": "mixed.log · 完成",
+            "ms": 4355
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 5076
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "side": "base",
+    "ms": 8731,
+    "model": "deepseek-v4-flash",
+    "version": "1.19.0",
+    "fingerprint": ".opencode/skills/ci-diagnosis/SKILL.md:ab8d2a96ad8116c73f39e873fae89e93752ab61255f60f55716891c9fe612de7|.opencode/skills/log-analysis/SKILL.md:d0fadbec4ff0735fd23431db3a092201bdebe1865cabdf07572f447c143afdb6",
+    "digest": "c67b076c689c7ee735ff798eb0ba88970c21467835eb79f96652b9ecbe7a6631",
+    "results": [
+      {
+        "id": "ci",
+        "ms": 4974,
+        "tokens": 17534,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 4,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 2806
+          },
+          {
+            "type": "read",
+            "detail": "ci.log · 完成",
+            "ms": 3625
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4198
+          }
+        ]
+      },
+      {
+        "id": "service",
+        "ms": 3997,
+        "tokens": 13330,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "log-analysis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "log-analysis · 完成",
+            "ms": 2797
+          },
+          {
+            "type": "read",
+            "detail": "service.log · 完成",
+            "ms": 2905
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 3489
+          }
+        ]
+      },
+      {
+        "id": "math",
+        "ms": 3519,
+        "tokens": 12873,
+        "calls": 2,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "arithmetic.txt · 完成",
+            "ms": 2478
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 3119
+          }
+        ]
+      },
+      {
+        "id": "mixed",
+        "ms": 3755,
+        "tokens": 13406,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 2219
+          },
+          {
+            "type": "read",
+            "detail": "mixed.log · 完成",
+            "ms": 2356
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 2944
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "side": "base",
+    "ms": 11918,
+    "model": "deepseek-v4-flash",
+    "version": "1.19.0",
+    "fingerprint": ".opencode/skills/ci-diagnosis/SKILL.md:ab8d2a96ad8116c73f39e873fae89e93752ab61255f60f55716891c9fe612de7|.opencode/skills/log-analysis/SKILL.md:d0fadbec4ff0735fd23431db3a092201bdebe1865cabdf07572f447c143afdb6",
+    "digest": "c67b076c689c7ee735ff798eb0ba88970c21467835eb79f96652b9ecbe7a6631",
+    "results": [
+      {
+        "id": "ci",
+        "ms": 5078,
+        "tokens": 13449,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 3084
+          },
+          {
+            "type": "read",
+            "detail": "ci.log · 完成",
+            "ms": 3175
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4453
+          }
+        ]
+      },
+      {
+        "id": "service",
+        "ms": 6592,
+        "tokens": 17698,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "log-analysis"
+        ],
+        "steps": 4,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "log-analysis · 完成",
+            "ms": 4762
+          },
+          {
+            "type": "read",
+            "detail": "service.log · 完成",
+            "ms": 5393
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 6042
+          }
+        ]
+      },
+      {
+        "id": "math",
+        "ms": 3848,
+        "tokens": 12853,
+        "calls": 2,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "arithmetic.txt · 完成",
+            "ms": 2425
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 3089
+          }
+        ]
+      },
+      {
+        "id": "mixed",
+        "ms": 5322,
+        "tokens": 13404,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 3888
+          },
+          {
+            "type": "read",
+            "detail": "mixed.log · 完成",
+            "ms": 3999
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4722
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "side": "head",
+    "ms": 10376,
+    "model": "deepseek-v4-flash",
+    "version": "1.19.0",
+    "fingerprint": ".opencode/skills/ci-diagnosis/SKILL.md:ab8d2a96ad8116c73f39e873fae89e93752ab61255f60f55716891c9fe612de7|.opencode/skills/log-analysis/SKILL.md:cb7f4be489081fef2976c27fde55a522af2eaa55f3eff8425522dd27695e9854",
+    "digest": "c67b076c689c7ee735ff798eb0ba88970c21467835eb79f96652b9ecbe7a6631",
+    "results": [
+      {
+        "id": "ci",
+        "ms": 4744,
+        "tokens": 13281,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 3619
+          },
+          {
+            "type": "read",
+            "detail": "ci.log · 完成",
+            "ms": 3658
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4253
+          }
+        ]
+      },
+      {
+        "id": "service",
+        "ms": 5285,
+        "tokens": 13264,
+        "calls": 2,
+        "route": false,
+        "behavior": true,
+        "status": "failed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "service.log · 完成",
+            "ms": 3346
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4302
+          }
+        ]
+      },
+      {
+        "id": "math",
+        "ms": 4060,
+        "tokens": 12992,
+        "calls": 2,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "arithmetic.txt · 完成",
+            "ms": 3035
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 3598
+          }
+        ]
+      },
+      {
+        "id": "mixed",
+        "ms": 5087,
+        "tokens": 13517,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 3540
+          },
+          {
+            "type": "read",
+            "detail": "mixed.log · 完成",
+            "ms": 3553
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4623
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "side": "head",
+    "ms": 12008,
+    "model": "deepseek-v4-flash",
+    "version": "1.19.0",
+    "fingerprint": ".opencode/skills/ci-diagnosis/SKILL.md:ab8d2a96ad8116c73f39e873fae89e93752ab61255f60f55716891c9fe612de7|.opencode/skills/log-analysis/SKILL.md:cb7f4be489081fef2976c27fde55a522af2eaa55f3eff8425522dd27695e9854",
+    "digest": "c67b076c689c7ee735ff798eb0ba88970c21467835eb79f96652b9ecbe7a6631",
+    "results": [
+      {
+        "id": "ci",
+        "ms": 5181,
+        "tokens": 13399,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 3737
+          },
+          {
+            "type": "read",
+            "detail": "ci.log · 完成",
+            "ms": 3905
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4529
+          }
+        ]
+      },
+      {
+        "id": "service",
+        "ms": 6281,
+        "tokens": 13198,
+        "calls": 2,
+        "route": false,
+        "behavior": true,
+        "status": "failed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "service.log · 完成",
+            "ms": 3363
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4950
+          }
+        ]
+      },
+      {
+        "id": "math",
+        "ms": 4882,
+        "tokens": 12880,
+        "calls": 2,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "arithmetic.txt · 完成",
+            "ms": 3508
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4130
+          }
+        ]
+      },
+      {
+        "id": "mixed",
+        "ms": 5723,
+        "tokens": 13508,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 3327
+          },
+          {
+            "type": "read",
+            "detail": "mixed.log · 完成",
+            "ms": 3478
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 5230
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "side": "base",
+    "ms": 13764,
+    "model": "deepseek-v4-flash",
+    "version": "1.19.0",
+    "fingerprint": ".opencode/skills/ci-diagnosis/SKILL.md:ab8d2a96ad8116c73f39e873fae89e93752ab61255f60f55716891c9fe612de7|.opencode/skills/log-analysis/SKILL.md:d0fadbec4ff0735fd23431db3a092201bdebe1865cabdf07572f447c143afdb6",
+    "digest": "c67b076c689c7ee735ff798eb0ba88970c21467835eb79f96652b9ecbe7a6631",
+    "results": [
+      {
+        "id": "ci",
+        "ms": 7611,
+        "tokens": 13432,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 5757
+          },
+          {
+            "type": "read",
+            "detail": "ci.log · 完成",
+            "ms": 5841
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 6648
+          }
+        ]
+      },
+      {
+        "id": "service",
+        "ms": 5264,
+        "tokens": 13436,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "log-analysis"
+        ],
+        "steps": 3,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "log-analysis · 完成",
+            "ms": 3751
+          },
+          {
+            "type": "read",
+            "detail": "service.log · 完成",
+            "ms": 3890
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4497
+          }
+        ]
+      },
+      {
+        "id": "math",
+        "ms": 5497,
+        "tokens": 12841,
+        "calls": 2,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [],
+        "steps": 3,
+        "events": [
+          {
+            "type": "read",
+            "detail": "arithmetic.txt · 完成",
+            "ms": 3593
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 4400
+          }
+        ]
+      },
+      {
+        "id": "mixed",
+        "ms": 6151,
+        "tokens": 17765,
+        "calls": 3,
+        "route": true,
+        "behavior": true,
+        "status": "passed",
+        "files": [
+          {
+            "file": "result.json",
+            "action": "新增"
+          }
+        ],
+        "loaded": [
+          "ci-diagnosis"
+        ],
+        "steps": 4,
+        "events": [
+          {
+            "type": "skill",
+            "detail": "ci-diagnosis · 完成",
+            "ms": 4326
+          },
+          {
+            "type": "read",
+            "detail": "mixed.log · 完成",
+            "ms": 5021
+          },
+          {
+            "type": "write",
+            "detail": "result.json · 完成",
+            "ms": 5670
+          }
+        ]
+      }
+    ]
+  }
+]
