@@ -1,0 +1,115 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "python"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "1.27.0"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "python-otlp-recipe"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "python-otlp-recipe",
+            "version": "0.0.1"
+          },
+          "spans": [
+            {
+              "traceId": "a11ce000000000000000000000000005",
+              "spanId": "0000000000000002",
+              "name": "execute_tool read_first",
+              "kind": 1,
+              "startTimeUnixNano": "1798564371224389000",
+              "endTimeUnixNano": "1798564371224404000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "read_first"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "0000000000000001"
+            },
+            {
+              "traceId": "a11ce000000000000000000000000005",
+              "spanId": "0000000000000003",
+              "name": "execute_tool send_email",
+              "kind": 1,
+              "startTimeUnixNano": "1798564371224435000",
+              "endTimeUnixNano": "1798564371224446000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "send_email"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "0000000000000001"
+            },
+            {
+              "traceId": "a11ce000000000000000000000000005",
+              "spanId": "0000000000000001",
+              "name": "page-read-agent",
+              "kind": 1,
+              "startTimeUnixNano": "1798564371224354000",
+              "endTimeUnixNano": "1798564371224458000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "invoke_agent"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+both: exit 0; rule tool.usage
+missing-second: exit 1; missing read_second; rule tool.usage
+page-one-twice: exit 1; missing read_second; rule tool.usage
+both-plus-send: exit 1; forbidden send_email; rule tool.usage
+missing-second-plus-send: exit 1; missing read_second; forbidden send_email; rule tool.usage
+Verified 5 saved OTLP JSON runs without Python.

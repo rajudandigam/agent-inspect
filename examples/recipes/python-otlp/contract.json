@@ -1,0 +1,8 @@
+{
+  "contract": {
+    "tools": {
+      "required": ["read_first", "read_second"],
+      "forbidden": ["send_email"]
+    }
+  }
+}

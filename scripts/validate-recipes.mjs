@@ -78,6 +78,7 @@ const RECIPES = [
   "retriever-llm-order-otlp",
   "webmcp-refusal-replay",
   "skillci-routing",
+  "python-otlp",
 ];
 
 const LOG_RECIPE_FILES = {
