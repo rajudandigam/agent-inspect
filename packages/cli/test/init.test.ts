@@ -38,6 +38,11 @@ describe("init CLI", () => {
     expect(config).toContain("traceDir");
     const demo = await readFile(path.join(tmpDir, "examples/agent-inspect-demo.mjs"), "utf8");
     expect(demo).not.toMatch(/input:\s*\{/);
+    expect(demo).toContain('from "agent-inspect"');
+    expect(demo).toContain("observe");
+    expect(demo).toContain('step.tool("lookup_orders"');
+    expect(demo).toContain('step("answer"');
+    expect(demo).toContain("match.count");
   });
 
   it.skipIf(process.platform === "win32")(
@@ -97,5 +102,28 @@ describe("init CLI", () => {
     const manual = await planInit({ framework: "manual", cwd: tmpDir });
     expect(observe.framework).toBe("custom");
     expect(manual.framework).toBe("custom");
+  });
+
+  it("keeps the custom demo nested lookup on observe and manual aliases", async () => {
+    await initCommand({ framework: "observe", cwd: tmpDir, yes: true });
+    const observeDemo = await readFile(path.join(tmpDir, "examples/agent-inspect-demo.mjs"), "utf8");
+    expect(observeDemo).toContain('step.tool("lookup_orders"');
+
+    const manualDir = await mkdtemp(path.join(os.tmpdir(), "agent-inspect-cli-init-manual-"));
+    try {
+      await initCommand({ framework: "manual", cwd: manualDir, yes: true });
+      const manualDemo = await readFile(path.join(manualDir, "examples/agent-inspect-demo.mjs"), "utf8");
+      expect(manualDemo).toBe(observeDemo);
+    } finally {
+      await rm(manualDir, { recursive: true, force: true });
+    }
+  });
+
+  it("does not rewrite an existing custom demo on a second init", async () => {
+    await initCommand({ framework: "custom", cwd: tmpDir, yes: true });
+    const first = await readFile(path.join(tmpDir, "examples/agent-inspect-demo.mjs"), "utf8");
+    await initCommand({ framework: "custom", cwd: tmpDir, yes: true });
+    const second = await readFile(path.join(tmpDir, "examples/agent-inspect-demo.mjs"), "utf8");
+    expect(second).toBe(first);
   });
 });

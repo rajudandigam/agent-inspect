@@ -39,7 +39,7 @@ Framework users: pick the correct capture path first — [CHOOSE-YOUR-CAPTURE-PA
 node examples/agent-inspect-demo.mjs
 ```
 
-No API keys. Deterministic local trace under `.agent-inspect/`.
+No API keys. Deterministic local trace under `.agent-inspect/`, including a nested `lookup_orders` tool.
 
 ## Minutes 2–3: Inspect
 
@@ -56,7 +56,7 @@ Replace `<run-id>` with the ID printed by `list` (do not guess “latest file”
 npx agent-inspect check <run-id> --dir .agent-inspect --preset trajectory
 ```
 
-Expected exit code `0` for the keyless demo. Add `--required-tool <name>` only when that tool is part of the real expected workflow.
+Expected exit code `0` for the keyless demo. The generated custom demo records `lookup_orders`, so `npx agent-inspect check <run-id> --dir .agent-inspect --required-tool lookup_orders` should also exit `0`. Add `--required-tool <name>` for a real expected tool when you replace the demo.
 
 ## Minutes 4–5: Share-safe artifact
 

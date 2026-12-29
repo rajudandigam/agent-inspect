@@ -288,11 +288,14 @@ main().catch((error) => {
 });
 `;
     default:
-      return `import { observe } from "agent-inspect";
+      return `import { observe, step } from "agent-inspect";
 
 class DemoAgent {
-  async run(input) {
-    return { answer: \`Echo: \${input.question}\` };
+  async run() {
+    return step("answer", async () => {
+      const match = await step.tool("lookup_orders", async () => ({ count: 2 }));
+      return { answer: String(match.count) + " orders" };
+    });
   }
 }
 
@@ -301,8 +304,9 @@ const agent = observe(new DemoAgent(), {
   silent: true,
 });
 
-await agent.run({ question: "hello" });
+await agent.run();
 console.log("Trace written to .agent-inspect/");
+console.log("Next: npx agent-inspect check <run-id> --required-tool lookup_orders");
 `;
   }
 }
