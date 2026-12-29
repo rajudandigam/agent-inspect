@@ -645,6 +645,15 @@ importers:
         specifier: 0.118.17
         version: 0.118.17(vo2cdgnsyt2louvqrsd246ss2u)
 
+  examples/recipes/python-otlp:
+    dependencies:
+      agent-inspect:
+        specifier: workspace:*
+        version: link:../../..
+      tsx:
+        specifier: ^4.19.0
+        version: 4.21.0
+
   examples/recipes/rag-pipeline:
     dependencies:
       agent-inspect:

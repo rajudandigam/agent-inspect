@@ -1,0 +1,115 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "python"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "1.27.0"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "python-otlp-recipe"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "python-otlp-recipe",
+            "version": "0.0.1"
+          },
+          "spans": [
+            {
+              "traceId": "a11ce000000000000000000000000001",
+              "spanId": "0000000000000002",
+              "name": "execute_tool read_first",
+              "kind": 1,
+              "startTimeUnixNano": "1798564371214902000",
+              "endTimeUnixNano": "1798564371214937000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "read_first"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "0000000000000001"
+            },
+            {
+              "traceId": "a11ce000000000000000000000000001",
+              "spanId": "0000000000000003",
+              "name": "execute_tool read_second",
+              "kind": 1,
+              "startTimeUnixNano": "1798564371214995000",
+              "endTimeUnixNano": "1798564371215016000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "read_second"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "0000000000000001"
+            },
+            {
+              "traceId": "a11ce000000000000000000000000001",
+              "spanId": "0000000000000001",
+              "name": "page-read-agent",
+              "kind": 1,
+              "startTimeUnixNano": "1798564371214819000",
+              "endTimeUnixNano": "1798564371215038000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "invoke_agent"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
