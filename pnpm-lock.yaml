@@ -476,6 +476,18 @@ importers:
         specifier: ^4.19.0
         version: 4.21.0
 
+  examples/recipes/mcp-declined-approval:
+    dependencies:
+      '@agent-inspect/mcp':
+        specifier: workspace:*
+        version: link:../../../packages/mcp
+      agent-inspect:
+        specifier: workspace:*
+        version: link:../../..
+      tsx:
+        specifier: ^4.19.0
+        version: 4.21.0
+
   examples/recipes/mcp-expected-rejection:
     dependencies:
       '@agent-inspect/mcp':

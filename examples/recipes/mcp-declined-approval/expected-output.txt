@@ -1,0 +1,4 @@
+MCP declined-approval recipe complete
+Declined run: contract=pass isError=true driverCalls=0 stateChanged=false driverSteps=0
+Approved control: contract=pass isError=false driverCalls=1 stateChanged=true driverSteps=1
+Proof combines wrapMcpClient outcome evidence with execution-side checks.

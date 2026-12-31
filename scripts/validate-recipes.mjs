@@ -41,6 +41,7 @@ const RECIPES = [
   "redact-share-safe-file",
   "eval-ci-artifacts",
   "mcp-client-tracing",
+  "mcp-declined-approval",
   "mcp-expected-rejection",
   "mcp-behavioral-session",
   "bounded-read-recovery",
