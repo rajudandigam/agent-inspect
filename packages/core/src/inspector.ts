@@ -21,6 +21,7 @@ import {
   createStepId,
   getDefaultTraceDir,
   truncateName,
+  warn,
 } from "./utils.js";
 
 const INSPECTOR_PERSISTED_SCHEMA_VERSION =
@@ -256,6 +257,10 @@ function stepTypeToKind(type: StepType): InspectKind {
   }
 }
 
+/** Warning shown when `traceDir` is passed to `createInspector` without a writer. */
+const TRACE_DIR_WITHOUT_WRITER_WARNING =
+  'createInspector: traceDir alone does not write trace files. Pass writer: fileWriter({ dir }) using fileWriter from "agent-inspect/writers".';
+
 export function createInspector(
   options: CreateInspectorOptions = {},
 ): Inspector {
@@ -269,6 +274,17 @@ export function createInspector(
     writer: options.writer,
     traceSafety,
   });
+
+  if (
+    options.enabled !== false &&
+    options.writer == null &&
+    typeof options.traceDir === "string" &&
+    options.traceDir.trim() !== ""
+  ) {
+    // Static text on purpose: never echo the caller's traceDir, which can
+    // carry usernames, project names or control characters into logs.
+    warn(TRACE_DIR_WITHOUT_WRITER_WARNING);
+  }
 
   async function write(event: PersistedInspectEvent): Promise<void> {
     const safe = preparePersistedInspectEventForWrite(event, traceSafety);
