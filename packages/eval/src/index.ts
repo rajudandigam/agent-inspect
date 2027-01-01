@@ -368,6 +368,39 @@ function validateEvalRunOptions(options: unknown): EvalDiagnostic | undefined {
   ) {
     return invalidEvalRunOptions("evalRun checks must be an array.");
   }
+  if (Array.isArray(record.checks)) {
+    for (let index = 0; index < record.checks.length; index += 1) {
+      const entryError = validateEvalCheckEntry(record.checks, index);
+      if (entryError !== undefined) {
+        return entryError;
+      }
+    }
+  }
+  return undefined;
+}
+
+function validateEvalCheckEntry(
+  checks: readonly unknown[],
+  index: number,
+): EvalDiagnostic | undefined {
+  if (!Object.prototype.hasOwnProperty.call(checks, index)) {
+    return invalidEvalRunOptions(`checks[${index}] must be an eval rule object.`);
+  }
+  const entry = checks[index];
+  if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+    return invalidEvalRunOptions(`checks[${index}] must be an eval rule object.`);
+  }
+  const rule = entry as Record<string, unknown>;
+  if (typeof rule.id !== "string" || rule.id.trim() === "") {
+    return invalidEvalRunOptions(
+      `checks[${index}].id must be a non-empty string.`,
+    );
+  }
+  if (typeof rule.evaluate !== "function") {
+    return invalidEvalRunOptions(
+      `checks[${index}].evaluate must be a function.`,
+    );
+  }
   return undefined;
 }
 

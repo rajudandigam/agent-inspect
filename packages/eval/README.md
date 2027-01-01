@@ -47,6 +47,10 @@ if (!result.ok) process.exitCode = 1;
 
 Runnable copies: [packages/eval/examples/readme-example.mjs](https://github.com/rajudandigam/agent-inspect/blob/main/packages/eval/examples/readme-example.mjs). Omit the lookup (`--missing-lookup`) and expect `eval.requiredTools` with exit `1`. `{ rules: [...] }` is rejected with `AI_EVAL_INVALID_ARGUMENTS`. Use `{ checks }`.
 
+Omit `checks` to run the default `requireSuccess()` rule. Pass `checks: []` for a deliberate zero-check pass. Each supplied `checks` entry must be a rule object with a non-empty string `id` and a callable `evaluate`. A hole, `null`, or otherwise malformed entry returns one indexed `AI_EVAL_INVALID_ARGUMENTS` result with `ok: false`, `status: "error"`, no findings, and zero passes. That validation runs before the trace is read and before any rule executes. The diagnostic names the compact index or field, such as `checks[1].id`, and does not echo supplied IDs, values, or trace content.
+
+`checks.requiredTools(["tool:lookup"])` compares the raw event name. `evalTraceContract` with `{ tools: { required: ["lookup"] } }` compares the logical tool name. A literal logical name `tool:lookup` is recorded as the raw name `tool:tool:lookup`.
+
 ## Privacy
 
 - Reads local files only

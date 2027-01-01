@@ -116,6 +116,26 @@ function findingIds(result: EvalRunResult): string[] {
   return result.findings.map((finding) => finding.ruleId);
 }
 
+function expectInvalidEval(
+  result: EvalRunResult,
+  index?: number,
+  sentinel?: string,
+): void {
+  expect(result.ok).toBe(false);
+  expect(result.status).toBe("error");
+  expect(result.diagnostics).toHaveLength(1);
+  expect(result.diagnostics[0]?.code).toBe("AI_EVAL_INVALID_ARGUMENTS");
+  expect(result.diagnostics[0]?.severity).toBe("error");
+  expect(result.summary.passed).toBe(0);
+  expect(result.findings).toEqual([]);
+  if (index !== undefined) {
+    expect(result.diagnostics[0]?.message).toContain(`checks[${index}]`);
+  }
+  if (sentinel !== undefined) {
+    expect(JSON.stringify(result)).not.toContain(sentinel);
+  }
+}
+
 describe("@agent-inspect/eval", () => {
   it("passes deterministic eval checks over a normalized local trace", async () => {
     const result = await evalRun(read(), {
@@ -617,6 +637,150 @@ describe("@agent-inspect/eval", () => {
 
     expect(result.status).toBe("error");
     expect(result.diagnostics[0]?.code).toBe("AI_EVAL_INVALID_ARGUMENTS");
+  });
+
+  it("keeps existing evalRun option guards for typos, explicit undefined checks, runId, and format", async () => {
+    const typo = await evalRun(read(), { chekcs: [checks.requireSuccess()] } as never);
+    expectInvalidEval(typo);
+    expect(typo.diagnostics[0]?.message).toBe(
+      "Unknown evalRun option: chekcs. Use checks, runId, or format.",
+    );
+
+    const explicitUndefined = await evalRun(read(), { checks: undefined } as never);
+    expectInvalidEval(explicitUndefined);
+    expect(explicitUndefined.diagnostics[0]?.message).toBe("evalRun checks must be an array.");
+
+    const withRunAndFormat = await evalRun(read(), {
+      checks: [checks.requireSuccess()],
+      runId: "run-eval",
+      format: "auto",
+    });
+    expect(withRunAndFormat.ok).toBe(true);
+    expect(withRunAndFormat.runId).toBe("run-eval");
+  });
+
+  it.each([
+    ["null entry", [null], 0],
+    ["undefined entry", [undefined], 0],
+    ["sparse hole", Array(1), 0],
+    ["primitive entry", ["DEMO_MARKER_72"], 0],
+    ["missing id", [{ category: "custom", evaluate() { return []; } }], 0],
+    ["empty id", [{ id: "", category: "custom", evaluate() { return []; } }], 0],
+    ["whitespace id", [{ id: "  ", category: "custom", evaluate() { return []; } }], 0],
+    ["numeric id", [{ id: 42, category: "custom", evaluate() { return []; } }], 0],
+    [
+      "missing evaluator",
+      [{ id: "DEMO_MARKER_72", category: "custom" }],
+      0,
+    ],
+    [
+      "non-callable evaluator",
+      [{ id: "DEMO_MARKER_72", category: "custom", evaluate: 5 }],
+      0,
+    ],
+  ] as const)("rejects a malformed check entry: %s", async (_name, entries, index) => {
+    const result = await evalRun(read(), { checks: entries } as never);
+    expectInvalidEval(result, index, "DEMO_MARKER_72");
+  });
+
+  it("reports the first invalid check index and does not run a later valid callback", async () => {
+    let called = 0;
+    const valid = {
+      id: "later-valid",
+      category: "custom" as const,
+      evaluate() {
+        called += 1;
+        return [];
+      },
+    };
+    const firstInvalid = await evalRun(read(), {
+      checks: [null, valid],
+    } as never);
+    expectInvalidEval(firstInvalid, 0);
+    expect(called).toBe(0);
+
+    const secondInvalid = await evalRun(read(), {
+      checks: [valid, { id: "DEMO_MARKER_72", category: "custom" }],
+    } as never);
+    expectInvalidEval(secondInvalid, 1, "DEMO_MARKER_72");
+    expect(called).toBe(0);
+  });
+
+  it("rejects a malformed check entry before reading a missing trace", async () => {
+    const result = await evalRun("/definitely/missing/trace.jsonl", {
+      checks: [null],
+    } as never);
+    expectInvalidEval(result, 0);
+  });
+
+  it("does not invoke an otherwise valid rule when a later entry is invalid", async () => {
+    let called = 0;
+    const result = await evalRun(read(), {
+      checks: [
+        {
+          id: "counting",
+          category: "custom",
+          evaluate() {
+            called += 1;
+            return [];
+          },
+        },
+        { id: "z", category: "custom" },
+      ],
+    } as never);
+
+    expectInvalidEval(result, 1);
+    expect(called).toBe(0);
+  });
+
+  it("accepts frozen valid checks, a custom evaluator, and duplicate supported rule instances", async () => {
+    const frozen = Object.freeze({
+      runId: "run-eval",
+      format: "auto" as const,
+      checks: Object.freeze([checks.requireSuccess(), checks.requiredTools(["searchDocs"])]),
+    });
+    const frozenResult = await evalRun(read(), frozen);
+    expect(frozenResult.ok).toBe(true);
+    expect(frozenResult.summary.passed).toBe(2);
+
+    const custom = await evalRun(read(), {
+      checks: [
+        {
+          id: "custom-ok",
+          category: "custom",
+          evaluate() {
+            return [];
+          },
+        },
+      ],
+    });
+    expect(custom.ok).toBe(true);
+    expect(custom.summary.passed).toBe(1);
+
+    const duplicates = await evalRun(read(), {
+      checks: [checks.requireSuccess(), checks.requireSuccess()],
+    });
+    expect(duplicates.ok).toBe(true);
+    expect(duplicates.summary.passed).toBe(2);
+  });
+
+  it("preserves AI_EVAL_RULE_FAILED when a structurally valid rule throws", async () => {
+    const result = await evalRun(read(), {
+      checks: [
+        {
+          id: "throws",
+          category: "custom",
+          evaluate() {
+            throw new Error("fixture");
+          },
+        },
+      ],
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe("error");
+    expect(result.diagnostics[0]?.code).toBe("AI_EVAL_RULE_FAILED");
+    expect(result.diagnostics[0]?.ruleId).toBe("throws");
   });
 
   it("evaluates a TraceContract through the shared decision object", async () => {
