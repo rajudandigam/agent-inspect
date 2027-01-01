@@ -10,9 +10,9 @@ This public roadmap describes direction — not a delivery guarantee. See [docs/
 
 ---
 
-## Current — published `7.0.2`
+## Current — published `7.0.3`
 
-**Current release line:** **7.0.2** (eighteen fixed-group public packages). Persisted schema **1.0**. Node.js **≥ 20**. **MIT**. Actively maintained.
+**Current release line:** **7.0.3** (eighteen fixed-group public packages). Persisted schema **1.0**. Node.js **≥ 20**. **MIT**. Actively maintained.
 
 Core boundary frozen; evidence-backed **security, correctness, compatibility, interoperability, and public-truth patches** remain active. Implementation of the local behavioral-testing sequence is authorized. Retained-use / conformance claims stay gated on accepted external evidence. **7.0 publication requires the V7 migration, parity, and release checklist**.
 
@@ -28,7 +28,7 @@ Core boundary frozen; evidence-backed **security, correctness, compatibility, in
 | **7.0.2** | Key-based local redaction guidance and Python OTLP recipe | Published |
 
 ```text
-LAST_PUBLISHED_RELEASE: 7.0.2
+LAST_PUBLISHED_RELEASE: 7.0.3
 ACTIVE: behavioral-testing-v7-sequence
 V7_IMPLEMENTATION: authorized
 V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist
