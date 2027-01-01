@@ -7,8 +7,8 @@
 > Tenet UI MCP case study at `/docs/case-studies/tenet-ui-mcp/` is verified for landing on `main`. YAML versions and 7.0.2 publication state stay unchanged. Website deploy after merge; no npm patch.
 
 ```yaml
-baselineVersion: "7.0.2"
-publishedVersion: "7.0.2"
+baselineVersion: "7.0.3"
+publishedVersion: "7.0.3"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
 trainStatus: "Published 7.0.2; remaining 7.0.x docs and recipe published; Task D review-only; #496/#506 left red"

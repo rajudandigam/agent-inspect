@@ -1,6 +1,6 @@
 {
   "name": "agent-inspect",
-  "version": "7.0.2",
+  "version": "7.0.3",
   "license": "MIT",
   "type": "module",
   "description": "Local evidence debugger and trajectory-test toolkit for TypeScript AI agents — execution trees, TraceContract checks, Evidence v2, and read-only MCP",

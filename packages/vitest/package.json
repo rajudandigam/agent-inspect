@@ -1,6 +1,6 @@
 {
   "name": "@agent-inspect/vitest",
-  "version": "7.0.2",
+  "version": "7.0.3",
   "license": "MIT",
   "type": "module",
   "description": "Vitest reporter and experimental TraceContract matchers for AgentInspect local evidence",

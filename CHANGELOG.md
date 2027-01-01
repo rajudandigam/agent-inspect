@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.0.3
+
+### Patch Changes
+
+- 718b298: Ship 7.0.3: reject malformed evalRun check entries before reading a trace or running any rule.
+
 ## 7.0.2
 
 ### Patch Changes
