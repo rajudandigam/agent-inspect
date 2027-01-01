@@ -26,6 +26,7 @@ Core boundary frozen; evidence-backed **security, correctness, compatibility, in
 | **7.0.0** | Strict declared-check defaults | Published |
 | **7.0.1** | 7.0.x stabilization | Published |
 | **7.0.2** | Key-based local redaction guidance and Python OTLP recipe | Published |
+| **7.0.3** | Reject malformed evalRun check entries before evaluation | Published |
 
 ```text
 LAST_PUBLISHED_RELEASE: 7.0.3

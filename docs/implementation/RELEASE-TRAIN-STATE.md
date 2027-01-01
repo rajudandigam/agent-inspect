@@ -4,20 +4,20 @@
 >
 > **Canonical roadmap:** [ROADMAP.md](./ROADMAP.md)
 >
-> Tenet UI MCP case study at `/docs/case-studies/tenet-ui-mcp/` is verified for landing on `main`. YAML versions and 7.0.2 publication state stay unchanged. Website deploy after merge; no npm patch.
+> Tenet UI MCP case study at `/docs/case-studies/tenet-ui-mcp/` is verified for landing on `main`. YAML versions now match published 7.0.3. Website deploy after merge; no npm patch.
 
 ```yaml
 baselineVersion: "7.0.3"
 publishedVersion: "7.0.3"
 pendingPublishVersion: null
 currentTrain: "behavioral-testing-v7-sequence"
-trainStatus: "Published 7.0.2; remaining 7.0.x docs and recipe published; Task D review-only; #496/#506 left red"
+trainStatus: "Published 7.0.3; evalRun check-entry validation published; Task D review-only; #496/#506 left red"
 executionMode: "maintainer-reviewed"
 namedTrain: "behavioral-testing-v7-sequence"
 branch: "main"
 currentChunk: "7.0.x stabilization"
-lastConfirmedCommit: "192d7bb3"
-lastValidationLevel: "Trusted Publish 52585934750; 18/18 npm 7.0.2 with provenance; published CLI 7.0.2 smoke install passed"
+lastConfirmedCommit: "519cdf16"
+lastValidationLevel: "Trusted Publish 53071516024; 18/18 npm 7.0.3 with provenance; published CLI 7.0.3 smoke install passed; published eval-options candidate 50/50"
 nextAction: "Maintain 7.0.x with proven regression fixes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 visible; leave #496/#506 red; park #513"
 pendingManualGate: "EVIDENCE_GATE not approved for external claims; 7.0 publication requires the V7 checklist; #484/#437 partner fields; Frank PROPOSED-527 before public acceptance API"
 deferredLimitations: "docs/KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations"
@@ -114,6 +114,7 @@ completedChunks:
   - "7.0.1 stabilization patch (#667 → #668 → Publish 52476396412; 18/18 npm)"
   - "7.0.x remaining docs and recipe (#670–#671)"
   - "7.0.2 remaining docs/recipe patch (#672 → #673 → Publish 52585934750; 18/18 npm)"
+  - "7.0.3 evalRun check-entry validation (Version Packages #678 → Publish 53071516024; 18/18 npm)"
 queuedChunks:
   - "7.0.x stabilization; Task D remains review-only"
   - "W04/#484 partner acceptance of -003 packet"
@@ -156,13 +157,14 @@ amendments:
   - "2026-12-27 7.0.0 published (Trusted Publish 52229843944, PR #650, PR #651, Version Packages PR #652, SHA 00f86b34; 18/18 npm verified with provenance); strict declared-check defaults and migration"
   - "2026-12-28 7.0.1 published (Trusted Publish 52476396412, PR #667, Version Packages PR #668, SHA 74f0eba6; 18/18 npm verified with provenance); 7.0.x stabilization"
   - "2026-12-29 7.0.2 published (Trusted Publish 52585934750, PR #672, Version Packages PR #673, SHA 192d7bb3; 18/18 npm verified with provenance); key-based local redaction guidance and Python OTLP recipe"
+  - "2027-01-01 7.0.3 published (Trusted Publish 53071516024, Version Packages PR #678, SHA 519cdf16; 18/18 npm verified with provenance); reject malformed evalRun check entries before evaluation"
 worktreeIgnoreOnly:
   - ".redstamp/"
   - "redstamp-proposal-issue-body.md"
 stopMarker: |
-  LAST_PUBLISHED_RELEASE: 7.0.2
+  LAST_PUBLISHED_RELEASE: 7.0.3
   PENDING_PUBLISH: none
-  ACTIVE: behavioral-testing sequence complete; 7.0.2 published; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
+  ACTIVE: behavioral-testing sequence complete; 7.0.3 published; Task D review-only (@rodrigogaraujo); leave #496/#506 red while CI fails
   NEXT: 7.0.x stabilization
   V7_IMPLEMENTATION: authorized
   V7_PUBLICATION: per qualified cut; 7.0 requires the V7 checklist

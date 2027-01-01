@@ -4,7 +4,7 @@
 executionMode: maintainer-reviewed
 namedTrain: behavioral-testing-v7-sequence
 currentTrain: behavioral-testing-v7-sequence
-trainStatus: "Published 7.0.2; remaining 7.0.x docs and recipe published; Task D review-only"
+trainStatus: "Published 7.0.3; evalRun check-entry validation published; Task D review-only"
 currentChunk: "7.0.x stabilization"
 nextAction: "Maintain 7.0.x with proven regression fixes; leave PR 601 and PR 602 unmerged; keep partner #484/#437/#450 and #209 visible; leave #496/#506 red."
 canonicalRoadmap: docs/implementation/ROADMAP.md
@@ -24,7 +24,7 @@ worktreeIgnoreOnly:
 
 ## Note
 
-Published **7.0.2** ships the key-based local redaction README guidance and the offline Python OTLP recipe. **7.0.1** remains the 7.0.x stabilization patch. **7.0.0** remains the strict declared-check default with the [migration guide](../TRACE-CONTRACTS.md#migrating-from-6x-to-70). See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
+Published **7.0.3** rejects malformed `evalRun` check entries before reading a trace or running any rule. **7.0.2** remains the key-based local redaction README guidance and the offline Python OTLP recipe. **7.0.1** remains the 7.0.x stabilization patch. **7.0.0** remains the strict declared-check default with the [migration guide](../TRACE-CONTRACTS.md#migrating-from-6x-to-70). See [KNOWN-ISSUES](../KNOWN-ISSUES.md#deferred-p2-recipe-verifier-limitations). Issues, PRs, and collaboration remain open as usual. Do not treat recipe PASS as external-effect, authorization, or native-browser proof.
 
 Tenet UI MCP case study at `/docs/case-studies/tenet-ui-mcp/` is ready to land on `main`. Docs index, MCP integrations, website nav/search/sitemap, and Markdown sync were verified locally. This is a website/docs change: deploy the site after merge. Do not cut an npm patch or Changeset for it.
 
@@ -70,6 +70,7 @@ Tenet UI MCP case study at `/docs/case-studies/tenet-ui-mcp/` is ready to land o
 | 7.0.1 stabilization patch | **7.0.1** | #667 → #668 → Publish `52476396412` (18/18 npm) |
 | 7.0.x remaining docs and recipe | main | Key-based local redaction README guidance and offline Python OTLP recipe; #670–#671 |
 | 7.0.2 remaining docs/recipe patch | **7.0.2** | #672 → #673 → Publish `52585934750` (18/18 npm) |
+| 7.0.3 evalRun check-entry validation | **7.0.3** | #678 → Publish `53071516024` (18/18 npm) |
 
 ## Residual queue
 
@@ -81,4 +82,4 @@ Tenet UI MCP case study at `/docs/case-studies/tenet-ui-mcp/` is ready to land o
 | #513 | draft parked (historical evidence URLs) |
 | #571 | 0B landed contributor-guide reconcile; leave the issue open pending maintainer close |
 | Partner #484 / #437 / #450 | open (#437 C/D/E fixtures landed; field decisions remain) |
-| 6.32 / v7 | **7.0.2 published**; behavioral-testing sequence complete — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |
+| 6.32 / v7 | **7.0.3 published**; behavioral-testing sequence complete — [V7-SEQUENCE-DECISION.md](./active/V7-SEQUENCE-DECISION.md); EVIDENCE_GATE remains unapproved for external claims |
